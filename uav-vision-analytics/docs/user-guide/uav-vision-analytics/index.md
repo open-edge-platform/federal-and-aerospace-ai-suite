@@ -1,4 +1,4 @@
-# UAV Vision Analytics
+# UAV Vision Analytics Application
 
 <!--hide_directive
 <div class="component_card_widget">
@@ -60,7 +60,7 @@ scene captions, and host utilization from a separate machine.
 Follow these steps to deploy and use the application:
 
 1. [Install UAV Vision Analytics Application](./install-uav-app.md) — Choose and follow the deployment mode that matches your setup (Standalone or UAV Mission Compute SDK).
-2. [How-To Guides](./how-to-guides.md) — Operate the application: QGroundControl, the ground station, deployment modes, troubleshooting.
+2. [How To Use](./how-to-guides.md) — Operate the application: QGroundControl, the ground station, deployment modes, troubleshooting.
 3. [How to Customize](./how-to-customize.md) — Change cameras, models, pipelines, the overlay and live-search tuning.
 
 Alternatively, on an Ubuntu 24.04 target, use [Installation on Ubuntu](./installation-on-ubuntu.md)
@@ -70,10 +70,10 @@ to install and start the application with the OEP CLI Installer in place of step
 :::{toctree}
 :hidden:
 
-Install UAV Vision <./install-uav-app.md>
+Install UAV Vision Analytics <./install-uav-app.md>
 Installation on Ubuntu <./installation-on-ubuntu.md>
-How-To Guides <./how-to-guides.md>
-Customize UAV Vision <./how-to-customize.md>
+How To Use <./how-to-guides.md>
+How To Customize <./how-to-customize.md>
 Troubleshooting <./troubleshooting.md>
 
 :::

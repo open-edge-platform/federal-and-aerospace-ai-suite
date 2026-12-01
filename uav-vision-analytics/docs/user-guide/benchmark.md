@@ -1,4 +1,4 @@
-# Benchmark — UAV Vision Analytics
+# Benchmark — UAV Blueprint
 
 This section explains how to measure the performance of the UAV Vision Analytics
 application. The blueprint offers two options, using the UAV-specific `calc_stream_density.sh`

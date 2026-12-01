@@ -1,9 +1,4 @@
-<!--
-SPDX-FileCopyrightText: (C) 2026 Intel Corporation
-SPDX-License-Identifier: Apache-2.0
--->
-
-# Troubleshoot UAV Vision Analytics
+# Troubleshooting UAV Blueprint
 
 If you face a problem while working with UAV Vision Analytics, you can reach out to its
 maintainers in the [Issues section](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/issues),
