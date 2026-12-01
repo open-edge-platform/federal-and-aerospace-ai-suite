@@ -10,13 +10,13 @@ This page covers installing the UAV Mission Compute SDK on a provisioned Uncrewe
 
 The provisioned image ships with system-level dependencies only — kernel, GPU/NPU drivers, Docker Engine, and container device plugins. The UAV Mission Compute SDK, container images, simulation stack, and OpenVINO™ Python runtime must be installed on the target as described below.
 
-For image build and platform provisioning, see [Infrastructure Setup](../infrastructure-setup.md).
+For image build and platform provisioning, see [Infrastructure Setup](./infrastructure-setup.md).
 
 ## OEP SDK installation
 
 ### Prerequisites
 
-- UAV platform provisioned per [Infrastructure Setup](../infrastructure-setup.md).
+- UAV platform provisioned per [Infrastructure Setup](./infrastructure-setup.md).
 - Passwordless SSH or console access to the target.
 - Internet connectivity (or configured proxy) on the target for package and container image downloads.
 - Minimum 16 GB RAM (32 GB recommended) and 100 GB free disk space for the simulation stack, container images, and models.
@@ -149,7 +149,7 @@ make down
 
 This section is a practical guide for developers building a new application on top of a running SDK stack. It focuses on the integration contracts your app must respect, a minimal app skeleton, an inner development loop, and a tuning workflow.
 
-The [UAV Vision Analytics](../uav-vision-analytics/deploy/deploy-uavsdk.md) application is referenced only as a working example of these patterns; you do not need to replicate its structure.
+The [UAV Vision Analytics](./uav-vision-analytics/deploy/deploy-uavsdk.md) application is referenced only as a working example of these patterns; you do not need to replicate its structure.
 
 ### 1. What the SDK gives your app
 
@@ -203,7 +203,7 @@ my-uav-app/
   Makefile                 # up / down / logs / model / lint targets
 ```
 
-For a concrete implementation of this shape, see [Deploy in UAV Mission Compute SDK Mode](../uav-vision-analytics/deploy/deploy-uavsdk.md).
+For a concrete implementation of this shape, see [Deploy in UAV Mission Compute SDK Mode](./uav-vision-analytics/deploy/deploy-uavsdk.md).
 
 #### Inner development loop
 
@@ -222,7 +222,7 @@ For a concrete implementation of this shape, see [Deploy in UAV Mission Compute 
 
 #### Automate repetitive steps with agent skills
 
-Use [SDK Agent Commands and MCP Tools](../infrastructure/uav-sdk-apps-skill.md) once the manual loop above is working, to shorten common cycles:
+Use [SDK Agent Commands and MCP Tools](./infrastructure/uav-sdk-apps-skill.md) once the manual loop above is working, to shorten common cycles:
 
 For prompt-driven workflows, review the [MCP server examples](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/release-2026.3.0/uav-mission-compute-sdk/mcp-server/examples/README.md) (quick status, real-time monitoring, anomaly detection, battery prediction, video processing, and full application-development patterns for computer vision and time-series pipelines). These examples show that you can describe requirements in natural language and have the tooling compose and wire a complete app workflow from a single prompt, then refine it iteratively with additional prompts.
 
@@ -240,7 +240,7 @@ Treat tuning as a measured loop, not one-off tweaks.
 3. Adjust the variables you actually control — model precision (FP16/INT8), inference device (CPU/GPU/NPU), pipeline resolution/framerate, subscribed cameras, MQTT QoS, and telemetry publish rates.
 4. Re-benchmark and diff; commit the working configuration to your app's `.env` or config file.
 
-**Platform-level tuning** — use [Infrastructure AI Agent Integration](../infrastructure/agent-skills.md) to apply and verify host-level policies:
+**Platform-level tuning** — use [Infrastructure AI Agent Integration](./infrastructure/agent-skills.md) to apply and verify host-level policies:
 
 - Power envelope (`set-power-profile`) and thermal policy (`set-thermal-profile`) for sustained performance.
 - Combined stress + monitor (`combined-power-thermal-profiling`) to confirm your app holds up under real thermal load.
@@ -257,10 +257,10 @@ Treat tuning as a measured loop, not one-off tweaks.
 
 - Review the [UAV Mission Compute SDK Benchmarking Guide](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/release-2026.3.0/uav-mission-compute-sdk/docs/user-guide/benchmarking.md) for telemetry and bridge performance benchmarking.
 
-- Refer to [Deploy in UAV Mission Compute SDK Mode](../uav-vision-analytics/deploy/deploy-uavsdk.md) for application deployment and running the vision analytics stack against the live UAV SDK services.
+- Refer to [Deploy in UAV Mission Compute SDK Mode](./uav-vision-analytics/deploy/deploy-uavsdk.md) for application deployment and running the vision analytics stack against the live UAV SDK services.
 
 ## Related Guides
 
-- [DL Streamer Pipelines Guide](../infrastructure/build-dlstreamer-pipelines.md) — pipeline reference and variants
-- [Edge Workloads and Benchmarks Guide](../benchmarking/run-edge-benchmarks.md) — reproducible benchmark suite
-- [Container Device Interface Guide](../infrastructure/configure-cdi.md) — CDI setup for GPU/NPU access from containers
+- [DL Streamer Pipelines Guide](./infrastructure/build-dlstreamer-pipelines.md) — pipeline reference and variants
+- [Edge Workloads and Benchmarks Guide](./benchmarking/run-edge-benchmarks.md) — reproducible benchmark suite
+- [Container Device Interface Guide](./infrastructure/configure-cdi.md) — CDI setup for GPU/NPU access from containers
