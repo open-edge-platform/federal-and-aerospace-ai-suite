@@ -1,4 +1,4 @@
-# UAV Ground Station
+# UAV Ground Station Application
 
 <!--hide_directive
 <div class="component_card_widget">
