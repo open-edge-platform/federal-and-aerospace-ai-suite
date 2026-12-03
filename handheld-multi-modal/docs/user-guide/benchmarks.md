@@ -11,6 +11,12 @@ The Handheld Multi-Modal application itself reports live CPU, memory, GPU, NPU, 
 telemetry in the **Resources** panel of the operator console. See the
 [Operator Guide](multi-modal/operator-guide.md#resources).
 
+The **Performance** tab next to Resources shows time to alert, time to spoken answer, camera
+frames per second, approximate answer speed, and peak memory over the last 5 minutes, plus one tile
+each for Chat Q&A, Audio Analyzer, and Text To Speech. It describes the values without
+grading them against targets. See the
+[Operator Guide](multi-modal/operator-guide.md#performance) for how to read the view.
+
 ## Benchmark Categories
 
 | Category | What It Measures | Devices | Backend |

@@ -29,6 +29,11 @@ lifecycle.
 - Readiness check (`make check`) and offline copy to other devices (`make bundle`,
   `make bundle-load`).
 - Bundled AI agent skills in `.agents/skills`.
+- Performance tab: time to alert, time to spoken answer, camera frames/s, answer speed and peak
+  memory, plus one tile each for Chat Q&A, Audio Analyzer and Text To Speech. Values are
+  described, not graded against targets. Service tile headlines are measured by the Handheld
+  (end to end, including queue wait); values a service reports through Metrics Manager appear
+  in Details.
 
 **Removed**:
 
