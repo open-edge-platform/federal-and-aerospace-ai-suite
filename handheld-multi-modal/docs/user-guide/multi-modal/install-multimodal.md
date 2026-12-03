@@ -43,12 +43,15 @@ After installation is done, start application by running
 openedge-cli start handheld_multi_modal
 ```
 
-> [!NOTE]
-> `openedge-cli start` runs without cameras. Use [Starting with Demo Cameras](#starting-with-demo-cameras) for sample feeds, or [Adding Cameras](access-application.md#adding-cameras) for your own.
+`openedge-cli start` runs `make demo-up CONFIRM=yes` in the application directory. It starts the
+application with looping demo camera feeds, downloads the demo videos, and waits until the
+application is ready.
 
-## Starting with Demo Cameras
+## Starting with Make
 
-To launch the application with looping sample camera feeds:
+The installer places the application in
+`~/.local/open-edge-platform/handheld-multi-modal/handheld-multi-modal`. You can also start it
+directly from that directory:
 
 ```bash
 cd ~/.local/open-edge-platform/handheld-multi-modal/handheld-multi-modal
@@ -92,6 +95,19 @@ Then open the operator console as described in
 [Access Application User Interface](access-application.md).
 
 ## Stopping and Removing the Application
+
+With the installer:
+
+```bash
+openedge-cli stop handheld_multi_modal      # runs make demo-stop; nothing is deleted
+openedge-cli remove handheld_multi_modal    # runs make clean-demo and make clean-all CONFIRM=yes
+```
+
+`openedge-cli remove` deletes the demo videos and publisher containers, all history, downloaded
+models, caches, and TLS keys, and then removes the application directory. Container images
+remain on the machine.
+
+From the application directory:
 
 ```bash
 make stop                      # stop every service; nothing is deleted
