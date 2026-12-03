@@ -12,7 +12,7 @@ the report format contract changes.
 
 | Field | Value |
 |-------|-------|
-| Rules Version | 1.4.0 |
+| Rules Version | 1.6.0 |
 | Skill Version | 1.21.1 |
 | AI agent | sample-harness (fixture) |
 | Model | sample-model (fixture) |
