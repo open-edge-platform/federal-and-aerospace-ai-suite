@@ -6,7 +6,7 @@ metrics such as throughput, CPU usage, and GPU usage, so you can compare how pip
 across hardware targets, models, and input sources.
 
 For the complete tool documentation, see the
-[ViPPET user guide](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/index.html).
+[ViPPET user guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/index.html).
 
 - **Predefined and custom pipelines** — Start from ready-to-use pipeline templates, or
   configure your own inputs, models, and execution paths.
@@ -30,11 +30,11 @@ when the job completes.
 ## Get Started
 
 1. Check the
-   [system requirements](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation/system-requirements.html)
+   [system requirements](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation/system-requirements.html)
    and install ViPPET, following the
-   [installation guide](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation.html).
+   [installation guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation.html).
 2. Run your first evaluation with the
-   [quickstart guide](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/quickstart.html).
+   [quickstart guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/quickstart.html).
 3. Learn about the benchmarking modes in the
-   [benchmarking guide](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/user-guide/benchmarking.html).
+   [benchmarking guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/user-guide/benchmarking.html).
 
