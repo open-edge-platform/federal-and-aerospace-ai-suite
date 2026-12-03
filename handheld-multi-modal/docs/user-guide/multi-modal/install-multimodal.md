@@ -43,6 +43,16 @@ After installation is done, start application by running
 openedge-cli start handheld_multi_modal
 ```
 
+`openedge-cli start` runs `make demo-up CONFIRM=yes` in the application directory. It starts the
+application with looping demo camera feeds, downloads the demo videos, and waits until the
+application is ready.
+
+> [!NOTE]
+> `openedge-cli start` passes `CONFIRM=yes`, which accepts the third-party licenses listed in
+> [third-party-components.spdx](../../../third-party-components.spdx) without a prompt. Review
+> them before you start. The first start can take up to 90 minutes to download and convert
+> models.
+
 ## Deploying the Application with different settings
 
 If you want to use application with non-default settings, that are described in [openedge-cli start](#installing-application), you can modify options as following:
@@ -116,8 +126,21 @@ Then open the operator console as described in
 
 ## Stopping and Removing the Application
 
+With the installer:
+
 ```bash
-make stop                      # stop every service; nothing is deleted
+openedge-cli stop handheld_multi_modal      # runs make demo-stop; nothing is deleted
+openedge-cli remove handheld_multi_modal    # runs make clean-demo and make clean-all CONFIRM=yes
+```
+
+`openedge-cli remove` deletes the demo videos and publisher containers, all history, downloaded
+models, caches, and TLS keys, and then removes the application directory. Container images
+remain on the machine.
+
+From the application directory:
+
+```bash
+make stop                      # stop every service; nothing is deleted (alias demo-stop)
 make down                      # remove containers; keep models, history, and TLS keys
 make clean-all CONFIRM=yes     # also delete history, downloaded models, caches, and TLS keys
 ```
