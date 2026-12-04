@@ -103,7 +103,7 @@ openedge-cli stop handheld_multi_modal      # runs make demo-stop; nothing is de
 openedge-cli remove handheld_multi_modal    # runs make clean-demo and make clean-all CONFIRM=yes
 ```
 
-`openedge-cli remove` deletes the demo videos and publisher containers, all history, downloaded
+`openedge-cli remove` deletes the demo videos and running containers, all history, downloaded
 models, caches, and TLS keys, and then removes the application directory. Container images
 remain on the machine.
 
