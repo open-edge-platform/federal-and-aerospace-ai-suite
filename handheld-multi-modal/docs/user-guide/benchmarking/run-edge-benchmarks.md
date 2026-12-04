@@ -193,5 +193,5 @@ make clean-all        # Remove all generated content (models, media, results)
 - [OpenVINO Toolkit](https://docs.openvino.ai/)
 - [DL Streamer Documentation](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/dlstreamer/index.html)
 - [Container Device Interface Guide](../infrastructure/configure-cdi.md) — CDI setup for GPU/NPU access
-- [DL Streamer Pipelines Guide](../infrastructure/build-dlstreamer-pipelines.md) — Building custom pipelines
+- [DL Streamer Coding Agent](../infrastructure/use-dlstreamer-coding-agent.md) — Use the coding agent to build a DL Streamer application
 - [Platform Capabilities](../infrastructure/platform-capabilities.md) — Hardware and software stack details
