@@ -55,7 +55,11 @@ application is ready.
 
 ## Starting with Make
 
-To launch the application with looping sample camera feeds:
+The installer places the application in
+`~/.local/open-edge-platform/handheld-multi-modal/handheld-multi-modal`. You can also start it
+directly from that directory:
+
+From the application directory:
 
 ```bash
 cd ~/.local/open-edge-platform/handheld-multi-modal/handheld-multi-modal
