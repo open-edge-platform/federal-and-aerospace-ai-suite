@@ -43,7 +43,7 @@ After installation is done, start application by running
 openedge-cli start handheld_multi_modal
 ```
 
-`openedge-cli start` runs `make demo-up CONFIRM=yes` in the application directory. It starts the
+`openedge-cli start` starts the
 application with looping demo camera feeds, downloads the demo videos, and waits until the
 application is ready.
 
