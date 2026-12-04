@@ -14,6 +14,10 @@ fuses live video analytics, telemetry, speech, and a local language model on a s
 All services are Open Edge Platform microservices orchestrated by Docker Compose and a Make
 lifecycle.
 
+Note that Visual Pipeline and Platform Evaluation Tool (ViPPET), is no longer integrated with
+the blueprint. To perform benchmarking, you have to install it separately, following the
+[ViPPET installation guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation.html)
+
 **New**:
 
 - Operator console on <https://localhost:8443/> with live annotated cameras over WebRTC,
@@ -32,8 +36,8 @@ lifecycle.
 
 **Removed**:
 
-- The Visual Pipeline and Platform Evaluation Tool (ViPPET), OpenVINO™ Model Server, Open WebUI,
-  and the Grafana dashboard used by the previous version.
+- OpenVINO™ Model Server, Open WebUI, and the Grafana dashboard used by the previous version.
+
 
 **Known issues and limitations**:
 
