@@ -318,7 +318,7 @@ To validate a power profile end to end, use three terminals:
 3. **Stress** the platform and watch the monitor react:
 
    ```bash
-   tools/power-tuning/stress_gen.sh --duration 3m
+   sudo tools/power-tuning/stress_gen.sh --duration 3m
    ```
 
    `stress_gen.sh` is a simulated load; substitute the real workload you want to

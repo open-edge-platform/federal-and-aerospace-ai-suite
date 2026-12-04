@@ -6,7 +6,9 @@ metrics such as throughput, CPU usage, and GPU usage, so you can compare how pip
 across hardware targets, models, and input sources.
 
 For the complete tool documentation, see the
-[ViPPET user guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/index.html).
+[ViPPET user guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/index.html). An indepth guide on performance
+is available in the
+[Performance README](https://github.com/open-edge-platform/edge-ai-libraries/tree/release-2026.3.0/tools/visual-pipeline-and-platform-evaluation-tool/vippet/tests/performance).
 
 - **Predefined and custom pipelines** — Start from ready-to-use pipeline templates, or
   configure your own inputs, models, and execution paths.
