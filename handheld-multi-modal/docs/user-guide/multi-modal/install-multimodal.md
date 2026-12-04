@@ -53,8 +53,6 @@ application is ready.
 > them before you start. The first start can take up to 90 minutes to download and convert
 > models.
 
-## Deploying the Application with different settings
-
 ## Starting with Make
 
 To launch the application with looping sample camera feeds:
