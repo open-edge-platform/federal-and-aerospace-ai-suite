@@ -47,6 +47,12 @@ openedge-cli start handheld_multi_modal
 application with looping demo camera feeds, downloads the demo videos, and waits until the
 application is ready.
 
+> [!NOTE]
+> `openedge-cli start` passes `CONFIRM=yes`, which accepts the third-party licenses listed in
+> [third-party-components.spdx](../../../third-party-components.spdx) without a prompt. Review
+> them before you start. The first start can take up to 90 minutes to download and convert
+> models.
+
 ## Starting with Make
 
 The installer places the application in
