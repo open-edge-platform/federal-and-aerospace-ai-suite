@@ -43,7 +43,7 @@ After installation is done, start application by running
 openedge-cli start handheld_multi_modal
 ```
 
-`openedge-cli start` runs `make demo-up CONFIRM=yes` in the application directory. It starts the
+`openedge-cli start` starts the
 application with looping demo camera feeds, downloads the demo videos, and waits until the
 application is ready.
 
@@ -133,7 +133,7 @@ openedge-cli stop handheld_multi_modal      # runs make demo-stop; nothing is de
 openedge-cli remove handheld_multi_modal    # runs make clean-demo and make clean-all CONFIRM=yes
 ```
 
-`openedge-cli remove` deletes the demo videos and publisher containers, all history, downloaded
+`openedge-cli remove` deletes the demo videos and running containers, all history, downloaded
 models, caches, and TLS keys, and then removes the application directory. Container images
 remain on the machine.
 
