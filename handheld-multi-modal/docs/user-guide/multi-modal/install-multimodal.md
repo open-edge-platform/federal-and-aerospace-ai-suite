@@ -110,9 +110,10 @@ remain on the machine.
 From the application directory:
 
 ```bash
-make stop                      # stop every service; nothing is deleted
-make down                      # remove containers; keep models, history, and TLS keys
-make clean-all CONFIRM=yes     # also delete history, downloaded models, caches, and TLS keys
+make stop                           # stop every service; nothing is deleted
+make demo-stop                      # stop every service; nothing is deleted; Stops all additional resources used by `demo-up`
+make down                           # remove containers; keep models, history, and TLS keys
+make clean-all CONFIRM=yes          # also delete history, downloaded models, caches, and TLS keys
 ```
 
 See [Application Operations](application-operations.md) for all lifecycle commands, offline
