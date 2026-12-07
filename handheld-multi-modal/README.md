@@ -149,5 +149,6 @@ make test-live                  Tests against the running application (after up 
 - [Application Operations](docs/user-guide/multi-modal/application-operations.md)
 - [Release Notes](docs/user-guide/release-notes.md)
 
-Demo videos: intel-iot-devkit sample (CC BY 4.0) and Pexels video 34622113 (Pexels License).
+Demo videos: intel-iot-devkit sample (CC BY 4.0) and the Xiph.org `pedestrian_area` test
+sequence from Wikimedia Commons (CC0).
 The mission packet in `examples/` is synthetic.

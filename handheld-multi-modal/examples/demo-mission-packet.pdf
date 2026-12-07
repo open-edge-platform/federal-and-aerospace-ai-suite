@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 1192 >>
+<< /Length 1200 >>
 stream
 BT
 /F1 11 Tf
@@ -30,7 +30,7 @@ BT
 () Tj T*
 (LOCATIONS) Tj T*
 (Sector 1 \(camera 1\): the car park, viewed from above.) Tj T*
-(Sector 2 \(camera 2\): the tree-lined park avenue with benches.) Tj T*
+(Sector 2 \(camera 2\): the pedestrian area, viewed at street level.) Tj T*
 () Tj T*
 (PEOPLE AND UNITS) Tj T*
 (One handheld operator. The range warden on duty is the safety officer.) Tj T*
@@ -46,7 +46,7 @@ BT
 (The watch starts only when both cameras report a live feed.) Tj T*
 () Tj T*
 (RISKS) Tj T*
-(Crowds on the park avenue can hide people; moving vehicles in the car park.) Tj T*
+(Crowds in the pedestrian area can hide people; moving vehicles in the car park.) Tj T*
 ET
 endstream
 endobj
@@ -61,5 +61,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1555
+1563
 %%EOF

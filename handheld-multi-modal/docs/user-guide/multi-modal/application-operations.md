@@ -65,8 +65,8 @@ Pass the same overrides to later Make commands, for example
 On the first start, Make starts the stock Model Download microservice, exports YOLO26s INT8
 OpenVINO™ IR, and verifies it against the approved digests in
 `config/dlsps/detector-profile.json`. `make demo-prereq` also downloads checksum-pinned demo
-videos: the intel-iot-devkit `person-bicycle-car-detection.mp4` sample (CC BY 4.0) and Pexels
-video 34622113 (Pexels License). Chat Q&A, Audio Analyzer, and Text To Speech download and
+videos: the intel-iot-devkit `person-bicycle-car-detection.mp4` sample (CC BY 4.0) and the
+Xiph.org `pedestrian_area` test sequence from Wikimedia Commons (CC0). Chat Q&A, Audio Analyzer, and Text To Speech download and
 convert their own models through their unmodified stock services.
 
 Later starts need no Internet access: caches are verified and loaded, and Chat Q&A starts in

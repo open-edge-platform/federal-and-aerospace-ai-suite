@@ -21,7 +21,7 @@ DEMO_ONLY = {"ffmpeg"}
 DEMO_VIDEO_LICENSES = {
     "classroom.avi": "Apache-2.0",
     "person-bicycle-car-detection.mp4": "CC-BY-4.0",
-    "pexels-34622113.mp4": "Pexels License",
+    "pedestrian-area-1080p25.webm": "CC0-1.0",
 }
 
 

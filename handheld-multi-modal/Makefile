@@ -295,13 +295,13 @@ prereq: preflight licenses asset-permissions
 	fi
 
 # Demo camera clips and their frame-rate caps (<video>:<max fps>).
-DEMO_CLIPS := person-bicycle-car-detection.mp4:30 pexels-34622113.mp4:25
+DEMO_CLIPS := person-bicycle-car-detection.mp4:30 pedestrian-area-1080p25.webm:25
 
 demo-prereq: DEMO_FEEDS := yes
 demo-prereq: prereq
 	@python3 scripts/demo_assets.py video
 	video="$$ASSET_ROOT/data/dlsps/demo-video"
-	# The mp4 clips become MPEG-TS for the camera publishers. classroom.avi is not
+	# The camera clips become MPEG-TS for the camera publishers. classroom.avi is not
 	# published; it backs the stock DLSPS sample path used by test_crops.py --live.
 	# The clips have 4-10 s keyframe gaps, so each -stream_loop wrap left the hardware decoder without references and smeared
 	# macroblocks into crops until the next keyframe. They are re-encoded once
