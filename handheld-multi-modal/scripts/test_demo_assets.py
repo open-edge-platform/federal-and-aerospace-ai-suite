@@ -303,7 +303,8 @@ def main():
             assets.download_video(root / 'fallback')
         assert (root / 'fallback/data/dlsps/demo-video/fallback.mp4').read_bytes() == good
         with patch.object(assets, 'VIDEOS', (clip,)), \
-                patch.object(assets.urllib.request, 'urlopen', serve(b'tampered')):
+                patch.object(assets.urllib.request, 'urlopen', serve(b'tampered')), \
+                patch.object(assets.sys.stdin, 'isatty', return_value=False):
             try:
                 assets.download_video(root / 'tampered')
             except RuntimeError as error:
@@ -311,6 +312,45 @@ def main():
             else:
                 raise AssertionError('no verified source was accepted')
         assert not (root / 'tampered/data/dlsps/demo-video/fallback.mp4').exists()
+        # With no working source, an interactive start asks for a local copy.
+        wrong, local = root / 'wrong.mp4', root / 'local.mp4'
+        wrong.write_bytes(b'other video')
+        local.write_bytes(good)
+        answers = iter([str(root / 'missing.mp4'), str(wrong), 'n', str(local)])
+        with patch.object(assets, 'VIDEOS', (clip,)), \
+                patch.object(assets.urllib.request, 'urlopen', serve(b'tampered')), \
+                patch.object(assets.sys.stdin, 'isatty', return_value=True), \
+                patch('builtins.input', lambda prompt: next(answers)):
+            assets.download_video(root / 'local')
+        assert (root / 'local/data/dlsps/demo-video/fallback.mp4').read_bytes() == good
+        assert not (root / 'local/data/dlsps/demo-video/fallback.mp4.substitute.sha256').exists()
+        # Another video is used only after explicit confirmation, and stays accepted.
+        substitute = root / 'substitute/data/dlsps/demo-video'
+        substitute.mkdir(parents=True)
+        (substitute / 'fallback.max25.ts').write_bytes(b'stale clip')
+        answers = iter([str(wrong), 'y'])
+        with patch.object(assets, 'VIDEOS', (clip,)), \
+                patch.object(assets.urllib.request, 'urlopen', serve(b'tampered')), \
+                patch.object(assets.sys.stdin, 'isatty', return_value=True), \
+                patch('builtins.input', lambda prompt: next(answers)):
+            assets.download_video(root / 'substitute')
+        with patch.object(assets, 'VIDEOS', (clip,)):
+            assets.download_video(root / 'substitute')
+        assert (substitute / 'fallback.mp4').read_bytes() == b'other video'
+        assert not (substitute / 'fallback.max25.ts').exists(), 'stale camera clip was kept'
+        (substitute / 'fallback.mp4').write_bytes(b'changed later')
+        assert not assets.video_verified(substitute / 'fallback.mp4', clip[2])
+        with patch.object(assets, 'VIDEOS', (clip,)), \
+                patch.object(assets.urllib.request, 'urlopen', serve(b'tampered')), \
+                patch.object(assets.sys.stdin, 'isatty', return_value=True), \
+                patch('builtins.input', lambda prompt: ''):
+            try:
+                assets.download_video(root / 'skipped')
+            except RuntimeError as error:
+                assert 'make up' in str(error)
+            else:
+                raise AssertionError('skipping the local copy was accepted')
+        assert not (root / 'skipped/data/dlsps/demo-video/fallback.mp4').exists()
         # An interrupted stock Chat export is preserved, then retried; complete ones survive.
         chat = root / 'chat'
         partial = chat / 'Intel/neural-chat-7b-v3-3'

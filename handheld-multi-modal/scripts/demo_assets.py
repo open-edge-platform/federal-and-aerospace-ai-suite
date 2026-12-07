@@ -141,11 +141,50 @@ def fetch_verified(url, staged, digest):
     return None if sha(staged) == digest else "checksum mismatch"
 
 
+def substitute_record(target):
+    return target.with_name(target.name + ".substitute.sha256")
+
+
+def video_verified(target, digest):
+    """True when `target` is the pinned clip or the substitute the user accepted."""
+    actual = sha(target)
+    record = substitute_record(target)
+    return actual == digest or (record.is_file() and record.read_text().strip() == actual)
+
+
+def ask_for_local_copy(name, staged, digest):
+    """Prompt for a local copy of `name`; return its sha256 if it is a confirmed substitute,
+    the pinned digest if it matches, or None when skipped."""
+    if not sys.stdin.isatty():
+        return None
+    while True:
+        try:
+            answer = input(f"Path to a local copy of {name} or another video (Enter to skip): ").strip()
+        except EOFError:
+            return None
+        if not answer:
+            return None
+        source = Path(answer).expanduser()
+        if not source.is_file():
+            print(f"Not a file: {source}")
+            continue
+        shutil.copyfile(source, staged)
+        actual = sha(staged)
+        if actual == digest:
+            return digest
+        try:
+            confirm = input(f"{source} is not the pinned {name}. Use it anyway? [y/N] ").strip().lower()
+        except EOFError:
+            return None
+        if confirm in {"y", "yes"}:
+            return actual
+
+
 def download_video(root):
     for name, urls, digest in VIDEOS:
         target = root / "data/dlsps/demo-video" / name
         if target.exists():
-            if sha(target) != digest:
+            if not video_verified(target, digest):
                 raise ValueError(f"Demo video checksum mismatch: {target}; refusing to overwrite")
             print(f"Verified cached demo video: {target}")
             continue
@@ -161,7 +200,22 @@ def download_video(root):
                 failures.append(f"{url}: {problem}")
                 print(f"Demo video source failed, trying the next one: {failures[-1]}")
             else:
-                raise RuntimeError(f"Could not download demo video {name}: " + "; ".join(failures))
+                problem = f"Could not download demo video {name}: " + "; ".join(failures)
+                print(problem)
+                accepted = ask_for_local_copy(name, staged, digest)
+                if accepted is None:
+                    raise RuntimeError(
+                        f"{problem}. Place the pinned file at {target} and retry, "
+                        "or start without demo cameras: make up")
+                if accepted != digest:
+                    substitute_record(target).write_text(accepted + "\n")
+                    # Camera clips re-encoded from an earlier file would otherwise be reused.
+                    for stale in target.parent.glob(f"{target.stem}.max*.ts"):
+                        stale.unlink()
+                staged.rename(target)
+                kind = "pinned demo video" if accepted == digest else "substitute demo video"
+                print(f"Installed {kind} from local copy: {target}")
+                continue
         print(f"Downloaded pinned demo video: {target}")
 
 
@@ -315,7 +369,7 @@ def check(root, clips):
     video = root / "data/dlsps/demo-video"
     for name, _, digest in VIDEOS:
         path = video / name
-        problem = None if path.is_file() and sha(path) == digest else (
+        problem = None if path.is_file() and video_verified(path, digest) else (
             "checksum mismatch" if path.is_file() else "not downloaded")
         demo.append((f"demo video {name}", problem, "make demo-prereq (only make demo-up needs it)"))
     for clip in clips:
