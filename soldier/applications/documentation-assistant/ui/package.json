@@ -18,6 +18,10 @@
     "mermaid": "12.3.0",
     "pdfjs-dist": "6.3.289"
   },
+  "overrides": {
+    "dompurify": "3.5.1",
+    "ws": "8.23.1"
+  },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "happy-dom": "21.0.4",

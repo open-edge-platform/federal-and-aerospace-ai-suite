@@ -7,6 +7,11 @@
 ARG CHATQNA_BASE_IMAGE
 FROM ${CHATQNA_BASE_IMAGE}
 
+# OS security fixes released after the pinned base digest.
+USER root
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+USER appuser
+
 RUN rm -rf /my-app/app
 COPY --from=chatqna-src --chown=appuser:appuser app /my-app/app
 

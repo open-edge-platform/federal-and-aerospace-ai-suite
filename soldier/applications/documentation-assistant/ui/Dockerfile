@@ -13,7 +13,10 @@ RUN npm test --silent && npm run build
 FROM ${NGINX_IMAGE}
 # OS security fixes released after the pinned base digest.
 USER root
-RUN apk upgrade --no-cache
+# The base pins nginx and its unused nginx.org modules to 1.30.6; take nginx from Alpine instead.
+RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+ && apk add --no-cache "nginx>=1.30.7" \
+ && apk upgrade --no-cache
 COPY --from=build /ui/dist /usr/share/nginx/html
 COPY config/nginx/nginx.conf /etc/nginx/nginx.conf
 USER 101
