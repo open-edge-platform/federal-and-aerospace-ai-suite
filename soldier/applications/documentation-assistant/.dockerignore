@@ -1,0 +1,9 @@
+# Build context is the app directory; keep data, models and local tooling out of it.
+data
+reports
+.env
+backend/.venv
+**/__pycache__
+**/.pytest_cache
+ui/node_modules
+ui/dist

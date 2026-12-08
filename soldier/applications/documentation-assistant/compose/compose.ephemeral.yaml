@@ -1,0 +1,25 @@
+# Ephemeral mode: originals, SQLite and settings overrides live in RAM and are
+# gone after `make stop`; the chatqna index stays in memory only. Selected with `make run EPHEMERAL=1`.
+services:
+  chatqna:
+    environment:
+      INDEX_DIR: ""
+    volumes: !override
+      - ../data/chatqna/model_cache:/tmp/model_cache
+      - ../data/chatqna/config:/tmp/model_config:ro
+  backend:
+    environment:
+      EPHEMERAL: "1"
+    volumes: !override
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          size: 2147483648
+          mode: 0o1777
+      - ../data/chatqna/config:/chatqna-config
+      - ../data/chatqna/model_cache:/models:ro
+      - ../data/demo:/demo:ro
+      - ../data/host:/host:ro
+      - ../config:/config:ro
+      - ../eval:/eval:ro
+      - ./compose.yaml:/compose/compose.yaml:ro

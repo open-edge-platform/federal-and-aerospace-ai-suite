@@ -1,0 +1,114 @@
+# Model allowlist for the Handheld User Documentation Assistant.
+#
+# Only models listed here can be selected or seeded. Every entry must be
+# approved under the provenance rules in docs/user-guide/models.md: no PRC-trained
+# model families or derivatives.
+# `revision` is the Hugging Face commit that was reviewed; `make prereq`
+# refuses a cache whose downloaded snapshot differs.
+#
+# chatqna-core runs the OpenVINO path (optimum-intel export, in-process inference)
+# and exports LLMs as INT8. An LLM with an
+# `export:` block is exported by scripts/export_model.py during `make prereq`
+# instead (text-only OpenVINO IR + NNCF weight compression); chatqna-core
+# then loads the IR unchanged. An embedding model with `export: {kind: embedding}` needs a
+# newer transformers than the chatqna image: `make prereq` exports it in the model-export image
+# (text-only FP32 IR, checked against sentence-transformers). Its `embedding:` block sets the
+# pooling, task prefixes and inference precision chatqna-core applies.
+models:
+  - id: google/gemma-4-E2B-it
+    stage: llm
+    params: 5.1B (2.3B effective)
+    use: Default SOP answers; multilingual (EN, PL and 140+ more)
+    backend: OpenVINO IR, NNCF INT4_ASYM (doc-assistant export; NPU INT4 channel-wise via OpenVINO GenAI) in chatqna-core
+    license: Apache-2.0
+    publisher: Google DeepMind
+    revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
+    provenance: Approved (docs/user-guide/models.md)
+    prompt_format: gemma4
+    seed: default
+    default: true
+    export:
+      weight_compression: {mode: INT4_ASYM, group_size: 128, ratio: 1.0}
+      # <id>/npu export for OpenVINO GenAI on NPU (int4 symmetric channel-wise).
+      npu_weight_compression: {mode: INT4_SYM, group_size: -1, ratio: 1.0}
+      # The shipped generation_config samples (temperature 1.0); answers must be repeatable.
+      greedy: true
+  - id: microsoft/Phi-3.5-mini-instruct
+    stage: llm
+    params: 3.8B
+    use: Previous default; multilingual (EN, PL and ~20 more)
+    backend: OpenVINO (optimum-intel, INT8; NPU INT4 via OpenVINO GenAI) in chatqna-core
+    license: MIT
+    publisher: Microsoft
+    revision: 2fe192450127e6a83f7441aef6e3ca586c338b77
+    provenance: Approved (docs/user-guide/models.md)
+    prompt_format: phi3
+    seed: optional
+  - id: Intel/neural-chat-7b-v3-3
+    stage: llm
+    params: 7B
+    use: Alternative LLM; English
+    backend: OpenVINO (optimum-intel, INT8; NPU INT4 via OpenVINO GenAI) in chatqna-core
+    license: Apache-2.0
+    publisher: Intel (Mistral-7B-v0.1 base)
+    revision: 7506dfc5fb325a8a8e0c4f9a6a001671833e5b8e
+    provenance: Approved (docs/user-guide/models.md)
+    prompt_format: neural_chat
+    seed: optional
+    languages: [en]
+  - id: mistralai/Mistral-7B-Instruct-v0.3
+    stage: llm
+    params: 7B
+    use: Alternative LLM (higher answer quality, 32 GB SKU); English
+    backend: OpenVINO (optimum-intel, INT8; NPU INT4 via OpenVINO GenAI) in chatqna-core
+    license: Apache-2.0
+    publisher: Mistral AI (France)
+    revision: c170c708c41dac9275d15a8fff4eca08d52bab71
+    provenance: Approved (docs/user-guide/models.md)
+    prompt_format: mistral
+    seed: optional
+    languages: [en]
+  - id: google/embeddinggemma-2
+    stage: embedding
+    params: 270M text path (740M with the unused vision and audio encoders)
+    use: Text embedding for retrieval; multilingual (EN, PL and 100+ more), 8K context
+    backend: OpenVINO IR, text-only FP32 (doc-assistant export), mean pooling, f32 inference in chatqna-core (NPU fp16, static [1, 512])
+    license: Apache-2.0
+    publisher: Google DeepMind
+    revision: 914f7f89142e33e77833254d9c9b90c3cef7303b
+    provenance: Approved (docs/user-guide/models.md)
+    seed: default
+    default: true
+    export:
+      kind: embedding
+    embedding:
+      pooling: mean
+      # SearchQuery / Document prompts from the model's config_sentence_transformers.json.
+      query_prefix: "task: search result | query: "
+      document_prefix: "title: none | text: "
+      # The model card forbids fp16 activations (NaN); CPU and GPU run f32. The NPU computes in
+      # fp16 and matches CPU f32 (cosine >= 0.9999, activations peak ~3.3e3, under the fp16 limit).
+      inference_precision: f32
+      # NPU static batch: the NPU compiler fails (or gives wrong output) at batch > 1 for this model.
+      npu_batch: 1
+  - id: ibm-granite/granite-embedding-125m-english
+    stage: embedding
+    params: 125M
+    use: Previous default; text embedding for retrieval (English)
+    backend: OpenVINO (optimum-intel, FP32) in chatqna-core
+    license: Apache-2.0
+    publisher: IBM
+    revision: 4ab61ffd423be45cd932b21a7c696063d82bf45f
+    provenance: Approved (docs/user-guide/models.md)
+    seed: optional
+  - id: cross-encoder/ms-marco-electra-base
+    stage: reranker
+    params: 110M
+    use: Reranks retrieved chunks; its score drives the refusal threshold
+    backend: OpenVINO (optimum-intel, FP32) in chatqna-core
+    license: Apache-2.0
+    publisher: Google ELECTRA base, UKPLab/SBERT fine-tune
+    revision: 8b9301757513f8a695920c334c3a9f365ebeb357
+    provenance: Approved (docs/user-guide/models.md)
+    seed: default
+    default: true

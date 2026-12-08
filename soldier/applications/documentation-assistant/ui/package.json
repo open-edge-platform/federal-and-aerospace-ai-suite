@@ -1,0 +1,28 @@
+{
+  "name": "doc-assistant-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Handheld User Documentation Assistant touch UI (Lit web components)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:layout": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/geist-sans": "5.3.0",
+    "@fontsource/intel-one-mono": "5.3.0",
+    "lit": "3.3.3",
+    "mermaid": "12.3.0",
+    "pdfjs-dist": "6.3.289"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "happy-dom": "21.0.4",
+    "typescript": "5.9.3",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

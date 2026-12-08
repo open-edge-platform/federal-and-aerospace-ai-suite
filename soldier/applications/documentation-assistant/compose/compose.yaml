@@ -1,0 +1,195 @@
+# Handheld User Documentation Assistant: chatqna-core (pinned base image + app/ source),
+# stock metrics-manager, backend + UI. Started by `make run`:
+#   docker compose --env-file ../config/images.env --env-file ../.env -f compose.yaml [-f compose.gpu.yaml] [-f compose.ephemeral.yaml] --profile core up -d
+#
+# Only nginx publishes a port. Networks:
+#   front    nginx <-> backend
+#   back     backend <-> chatqna, metrics-manager (internal, no outbound route)
+#   control  backend <-> socket-proxy (internal)
+# Host paths are relative to this file; `make prereq` creates them under ../data.
+name: doc-assistant
+
+x-no-proxy: &no-proxy
+  # Runtime makes no outbound calls. Clear any proxy the Docker daemon injects.
+  http_proxy: ""
+  https_proxy: ""
+  HTTP_PROXY: ""
+  HTTPS_PROXY: ""
+  no_proxy: "*"
+  NO_PROXY: "*"
+
+x-build-proxy: &build-proxy
+  # Build-time only (make prereq, online): pass the host proxy through if set.
+  http_proxy: ${http_proxy:-}
+  https_proxy: ${https_proxy:-}
+  no_proxy: ${no_proxy:-}
+
+services:
+  nginx:
+    image: ${UI_IMAGE:?run make prereq}
+    build:
+      context: ..
+      dockerfile: ui/Dockerfile
+      args:
+        <<: *build-proxy
+        NODE_BUILD_IMAGE: ${NODE_BUILD_IMAGE}
+        NGINX_IMAGE: ${NGINX_IMAGE}
+    profiles: [core]
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8090}:8080"
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      <<: *no-proxy
+    volumes:
+      - ../config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [front]
+
+  backend:
+    image: ${BACKEND_IMAGE:?run make prereq}
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      args:
+        <<: *build-proxy
+    profiles: [core]
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      <<: *no-proxy
+      DATA_DIR: /data
+      CONFIG_DIR: /config
+      CHATQNA_CONFIG_DIR: /chatqna-config
+      MODEL_CACHE_DIR: /models
+      DEMO_DIR: /demo
+      EVAL_DIR: /eval
+      COMPOSE_FILE_PATH: /compose/compose.yaml
+      HOST_REPORT: /host/prereq-host.json
+      CHATQNA_URL: http://chatqna:8888
+      CHATQNA_CONTAINER: doc-assistant-chatqna
+      DOCKER_PROXY_URL: http://socket-proxy:2375
+      METRICS_URL: http://metrics-manager:9090
+      METRICS_MANAGER_HOSTNAME: ${METRICS_MANAGER_HOSTNAME:-doc-assistant}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      DEFAULT_LLM_DEVICE: ${DEFAULT_LLM_DEVICE:-}
+      DEFAULT_EMBEDDING_DEVICE: ${DEFAULT_EMBEDDING_DEVICE:-}
+      DEFAULT_RERANKER_DEVICE: ${DEFAULT_RERANKER_DEVICE:-}
+      EPHEMERAL: ${EPHEMERAL:-0}
+      ALLOW_EXPERIMENTAL_PLACEMENTS: ${ALLOW_EXPERIMENTAL_PLACEMENTS:-0}
+      PREREQ_INJECT_FAIL: ${PREREQ_INJECT_FAIL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ../data/app:/data
+      - ../data/chatqna/config:/chatqna-config
+      - ../data/chatqna/model_cache:/models:ro
+      - ../data/demo:/demo:ro
+      - ../data/host:/host:ro
+      - ../config:/config:ro
+      - ../eval:/eval:ro
+      - ./compose.yaml:/compose/compose.yaml:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [front, back, control]
+
+  chatqna:
+    image: ${CHATQNA_IMAGE:?run make prereq}
+    build:
+      context: ..
+      dockerfile: docker/chatqna.Dockerfile
+      additional_contexts:
+        chatqna-src: ${CHATQNA_SOURCE:?run make prereq}
+      args:
+        <<: *build-proxy
+        CHATQNA_BASE_IMAGE: ${CHATQNA_BASE_IMAGE}
+    profiles: [core]
+    container_name: doc-assistant-chatqna
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    # Declared once here: GPU and NPU overlays both need it and compose rejects duplicate group_add items.
+    group_add: ["${RENDER_GID:?run make prereq}"]
+    environment:
+      <<: *no-proxy
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_CACHE: /tmp/model_cache
+      HF_HOME: /tmp/hf_home
+      # Runs as the host user (APP_UID), so the image's /home/appuser is not writable.
+      HOME: /tmp
+      INDEX_DIR: /tmp/index
+    volumes:
+      - ../data/chatqna/model_cache:/tmp/model_cache
+      - ../data/chatqna/config:/tmp/model_config:ro
+      - ../data/chatqna/index:/tmp/index
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8888/health', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 900s
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [back]
+
+  socket-proxy:
+    image: ${NGINX_IMAGE}
+    profiles: [core]
+    restart: unless-stopped
+    group_add: ["${DOCKER_GID:?run make prereq}"]
+    environment:
+      <<: *no-proxy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ../config/socket-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [control]
+
+  metrics-manager:
+    image: ${METRICS_IMAGE}
+    profiles: [core, bench]
+    restart: unless-stopped
+    hostname: ${METRICS_MANAGER_HOSTNAME:-doc-assistant}
+    # Stock metrics-manager settings for host CPU/GPU/NPU telemetry:
+    # privileged + pid host + apparmor unconfined.
+    privileged: true
+    pid: host
+    security_opt: [apparmor:unconfined]
+    environment:
+      <<: *no-proxy
+      METRICS_PORT: "9090"
+      TELEGRAF_PORT: "9273"
+      LOG_LEVEL: INFO
+      CORS_ORIGINS: "http://localhost"
+      CUSTOM_METRICS_DIR: /app/custom-metrics
+      TELEGRAF_CONFIG_PATH: /etc/telegraf/telegraf.conf
+      METRICS_RETENTION_SECONDS: "300"
+      MAX_METRICS_BATCH_SIZE: "1000"
+      HARDWARE_TELEMETRY_ENABLED: "true"
+      # Must be set: unset leaks the literal placeholder as the Telegraf host tag.
+      METRICS_MANAGER_HOSTNAME: ${METRICS_MANAGER_HOSTNAME:-doc-assistant}
+    volumes:
+      - /sys:/sys:ro
+      - /run:/run:ro
+      - ../config/metrics/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+      - ../config/metrics/custom-metrics:/app/custom-metrics:ro
+      - ../data/metrics:/data
+    networks: [back]
+
+networks:
+  front: {}
+  back:
+    internal: true
+  control:
+    internal: true

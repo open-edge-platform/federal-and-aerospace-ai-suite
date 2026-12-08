@@ -1,0 +1,5 @@
+# Added by `make run` when the Intel NPU device node (/dev/accel/accel0) is present.
+services:
+  chatqna:
+    devices:
+      - /dev/accel:/dev/accel

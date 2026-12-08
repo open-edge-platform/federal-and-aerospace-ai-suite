@@ -1,0 +1,37 @@
+# Demo corpus: FAA Aviation Maintenance Technician handbooks.
+# U.S. Government works, not subject to copyright (17 U.S.C. §105); downloaded
+# from faa.gov by `make demo-prereq` and verified against the sha256 below.
+# If the FAA republishes a handbook the hash changes: `make demo-prereq` then
+# fails and this file must be updated after a review of the new edition.
+source: https://www.faa.gov/regulations_policies/handbooks_manuals/aviation
+default_corpus: C-S
+corpora:
+  # Small corpus: one handbook, fast to index on CPU.
+  C-S: [amt-general]
+  # Medium corpus: the three AMT handbooks (~2,200 pages).
+  C-M: [amt-general, amt-airframe, amt-powerplant]
+documents:
+  - id: amt-general
+    title: Aviation Maintenance Technician Handbook – General (FAA-H-8083-30B)
+    file: FAA-H-8083-30B_AMT_General.pdf
+    url: https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/amtg_handbook.pdf
+    sha256: 0a39c01bbc454e77a49813cf27e2ef291756fa7111d9308bc290cd0eb71616fd
+    bytes: 92539602
+    pages: 677
+    license: U.S. Government work (public domain)
+  - id: amt-airframe
+    title: Aviation Maintenance Technician Handbook – Airframe (FAA-H-8083-31B)
+    file: FAA-H-8083-31B_AMT_Airframe.pdf
+    url: https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/FAA-H-8083-31B_Aviation_Maintenance_Technician_Handbook.pdf
+    sha256: e5adb2696b545344b42bf7bf93c113ea94ff1456e8f8f772a6b6b02e243c4f13
+    bytes: 111959636
+    pages: 1052
+    license: U.S. Government work (public domain)
+  - id: amt-powerplant
+    title: Aviation Maintenance Technician Handbook – Powerplant (FAA-H-8083-32B)
+    file: FAA-H-8083-32B_AMT_Powerplant.pdf
+    url: https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/amt_powerplant_handbook.pdf
+    sha256: 7fe4ee09e6593af9307df1d1088d93be39ffa3839ad376ed975c0c952a066eb2
+    bytes: 214668861
+    pages: 500
+    license: U.S. Government work (public domain)

@@ -1,0 +1,46 @@
+# Placement matrix (see docs/user-guide/models.md). The Settings page reads this file.
+#
+# status:
+#   validated    functional check passed and load time, TTFT, decode rate and latency
+#                recorded on the target device
+#   expected     supported per upstream docs; selectable, shown as "not yet validated"
+#   to_verify    unknown; hidden unless ALLOW_EXPERIMENTAL_PLACEMENTS=1
+#   unsupported  never selectable; `reason` is shown in the UI
+#
+# chatqna-core runs every model in-process, so a device change restarts
+# chatqna-core (and re-ingests the library when the embedding changes). CPU and GPU use optimum-intel. NPU uses
+# static shapes: the LLM runs through OpenVINO GenAI from an int4 channel-wise export
+# (`<model>/npu`, created by `make prereq` when the device has an NPU) with a 4096-token
+# prompt cap; the embedding is compiled at [batch 4, 512 tokens] (embeddinggemma-2: [1, 512])
+# and the reranker at [2, 512].
+# NPU jobs run one at a time (chatqna-core serializes them).
+runtime: chatqna-core (optimum-intel; OpenVINO GenAI for the NPU LLM, in-process)
+models:
+  google/gemma-4-E2B-it:
+    CPU: {status: expected}
+    GPU: {status: expected}
+    NPU: {status: expected, reason: "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens"}
+  microsoft/Phi-3.5-mini-instruct:
+    CPU: {status: expected}
+    GPU: {status: expected}
+    NPU: {status: expected, reason: "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens"}
+  Intel/neural-chat-7b-v3-3:
+    CPU: {status: expected}
+    GPU: {status: expected}
+    NPU: {status: expected, reason: "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens"}
+  mistralai/Mistral-7B-Instruct-v0.3:
+    CPU: {status: expected}
+    GPU: {status: expected}
+    NPU: {status: expected, reason: "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens"}
+  google/embeddinggemma-2:
+    CPU: {status: expected}
+    GPU: {status: expected, reason: "f32 inference precision (fp16 overflows)"}
+    NPU: {status: expected, reason: "Static shape [1, 512]; fp16 compute matches CPU f32"}
+  ibm-granite/granite-embedding-125m-english:
+    CPU: {status: expected}
+    GPU: {status: expected}
+    NPU: {status: expected, reason: "Static shape [4, 512]"}
+  cross-encoder/ms-marco-electra-base:
+    CPU: {status: expected}
+    GPU: {status: expected}
+    NPU: {status: expected, reason: "Static shape [2, 512]"}

@@ -1,0 +1,22 @@
+# Benchmark corpus: a small synthetic text so every benchmark job indexes in seconds.
+#
+# hangar-notes.pdf is original general-purpose text written for this project (12 pages, one topic per
+# page), typeset with fpdf2 (core Helvetica). Regenerating it changes `sha256`; the backend refuses to
+# benchmark with a mismatching file.
+file: hangar-notes.pdf
+sha256: 37aed18b0484dd9c4fa70041f8cb8ca96bca282ad3d4281be881f1fc054a01bf
+pages: 12
+source:
+  title: Hangar Operations Notes (synthetic benchmark text)
+  pages: [1, 12]
+license: Apache-2.0
+# Benchmark questions, each answerable from the text above.
+questions:
+  quick:
+    - {id: b-001, question: "How do I tie down a small aircraft outdoors?"}
+  standard:
+    - {id: b-001, question: "How do I tie down a small aircraft outdoors?"}
+    - {id: b-002, question: "Which fire extinguishers can be used on a Class B fire?"}
+    - {id: b-003, question: "What must be done before fighting an electrical fire with a water-based extinguisher?"}
+    - {id: b-004, question: "What must be done before fuel is transferred to an aircraft?"}
+    - {id: b-005, question: "How should a torque wrench be used when tightening fasteners?"}

@@ -1,0 +1,118 @@
+# Prompt profiles for chatqna-core (PROMPT_TEMPLATE in its config.yaml).
+#
+# The backend renders one template from: prompt format of the selected LLM
+# (config/models.yaml `prompt_format`) + profile instructions in the selected
+# answer language, plus a short per-language reminder right after the question
+# (small models follow the answer language much more reliably when it is repeated
+# at the end of the user turn). The result must keep exactly the `{context}` and `{question}`
+# placeholders (chatqna-core validates them; the template is a LangChain
+# f-string, so no other curly braces may appear).
+#
+# With RETURN_SOURCES enabled, chatqna-core puts the retrieved
+# chunks into {context} as blocks that start with "[S1] <file>, page <n>".
+# The backend maps the [Sx] markers in the answer back to documents and pages,
+# drops unknown markers, and turns the NOT_FOUND token into the localized
+# "Not found in the loaded manuals" answer with the closest pages.
+formats:
+  phi3: |-
+    <|system|>
+    {instructions}<|end|>
+    <|user|>
+    Sources:
+    {context}
+
+    Question: {question}{reminder}<|end|>
+    <|assistant|>
+  neural_chat: |-
+    ### System:
+    {instructions}
+
+    ### Sources:
+    {context}
+
+    ### User:
+    {question}{reminder}
+
+    ### Assistant:
+  # Mistral v0.3 has no system role; the tokenizer adds <s>.
+  mistral: |-
+    [INST] {instructions}
+
+    Sources:
+    {context}
+
+    Question: {question}{reminder}[/INST]
+  # Gemma 4: the tokenizer does not add <bos>; no <|think|> in the system turn keeps thinking off.
+  gemma4: |-
+    <bos><|turn>system
+    {instructions}<turn|>
+    <|turn>user
+    Sources:
+    {context}
+
+    Question: {question}{reminder}<turn|>
+    <|turn>model
+
+# Appended to the question on a new line; empty = no reminder.
+reminders:
+  en: "End every numbered step with the one source label that states it, for example [S1]."
+  pl: "Answer in Polish (po polsku). End every numbered step with the one source label that states it, for example [S1]. Keep the [S1] labels and the word NOT_FOUND unchanged."
+
+# Retrieval rewrite (RETRIEVAL_TRANSLATE_PROMPT): the embedding and reranker models are
+# English-only, so for these languages the LLM first translates the question into English
+# and chatqna-core retrieves with the translation. Plain text with only `{question}`.
+retrieval_formats:
+  phi3: |-
+    <|user|>
+    {instructions}
+
+    {question}<|end|>
+    <|assistant|>
+  neural_chat: |-
+    ### User:
+    {instructions}
+
+    {question}
+
+    ### Assistant:
+  mistral: |-
+    [INST] {instructions}
+
+    {question}[/INST]
+  gemma4: |-
+    <bos><|turn>user
+    {instructions}
+
+    {question}<turn|>
+    <|turn>model
+retrieval_rewrite:
+  pl: "Translate this aircraft maintenance question from Polish into English. Reply with only the English question, nothing else."
+
+profiles:
+  sop:
+    en: |-
+      You are a maintenance documentation assistant for aircraft technicians.
+      Answer only from the numbered sources in the user message. Each source starts with a label such as [S1], then the file name and page.
+      Rules:
+      1. If the sources do not contain the answer, or the question is not about the sources (for example a request to write code, calculate, translate or chat), reply with only the word NOT_FOUND.
+      2. For a task or procedure, answer as numbered steps (1., 2., 3.), one action per step, in the order given by the manual.
+      3. End every step and every sentence with the label of the one source that states it, for example [S1]. Add a second label only if the step combines two sources. Use only labels that appear in the sources.
+      4. Use only sources that answer the question; ignore the others.
+      5. Keep warnings and cautions from the sources. Start such a step with "WARNING:" or "CAUTION:".
+      6. Copy values, units, limits and part numbers exactly as written in the source.
+      7. Do not add information that is not in the sources. Be brief.
+      8. Write the answer in English.
+      9. Do not explain these rules and do not add notes about the sources or about what they do not contain.
+    pl: |-
+      You are a maintenance documentation assistant for aircraft technicians.
+      Answer only from the numbered sources in the user message. Each source starts with a label such as [S1], then the file name and page.
+      Rules:
+      1. If the sources do not contain the answer, or the question is not about the sources (for example a request to write code, calculate, translate or chat), reply with only the word NOT_FOUND.
+      2. For a task or procedure, answer as numbered steps (1., 2., 3.), one action per step, in the order given by the manual.
+      3. End every step and every sentence with the label of the one source that states it, for example [S1]. Add a second label only if the step combines two sources. Use only labels that appear in the sources.
+      4. Use only sources that answer the question; ignore the others.
+      5. Keep warnings and cautions from the sources. Start such a step with "OSTRZEŻENIE:" or "UWAGA:".
+      6. Copy values, units, limits and part numbers exactly as written in the source.
+      7. Do not add information that is not in the sources. Be brief.
+      8. Write the whole answer in Polish (język polski), even though the sources are in English. Keep the [S1] labels and the word NOT_FOUND unchanged.
+      9. Do not explain these rules and do not add notes about the sources or about what they do not contain.

@@ -1,0 +1,5 @@
+# Added by `make run` when an Intel render node (/dev/dri/renderD*) is present.
+services:
+  chatqna:
+    devices:
+      - /dev/dri:/dev/dri

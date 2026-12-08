@@ -1,0 +1,28 @@
+# Default settings. The backend stores the user's changes in SQLite and falls
+# back to these values. Devices default to the accelerators. `make prereq` checks
+# which devices OpenVINO sees and writes DEFAULT_{LLM,EMBEDDING,RERANKER}_DEVICE to
+# .env, which override `devices` below: LLM GPU -> CPU, embedding and reranker
+# NPU -> GPU -> CPU. Values already set in .env are kept.
+profile: default
+language: en
+models:
+  llm: google/gemma-4-E2B-it
+  embedding: google/embeddinggemma-2
+  reranker: cross-encoder/ms-marco-electra-base
+devices:
+  llm: GPU
+  embedding: NPU
+  reranker: NPU
+max_tokens: 1024
+# Reranker score (0..1, sigmoid of the cross-encoder logit) below which the
+# answer is refused as "not found". Calibrate with `make benchmark` on the
+# ground-truth set (eval/questions.jsonl) and update this value. 0.1 refuses every
+# out-of-corpus question of the C-S set; the lowest in-corpus top score there is 0.20.
+min_relevance: 0.1
+# Upload limits. `null` values are derived from device memory at start.
+limits:
+  max_file_mb: 250
+  max_pages_per_document: 1200
+  max_documents: 25
+  max_total_pages: null
+  max_files_per_request: 10

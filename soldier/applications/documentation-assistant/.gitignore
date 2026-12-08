@@ -1,0 +1,13 @@
+# Runtime data: documents, models, database, metrics (never committed)
+data/
+.env
+reports/
+# Local tooling
+.venv/
+backend/.venv/
+ui/node_modules/
+ui/dist/
+ui/test-results/
+# The repository root ignores *.jsonl; the ground-truth files are versioned (IDs and pages only).
+!eval/*.jsonl
+__pycache__/
