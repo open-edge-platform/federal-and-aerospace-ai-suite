@@ -6,7 +6,7 @@ powered by your PC’s Intel® Core™ Ultra with built-in Intel® Arc™ GPU or
 GPU Series A or B with 8GB+ of vRAM.
 
 **Open Edge Platform Infrastructure software** images ship with GPU, NPU, and compute-runtime
-drivers pre-installed. This guide covers how to install and run AI Playground on an 
+drivers pre-installed. This guide covers how to install and run AI Playground on an
 system that is configured according to [infrastructure setup](./infrastructure-setup.md).
 
 For more information about AI Playground features, see
@@ -150,7 +150,7 @@ ai-playground
 
 ### Hardware Profile
 
-On initial set up, AI Playground detects your hardware profile and selects the appropriate feature mode (Studio, Essentials, Nvidia) to install. For ICT systems on [supported platforms](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/get-started/system-requirements.html), AI Playground Studio will be selected by default. Leave this as selected.
+On initial set up, AI Playground detects your hardware profile and selects the appropriate feature mode (Studio, Essentials, Nvidia) to install. For ICT systems on [supported platforms](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/get-started/system-requirements.html), AI Playground Studio will be selected by default. Leave this as selected.
 
 ### Backend installation
 

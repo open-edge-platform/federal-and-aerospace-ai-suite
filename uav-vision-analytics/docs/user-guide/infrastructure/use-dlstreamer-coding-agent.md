@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Overview
 
-The [DL Streamer](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/dlstreamer/index.html) Coding Agent is AI Agent skill that turns plain-English descriptions into working video-analytics applications. You describe what you want — it generates, builds, and validates a complete DL Streamer app.
+The [DL Streamer](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/dlstreamer/index.html) Coding Agent is AI Agent skill that turns plain-English descriptions into working video-analytics applications. You describe what you want — it generates, builds, and validates a complete DL Streamer app.
 
 **Skill location:** `<dlstreamer-repo>/.github/skills/dlstreamer-coding-agent/`
 (where `<dlstreamer-repo>` is your local clone of the [DL Streamer repository](https://github.com/open-edge-platform/dlstreamer))

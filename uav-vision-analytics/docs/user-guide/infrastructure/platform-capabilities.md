@@ -12,7 +12,7 @@ advanced tooling below.
 
 ## Collecting a Platform Report with system-info.sh
 
-`system-info.sh` is a diagnostic script for [supported Intel platform](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/get-started/system-requirements.html) systems provisioned using Infrastructure software. After provisioning, the script is available on the target system at `/opt/edge/developer/tools/system-info/`.
+`system-info.sh` is a diagnostic script for [supported Intel platform](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/get-started/system-requirements.html) systems provisioned using Infrastructure software. After provisioning, the script is available on the target system at `/opt/edge/developer/tools/system-info/`.
 
 ### Summary of Tools
 
