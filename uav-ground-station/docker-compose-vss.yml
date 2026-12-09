@@ -5,7 +5,7 @@
 # Optional overlay that adds "Live Natural Language Search" to the dashboard.
 # It runs only the containers that VSS search needs, using the Video Search and
 # Summarization (VSS) sample app's published images:
-#   https://github.com/open-edge-platform/edge-ai-libraries/tree/main/sample-applications/video-search-and-summarization
+#   https://github.com/open-edge-platform/edge-ai-libraries/tree/release-2026.3.0/sample-applications/video-search-and-summarization
 #
 # Containers added (8): pipeline-manager, video-search, multimodal-dataprep,
 # multimodal-embedding-serving, vector-retriever, vdms-vector-db,
