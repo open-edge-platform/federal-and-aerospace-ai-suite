@@ -33,7 +33,7 @@ from .sse import encode
 from .switcher import Switcher, SwitchBusy, base_devices
 from .tokens import TokenCounter
 
-VERSION = "0.1.0"
+VERSION = "2026.3.0"
 KEEPALIVE_S = 15.0
 UPLOAD_CHUNK = 1 << 20
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})

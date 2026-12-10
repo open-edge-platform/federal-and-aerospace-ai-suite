@@ -223,7 +223,7 @@ def platform_summary(rows: list[dict]) -> dict:
             series["mem_used_gb"].append(fields["used"] / 1e9)
         elif name == "docassist":
             kpis += 1
-        for key in ("pkg_cur_power", "current_power_consumption_package_watts", "cpu_frequency_mhz", "package_temperature"):
+        for key in ("current_power_consumption_watts", "power_w", "frequency_hz", "temperature_c"):
             if key in fields and isinstance(fields[key], (int, float)):
                 series[f"{name}.{key}"].append(fields[key])
     return {
@@ -338,7 +338,7 @@ def cmd_report(args) -> int:
                      f"{fmt(st.get('cpu_busy_pct', {}).get('mean'), 1)} / {fmt(st.get('cpu_busy_pct', {}).get('max'), 1)} | "
                      f"{fmt(st.get('mem_used_gb', {}).get('max'))} | {fmt(power, 1)} |")
         containers[scen] = docker_stats_summary(run / scen / "docker-stats.jsonl")
-    lines += ["", "Package power is `n/a` when neither `intel_powerstat` nor qmassa reports it (no RAPL in VMs).", ""]
+    lines += ["", "Package power is `n/a` when neither `intel_powerstat` nor the GPU plugin reports it (no RAPL in VMs).", ""]
     lines += ["### Containers (`docker stats`, 5 s samples)", "", "| Scenario | container | CPU mean / max % | memory max GB |", "|---|---|---|---|"]
     for scen, per in containers.items():
         for name, v in sorted(per.items()):

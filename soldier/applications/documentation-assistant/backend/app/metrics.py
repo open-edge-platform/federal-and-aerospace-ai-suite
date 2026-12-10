@@ -1,7 +1,7 @@
 """Platform metrics from the stock metrics-manager.
 
 The poller reads `GET /api/v1/metrics/latest` at 1 Hz (the only query endpoint
-that returns data on metrics-manager 2026.1.0) and normalizes the series into a
+that returns data on metrics-manager 2026.3.0) and normalizes the series into a
 fixed panel schema. Every value is either a number or null with a reason in
 `na`, so the UI never shows a silent zero:
 
@@ -110,14 +110,14 @@ def normalize(payload: dict | None, now: float | None = None) -> dict:
             cpu_power = n.read("cpu.power_w", idx.find(name))
             break
     else:
-        # qmassa reports package power on Intel GPUs; RAPL (intel_powerstat) may be absent.
-        cpu_power = n.read("cpu.power_w", idx.find("gpu_power", type="pkg_cur_power"))
+        # The GPU plugin reports package power on Intel GPUs; RAPL (intel_powerstat) may be absent.
+        cpu_power = n.read("cpu.power_w", idx.find("gpu_power_power_w", type="pkg_cur_power"))
     cpu = {
         "user": user,
         "system": system,
         "idle": idle,
         "overall": round(100.0 - idle, 1) if idle is not None else None,
-        "freq_mhz": n.read("cpu.freq_mhz", idx.find("cpu_frequency_avg_frequency"), scale=1e-3, digits=0),
+        "freq_mhz": n.read("cpu.freq_mhz", idx.find("cpu_frequency_avg_frequency_hz"), scale=1e-6, digits=0),
         "temp_c": n.read("cpu.temp_c", idx.prefix("temp_temp", "sensor", "coretemp_package_id_")),
         "power_w": cpu_power,
     }
@@ -130,12 +130,13 @@ def normalize(payload: dict | None, now: float | None = None) -> dict:
         if series is not None:
             engines[engine] = n.read(f"gpu.engines.{engine}", series)
     present = [v for v in engines.values() if v is not None]
-    gpu_power = idx.find("gpu_power", type="gpu_cur_power") or idx.find("gpu_power_value", type="gpu_cur_power")
+    gpu_power = idx.find("gpu_power_power_w", type="gpu_cur_power")
     gpu = {
         "engines": engines,
         "overall": max(present) if present else None,
         "overall_method": "max_engine",
-        "freq_mhz": n.read("gpu.freq_mhz", idx.find("gpu_frequency", type="cur_freq"), digits=0),
+        "freq_mhz": n.read("gpu.freq_mhz", idx.find("gpu_frequency_cur_freq_hz", type="cur_freq"), scale=1e-6,
+                           digits=0),
         "power_w": n.read("gpu.power_w", gpu_power),
     }
     if not present:
@@ -143,11 +144,12 @@ def normalize(payload: dict | None, now: float | None = None) -> dict:
 
     npu = {
         "utilization": n.read("npu.utilization", idx.find("npu_utilization"), sentinel=True),
-        "freq_mhz": n.read("npu.freq_mhz", idx.find("npu_frequency"), digits=0, sentinel=True),
-        "power_w": n.read("npu.power_w", idx.find("npu_power"), digits=2, sentinel=True),
-        "temp_c": n.read("npu.temp_c", idx.find("npu_temperature"), sentinel=True),
-        "bandwidth_gbps": n.read("npu.bandwidth_gbps", idx.find("npu_bandwidth"), digits=2, sentinel=True),
-        "memory_mb": n.read("npu.memory_mb", idx.find("npu_memory_mb"), digits=0, sentinel=True),
+        "freq_mhz": n.read("npu.freq_mhz", idx.find("npu_frequency_hz"), scale=1e-6, digits=0, sentinel=True),
+        "power_w": n.read("npu.power_w", idx.find("npu_power_w"), digits=2, sentinel=True),
+        "temp_c": n.read("npu.temp_c", idx.find("npu_temperature_c"), sentinel=True),
+        "bandwidth_gbps": n.read("npu.bandwidth_gbps", idx.find("npu_bandwidth_bytes_per_second"), scale=1e-9,
+                                 digits=2, sentinel=True),
+        "memory_mb": n.read("npu.memory_mb", idx.find("npu_memory_bytes"), scale=1 / 2**20, digits=0, sentinel=True),
     }
 
     used = n.read("memory.used_gb", idx.find("mem_used"), scale=1 / 2**30, digits=2)
