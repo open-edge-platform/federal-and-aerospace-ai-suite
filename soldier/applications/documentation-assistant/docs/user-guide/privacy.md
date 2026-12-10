@@ -1,6 +1,11 @@
-# Privacy and data handling
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
 
-## What is stored, and where
+# Privacy and Data Handling
+
+## What Is Stored, and Where
 
 | Data | Location | Removed by |
 |---|---|---|
@@ -14,7 +19,7 @@
 Not stored: questions, answers or chat history. Logs contain IDs, counts and timings, never
 question or document text. Metrics carry only numbers and IDs.
 
-## Ephemeral mode
+## Ephemeral Mode
 
 `make run EPHEMERAL=1` keeps the originals and the database on a RAM disk (2 GiB), and the search
 index in memory. Nothing about the documents is written to disk, and `make stop` wipes them. The
@@ -32,7 +37,7 @@ header shows the mode. Models and metrics stay on disk.
   anything outside the compose networks. Run it during `make run` and a demo
   session with the network disconnected; the expected result is 0.
 
-## Web security
+## Web Security
 
 Strict Content-Security-Policy (no inline or remote scripts), HSTS, `X-Frame-Options: DENY`,
 no referrer. The PDF viewer uses the pdf.js core only: no scripting, no XFA forms, read-only.
@@ -42,5 +47,5 @@ calls (inspect and restart of that one container) and rejects everything else.
 ## Models
 
 Only models approved in the model provenance review are allowed (`config/models.yaml`, see
-[models.md](models.md)). `make prereq` and `make check` fail if a blocked model family is found
+[Models](./models.md)). `make prereq` and `make check` fail if a blocked model family is found
 in the image, the model cache or the configuration.

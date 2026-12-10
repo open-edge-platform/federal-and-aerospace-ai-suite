@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-FileCopyrightText: (C) 2026 Intel Corporation -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg viewBox="0 0 1240 760" width="1240" height="760" xmlns="http://www.w3.org/2000/svg" role="img"><style>svg { font-family: system-ui, 'Segoe UI', Roboto, sans-serif; }
+svg { --bg: #0e1a2c; --panel: #16273c; --panel2: #1c3149; --line: #35506f; --text: #edf4ff; --muted: #a9bcd3; --accent: #72e4df; --rest: #7fb2ff; --files: #f4c779; --ctl: #9fb0c4; --npu: #b99bff; --gpu: #6fd0a0; --cpu: #7fb2ff; --oep: #3fa0ff; --oep-fill: #0a63b8; --oss: #8a9db6; --app: #5aa7b0; }
+.lane rect { fill: rgba(255, 255, 255, 0.02); stroke: rgba(255, 255, 255, 0.07); }
+.lane text { fill: rgb(142, 164, 191); font-size: 13.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; }
+.node > rect.box { fill: var(--panel2); stroke: rgb(74, 102, 136); stroke-width: 1.5px; }
+.node.app > rect.box { fill: rgb(26, 58, 76); stroke: var(--app); }
+.node.oep > rect.box { fill: rgb(16, 51, 90); stroke: var(--oep); stroke-width: 2.5px; }
+.node.setup > rect.box { fill: rgb(21, 37, 58); stroke-dasharray: 6px, 5px; }
+.node .bar { fill: var(--oep-fill); }
+.node.oep .t { fill: rgb(255, 255, 255); }
+.node.oep .ic { stroke: rgb(255, 255, 255); }
+.node.oep .tag { fill: rgb(207, 230, 255); }
+.tab rect { stroke-width: 1.2px; }
+.tab text { font-size: 10.5px; font-weight: 800; letter-spacing: 1px; }
+.tab.oep rect { fill: rgb(255, 255, 255); stroke: var(--oep); }
+.tab.oep text { fill: var(--oep-fill); }
+.tab.oss rect { fill: rgb(38, 54, 75); stroke: var(--oss); }
+.tab.oss text { fill: rgb(210, 222, 236); }
+.tab.app rect { fill: rgb(28, 77, 92); stroke: var(--app); }
+.tab.app text { fill: rgb(220, 255, 252); }
+.node .tag { fill: var(--muted); font-size: 14px; }
+.node .ep { font: 12.5px ui-monospace, "SFMono-Regular", Menlo, monospace; fill: rgb(214, 230, 255); }
+.node .ep .m { fill: var(--rest); font-weight: 700; }
+.node .t { fill: var(--text); font-size: 18.5px; font-weight: 700; }
+.node .s { fill: var(--muted); font-size: 15px; }
+.node .ic { fill: none; stroke: var(--accent); stroke-width: 1.8px; stroke-linecap: round; stroke-linejoin: round; }
+.chip text { font-size: 13px; font-weight: 700; }
+.chip.npu rect { fill: rgba(185, 155, 255, 0.15); stroke: var(--npu); }
+.chip.npu text { fill: var(--npu); }
+.chip.gpu rect { fill: rgba(111, 208, 160, 0.15); stroke: var(--gpu); }
+.chip.gpu text { fill: var(--gpu); }
+.chip.cpu rect { fill: rgba(127, 178, 255, 0.15); stroke: var(--cpu); }
+.chip.cpu text { fill: var(--cpu); }
+.edge path { fill: none; stroke-width: 2.6px; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.edge text { font-size: 14px; font-weight: 600; paint-order: stroke; stroke: rgb(15, 29, 49); stroke-width: 5px; stroke-linejoin: round; }
+.rest path { stroke: var(--rest); }
+.rest text { fill: var(--rest); }
+.files path { stroke: var(--files); }
+.files text { fill: var(--files); }
+.ctl path { stroke: var(--ctl); stroke-dasharray: 5px, 6px; }
+.ctl text { fill: var(--ctl); }
+.legend-text { fill: #a9bcd3; font-size: 14px; }
+.edge-key { fill: none; stroke-width: 3; } .edge-key.rest { stroke: var(--rest); } .edge-key.files { stroke: var(--files); }
+.edge-key.ctl { stroke: var(--ctl); stroke-dasharray: 5 6; } .box-key { stroke-width: 2; }
+.box-key.oep { fill: var(--oep-fill); stroke: var(--oep); } .box-key.oss { fill: var(--panel2); stroke: #4a6688; }
+.box-key.app { fill: #1a3a4c; stroke: var(--app); } .box-key.setup { fill: #15253a; stroke: #4a6688; stroke-dasharray: 4 3; }</style><title>Handheld User Documentation Assistant architecture: Intel Open Edge Platform microservices, open-source infrastructure and the application Backend and UI</title>
+<defs><marker id="arrow-rest" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7fb2ff"/></marker><marker id="arrow-files" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f4c779"/></marker><marker id="arrow-ctl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9fb0c4"/></marker></defs>
+<rect x="0" y="0" width="1240" height="760" rx="14" fill="#0f1d31"/>
+<g id="lanes">
+<g class="lane"><rect x="14" y="14" width="832" height="170" rx="14"/><text x="28" y="36">Technician</text></g>
+<g class="lane"><rect x="14" y="196" width="832" height="300" rx="14"/><text x="28" y="218">Application</text></g>
+<g class="lane"><rect x="14" y="508" width="832" height="170" rx="14"/><text x="28" y="530">Setup &amp; data on disk</text></g>
+<g class="lane"><rect x="876" y="14" width="350" height="664" rx="14"/><text x="890" y="36">Open Edge Platform AI services</text></g>
+</g>
+<g id="edges">
+<g class="edge rest"><path d="M252 109H318" marker-end="url(#arrow-rest)" marker-start="url(#arrow-rest)"/><text x="285" y="99" text-anchor="middle">HTTP</text></g>
+<g class="edge rest"><path d="M445 166V234" marker-end="url(#arrow-rest)" marker-start="url(#arrow-rest)"/><text x="455" y="206" text-anchor="start">/api · SSE</text></g>
+<g class="edge rest"><path d="M572 291H618" marker-end="url(#arrow-rest)"/></g>
+<g class="edge ctl"><path d="M822 291H894" marker-end="url(#arrow-ctl)"/></g>
+<g class="edge rest"><path d="M572 362H894" marker-end="url(#arrow-rest)" marker-start="url(#arrow-rest)"/><text x="735" y="384" text-anchor="middle">/documents · /chat (SSE)</text></g>
+<g class="edge rest"><path d="M572 450H894" marker-end="url(#arrow-rest)" marker-start="url(#arrow-rest)"/><text x="735" y="440" text-anchor="middle">platform series · app KPIs</text></g>
+<g class="edge files"><path d="M445 474V546" marker-end="url(#arrow-files)" marker-start="url(#arrow-files)"/><text x="455" y="516" text-anchor="start">originals · SQLite</text></g>
+<g class="edge files"><path d="M252 603H318" marker-end="url(#arrow-files)"/><text x="285" y="593" text-anchor="middle">models</text></g>
+<g class="edge files"><path d="M894 330H858V590H822" marker-end="url(#arrow-files)" marker-start="url(#arrow-files)"/><text x="846" y="530" text-anchor="end">FAISS index · models</text></g>
+<g class="edge files"><path d="M894 628H822" marker-end="url(#arrow-files)"/><text x="858" y="618" text-anchor="middle">JSONL</text></g>
+</g>
+<g id="nodes">
+<g class="node"><rect class="box" x="30" y="54" width="220" height="110" rx="12"/><path class="ic" d="M6 2h12v20H6z M10 18h4" transform="translate(44 66)"/><text class="t" x="76" y="84">Touch UI</text><text class="s" x="46" y="108">browser, full screen</text><text class="s" x="46" y="128">Ask · Library · Settings</text><text class="s" x="46" y="148">Benchmark · Demo</text></g>
+<g class="node app"><rect class="box" x="320" y="54" width="250" height="110" rx="12"/><path class="ic" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M9 12l2 2 4-4" transform="translate(334 66)"/><text class="t" x="366" y="84">nginx + UI</text><text class="s" x="336" y="108">127.0.0.1:8090 · CSP</text><text class="s" x="336" y="128">Lit UI · pdf.js viewer</text><text class="s" x="336" y="148">proxies /api, SSE unbuffered</text><g class="tab app"><rect x="458.4" y="45" width="99.6" height="18"/><text y="57.8" x="467.4">APPLICATION</text></g></g>
+<g class="node app"><rect class="box" x="320" y="236" width="250" height="236" rx="12"/><path class="ic" d="M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01" transform="translate(334 248)"/><text class="t" x="366" y="266">Backend</text><text class="s" x="336" y="290">FastAPI application logic</text><text class="s" x="336" y="314">• upload limits &amp; library</text><text class="s" x="336" y="334">• page citations, grounding</text><text class="s" x="336" y="354">• settings &amp; model switching</text><text class="s" x="336" y="374">• metrics relay to the UI</text><text class="s" x="336" y="394">• prerequisites, demo</text><text class="s" x="336" y="414">• benchmark runs</text><text class="ep" x="336" y="446"><tspan class="m">REST·SSE </tspan><tspan>/api/v1/*</tspan></text><g class="tab app"><rect x="458.4" y="227" width="99.6" height="18"/><text y="239.8" x="467.4">APPLICATION</text></g></g>
+<g class="node oss"><rect class="box" x="620" y="236" width="200" height="110" rx="12"/><path class="ic" d="M3 12h7 M14 12h7 M10 8l4 4-4 4 M3 6v12 M21 6v12" transform="translate(634 248)"/><text class="t" x="666" y="266">Socket proxy</text><text class="s" x="636" y="290">Docker API allowlist</text><text class="s" x="636" y="310">inspect · restart</text><text class="s" x="636" y="330">chatqna only</text><g class="tab oss"><rect x="705.5" y="227" width="102.5" height="18"/><text y="239.8" x="714.5">OPEN SOURCE</text></g></g>
+<g class="node setup"><rect class="box" x="30" y="548" width="220" height="110" rx="12"/><path class="ic" d="M12 3v12 M7 10l5 5 5-5 M4 20h16" transform="translate(44 560)"/><text class="t" x="76" y="578">make prereq</text><text class="s" x="46" y="602">online once</text><text class="s" x="46" y="622">images · approved models</text><text class="s" x="46" y="642">provenance · NPU export</text></g>
+<g class="node"><rect class="box" x="320" y="548" width="500" height="110" rx="12"/><path class="ic" d="M4 6c0-2.7 16-2.7 16 0v12c0 2.7-16 2.7-16 0z M4 6c0 2.7 16 2.7 16 0 M4 12c0 2.7 16 2.7 16 0" transform="translate(334 560)"/><text class="t" x="366" y="578">data/ (host volumes)</text><text class="s" x="336" y="602">chatqna/model_cache · chatqna/index (FAISS)</text><text class="s" x="336" y="622">app/originals · app/app.sqlite3</text><text class="s" x="336" y="642">metrics/metrics.jsonl</text></g>
+<g class="node oep"><rect class="box" x="896" y="48" width="318" height="330" rx="12"/><path class="bar" d="M897.2 88V60a10.8 10.8 0 0 1 10.8 -10.8H1202a10.8 10.8 0 0 1 10.8 10.8V88Z"/><path class="ic" d="M4 5h16v11H9l-5 4z M8 9h8 M8 12h5" transform="translate(910 60)"/><text class="t" x="942" y="78">Chat Q&amp;A Core</text><text class="tag" x="1120" y="78">RAG + LLM</text><text class="ep" x="912" y="110"><tspan class="m">POST·GET·DELETE </tspan><tspan>/documents</tspan></text><text class="ep" x="912" y="130"><tspan class="m">POST </tspan><tspan>/chat (SSE)</tspan></text><text class="ep" x="912" y="150"><tspan class="m">GET </tspan><tspan>/health · /devices · /model</tspan></text><text class="s" x="912" y="182">ingest · chunk · embed</text><text class="s" x="912" y="202">FAISS top 20 (MMR) · rerank top 3</text><text class="s" x="912" y="222">LLM answer with [S1..Sn] sources</text><g class="chip gpu"><rect x="912" y="240" height="25" width="84"/><text x="920" y="257.5">GPU · LLM</text></g><g class="chip npu"><rect x="1004" y="240" height="25" width="140"/><text x="1012" y="257.5">NPU · embedding</text></g><g class="chip npu"><rect x="912" y="272" height="25" width="128"/><text x="920" y="289.5">NPU · reranker</text></g><text class="s" x="912" y="326">default placement; each stage can</text><text class="s" x="912" y="346">run on the CPU, GPU or NPU</text><g class="tab oep"><rect x="996" y="39" width="206" height="18"/><text y="51.8" x="1005">INTEL OPEN EDGE PLATFORM</text></g></g>
+<g class="node oep"><rect class="box" x="896" y="410" width="318" height="236" rx="12"/><path class="bar" d="M897.2 450V422a10.8 10.8 0 0 1 10.8 -10.8H1202a10.8 10.8 0 0 1 10.8 10.8V450Z"/><path class="ic" d="M4 20V10 M10 20V4 M16 20v-8 M2 20h20" transform="translate(910 422)"/><text class="t" x="942" y="440">Metrics Manager</text><text class="tag" x="1130" y="440">Telegraf</text><text class="ep" x="912" y="472"><tspan class="m">GET </tspan><tspan>/api/v1/metrics/latest</tspan></text><text class="ep" x="912" y="492"><tspan class="m">POST </tspan><tspan>/api/v1/metrics</tspan></text><text class="s" x="912" y="524">CPU · GPU · NPU plugins</text><text class="s" x="912" y="544">memory · package power</text><text class="s" x="912" y="564">1 s samples + app KPIs</text><text class="s" x="912" y="584">JSONL for make benchmark</text><text class="s" x="912" y="604">no published port</text><g class="tab oep"><rect x="996" y="401" width="206" height="18"/><text y="413.8" x="1005">INTEL OPEN EDGE PLATFORM</text></g></g>
+</g>
+<g class="legend"><path class="edge-key rest" d="M24 706h26"/><text class="legend-text" x="58" y="711">HTTP / REST / SSE</text><path class="edge-key ctl" d="M200 706h26"/><text class="legend-text" x="234" y="711">Docker API via socket proxy</text><path class="edge-key files" d="M445 706h26"/><text class="legend-text" x="479" y="711">Files on host volumes</text><rect class="box-key setup" x="650" y="698" width="22" height="16" rx="4"/><text class="legend-text" x="684" y="711">Setup step (online once)</text><rect class="box-key oep" x="24" y="728" width="22" height="16" rx="4"/><text class="legend-text" x="58" y="741">Intel Open Edge Platform microservice (endpoints called listed inside)</text><rect class="box-key oss" x="560" y="728" width="22" height="16" rx="4"/><text class="legend-text" x="594" y="741">Open-source infrastructure</text><rect class="box-key app" x="800" y="728" width="22" height="16" rx="4"/><text class="legend-text" x="834" y="741">Application (custom code)</text></g>
+</svg>

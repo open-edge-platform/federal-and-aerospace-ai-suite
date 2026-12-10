@@ -54,13 +54,13 @@ test: test-backend test-ui ## Unit tests (backend pytest, UI vitest, eval set va
 	@python3 tools/validate_eval.py eval/questions.jsonl eval/demo-questions.jsonl
 
 test-backend:
-	@test -x backend/.venv/bin/python || { echo "create backend/.venv first (see README, Development)"; exit 1; }
+	@test -x backend/.venv/bin/python || { echo "create backend/.venv first (see docs/user-guide/application-operations.md, Tests)"; exit 1; }
 	@cd backend && .venv/bin/python -m pytest -q
 
 test-ui:
-	@test -d ui/node_modules || { echo "run npm ci in ui/ first (see README, Development)"; exit 1; }
+	@test -d ui/node_modules || { echo "run npm ci in ui/ first (see docs/user-guide/application-operations.md, Tests)"; exit 1; }
 	@cd ui && npm test --silent
 
 test-ui-layout: ## (dev) UI layout checks at 1280x720, 1920x1080 and phones (Playwright; screenshots in ui/test-results/)
-	@test -d ui/node_modules || { echo "run npm ci in ui/ first (see README, Development)"; exit 1; }
+	@test -d ui/node_modules || { echo "run npm ci in ui/ first (see docs/user-guide/application-operations.md, Tests)"; exit 1; }
 	@cd ui && npx playwright install chromium && npm run test:layout --silent

@@ -1,7 +1,7 @@
 # Model allowlist for the Handheld User Documentation Assistant.
 #
 # Only models listed here can be selected or seeded. Every entry must be
-# approved under the provenance rules in docs/user-guide/models.md: no PRC-trained
+# approved under the provenance rules in docs/user-guide/models.md
 # model families or derivatives.
 # `revision` is the Hugging Face commit that was reviewed; `make prereq`
 # refuses a cache whose downloaded snapshot differs.

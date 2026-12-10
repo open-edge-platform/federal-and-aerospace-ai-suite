@@ -1,39 +1,45 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
 # Handheld User Documentation Assistant
 
-An offline assistant for maintenance manuals on Intel® Core™ Ultra handheld devices. A field
-technician uploads repair manuals (PDF, DOCX or TXT) and asks questions in plain language. The
-answers are numbered procedure steps with page citations, and a citation opens the manual at the
-cited page with its diagrams. You choose the model and the device (CPU, GPU or NPU) for each AI
-stage: LLM, embedding and reranker.
+The Handheld User Documentation Assistant is an offline assistant for maintenance manuals on
+Intel® Core™ Ultra handheld devices. A field technician uploads repair manuals (PDF, DOCX or TXT)
+and asks questions in plain language. The answers are numbered procedure steps with page
+citations, and a citation opens the manual at the cited page with its diagrams. You choose the
+model and the device (CPU, GPU or NPU) for each AI stage: LLM, embedding and reranker.
 
-The application is built on Open Edge Platform components: **chatqna-core** for
-retrieval-augmented generation and **metrics-manager** for platform telemetry. A FastAPI backend
-and a touch web UI run on top of them. Models are downloaded once by `make prereq`. After that,
-all inference runs on the device, the application works offline, and no data leaves the device.
+The application is built from Open Edge Platform microservices, **Chat Q&A Core** for
+retrieval-augmented generation and **Metrics Manager** for platform telemetry, plus an
+application Backend and touch UI. Models are downloaded once by `make prereq`; after that, all
+inference runs locally, the application works offline, and data does not leave the device.
+
+![Ask page: a cited, step-by-step answer from an FAA handbook, with the device metrics panel showing CPU, GPU, NPU, memory and power](docs/user-guide/_assets/assistant-ui.jpg)
 
 ## Features
 
-- **Grounded answers.** Numbered steps, each citing the manual page that supports it. If the
+- **Grounded answers**: numbered steps, each citing the manual page that supports it. If the
   manuals do not contain the answer, the assistant says "Not found in the loaded manuals" and
   lists the closest pages.
-- **Page viewer.** A citation opens the original PDF at the cited page (read-only pdf.js).
-- **Library.** Multi-file upload with per-file progress, enforced limits and clear rejection
+- **Page viewer**: a citation opens the original PDF at the cited page (read-only pdf.js).
+- **Library**: multi-file upload with per-file progress, enforced limits and clear rejection
   reasons. The search index is kept on disk.
-- **Settings.** Model and device for each stage. Applying a change restarts the answer service,
+- **Settings**: model and device for each stage. Applying a change restarts the answer service,
   and the previous configuration is restored if the change fails.
-- **Metrics panel.** Live CPU, GPU, NPU, memory and power, plus the time to first token and the
-  tokens/s of the last answer.
-- **Benchmark, Prerequisites, Architecture and Demo pages.** The Demo page uses the
+- **Device metrics**: live CPU, GPU, NPU, memory and power, plus the time to first token and
+  the tokens/s of the last answer.
+- **Benchmark, Prerequisites, Architecture and Demo pages**: the Demo page uses the
   public-domain FAA maintenance handbooks.
-- **Privacy.** No outbound connections at runtime. There is no chat history, and no question or
-  document text in logs or metrics. An optional ephemeral mode keeps the library in RAM.
-- English and Polish UI and answers.
+- **Privacy**: no outbound connections at runtime, no chat history, and no question or document
+  text in logs or metrics. An optional ephemeral mode keeps the library in RAM.
+- **Languages**: English and Polish UI and answers.
 
 ## Project Structure
 
 ```text
 Makefile      Lifecycle targets (run `make` for the list)
-AGENTS.md     Contract for contributors and AI agents
+AGENTS.md     AI agent context file: architecture boundaries, pins and rules
 backend/      FastAPI backend: library and limits, ask pipeline with citations, settings and
               switching, metrics relay, prerequisites, architecture, demo, benchmarks; tests/
 ui/           Vite + TypeScript + Lit touch UI with pdf.js; i18n en, pl; vitest and Playwright tests
@@ -46,52 +52,63 @@ eval/         Ground-truth question sets (questions and page numbers only)
 tools/        Benchmark driver and report, eval validator, metrics extraction and charts,
               hardware report
 docs/         User guide
+third-party-programs.md  Third-party software and model notices
 ```
 
 ## Stack
 
 | Service | Image | Role |
-|---|---|---|
-| chatqna-core | `intel/chatqna:core_2026.3.0` base + pinned `app/` source, built as `doc-assistant/chatqna` | Ingestion, embedding, FAISS index, reranking and LLM generation |
-| metrics-manager | `intel/metrics-manager:2026.1.0` | Hardware telemetry and app KPIs |
-| Backend | `doc-assistant/backend` (built from `backend/`) | Application logic; calls the service APIs only |
-| nginx + UI | `doc-assistant/ui` (built from `ui/`) | The only published port; serves the UI and proxies `/api` |
-| socket-proxy | `nginxinc/nginx-unprivileged:1.30.6-alpine` | Allows only inspect and restart of the chatqna container |
+|---------|-------|------|
+| Chat Q&A Core | `intel/chatqna:core_2026.3.0` base + pinned `app/` source, built as `doc-assistant/chatqna` | Ingestion, embedding, FAISS index, reranking and LLM generation |
+| Metrics Manager | `intel/metrics-manager:2026.3.0` | Hardware telemetry (CPU, GPU and NPU plugins) and app KPIs |
+| Backend | `doc-assistant/backend` (built from `backend/`) | Application logic; calls the microservice APIs only |
+| NGINX + UI | `doc-assistant/ui` (built from `ui/`) | The only published port; serves the UI and proxies `/api` |
+| Socket proxy | `nginxinc/nginx-unprivileged:1.30.6-alpine` | Allows only inspect and restart of the Chat Q&A container |
 
-All images are pinned by digest in `config/images.env`. See
-[Architecture](docs/user-guide/architecture.md).
+All images are pinned by digest in [`config/images.env`](config/images.env).
+
+[![Architecture diagram](docs/user-guide/_assets/architecture.svg)](docs/user-guide/_assets/architecture.svg)
+
+The Backend never runs inference; it calls Chat Q&A Core and Metrics Manager over their APIs.
+The running application also shows the detected platform and model placement on its
+Architecture page. See [Architecture](docs/user-guide/architecture.md) for details.
 
 ## Prerequisites
 
-| Item | Requirement |
-|---|---|
-| OS | Ubuntu 24.04 or later (`make prereq` installs the host packages on Ubuntu) |
-| Hardware | Intel® Core™ Ultra with 16 GB RAM or more. The Intel GPU (`xe`/`i915`) and NPU (`intel_vpu`) are optional, and are used by default when present |
-| Disk | 35 GB free |
-| Tools | `make`; `make prereq` installs Docker Engine with the Compose plugin, `python3` and `curl` when missing |
-| Network | Needed once, for `make prereq` and the optional `make demo-prereq` |
+| Requirement | Notes |
+|-------------|-------|
+| Ubuntu 24.04 or later | `make prereq` installs the host packages on Ubuntu. |
+| Intel® Core™ Ultra with 16 GB RAM or more | The Intel GPU (`xe`/`i915`) and NPU (`intel_vpu`) are optional and are used by default when present. |
+| 35 GB free disk space | Images, converted models and the search index. |
+| GNU Make | `make prereq` installs Docker Engine with the Compose plugin, `python3` and `curl` when missing. |
+| Internet access | Needed once, for `make prereq` and the optional `make demo-prereq`; later starts run offline. |
 
 ## Quick Start
 
 ```bash
+cd soldier/applications/documentation-assistant
 make prereq        # online once: host setup, .env, images, approved models, provenance check
 make demo-prereq   # optional: FAA handbooks for the Demo page
 make check         # prerequisites report (no network)
 make run           # prints the URL, by default http://127.0.0.1:8090
+make               # list all commands
 ```
 
-See [Install and uninstall](docs/user-guide/install.md) for details, proxies and optional models.
+See [Install Documentation Assistant](docs/user-guide/install.md) for proxies, optional models
+and uninstalling.
 
 ## Endpoints
 
-The application binds to `127.0.0.1` and has no login. See the secure configuration section in
-[install.md](docs/user-guide/install.md) before you change `BIND_ADDRESS`.
+The application binds to `127.0.0.1` and has no authentication. For remote access, use an SSH
+tunnel, and read
+[Secure Configuration](docs/user-guide/access-application.md#secure-configuration) before you
+change `BIND_ADDRESS`.
 
-| Endpoint | URL |
-|---|---|
-| UI | http://127.0.0.1:8090 |
-| API | http://127.0.0.1:8090/api/v1 |
-| OpenAPI schema | http://127.0.0.1:8090/api/openapi.json |
+| Service | URL | Notes |
+|---------|-----|-------|
+| Touch UI | http://127.0.0.1:8090 | Served by NGINX, the only published port |
+| REST API | http://127.0.0.1:8090/api/v1 | Proxied to the Backend |
+| OpenAPI schema | http://127.0.0.1:8090/api/openapi.json | API reference |
 
 ## Make Targets
 
@@ -110,47 +127,25 @@ make test            Backend pytest, UI vitest and eval set validation
 make test-ui-layout  UI layout checks (Playwright)
 ```
 
-## Development
-
-```bash
-cd backend && python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && cd ..
-cd ui && npm ci && cd ..
-make test
-```
-
-See [AGENTS.md](AGENTS.md) for the architecture boundaries, pins and rules that every change
-must keep.
-
 ## Documentation
 
 - [User Guide](docs/user-guide/index.md)
-- [Install and uninstall](docs/user-guide/install.md)
-- [Using the assistant](docs/user-guide/usage.md)
+- [Install Documentation Assistant](docs/user-guide/install.md)
+- [Access Application User Interface](docs/user-guide/access-application.md)
+- [Operator Guide](docs/user-guide/operator-guide.md)
+- [Application Operations](docs/user-guide/application-operations.md)
 - [Architecture](docs/user-guide/architecture.md)
 - [Models](docs/user-guide/models.md)
-- [Benchmarks and evaluation](docs/user-guide/benchmarks.md)
-- [Limits and known limitations](docs/user-guide/limits.md)
-- [Privacy and data handling](docs/user-guide/privacy.md)
-- [Troubleshooting](docs/user-guide/troubleshooting.md)
-- [Release notes](docs/user-guide/release-notes.md)
+- [Benchmarks and Evaluation](docs/user-guide/benchmarks.md)
+- [Limits and Known Limitations](docs/user-guide/limits.md)
+- [Privacy and Data Handling](docs/user-guide/privacy.md)
+- [Release Notes](docs/user-guide/release-notes.md)
 
-The demo handbooks are U.S. Government works (public domain). They are downloaded by
-`make demo-prereq` and are not part of this repository.
+Demo handbooks: FAA maintenance handbooks, U.S. Government works (public domain), downloaded by
+`make demo-prereq` and not part of this repository.
 
-## Contribute
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on submitting issues and pull requests.
-To report a security vulnerability, follow [SECURITY.md](SECURITY.md).
-
-## License
-
-The Handheld User Documentation Assistant is licensed under the [Apache 2.0](LICENSE) license.
-Models are downloaded from their publishers under their own licenses (see
-[Models](docs/user-guide/models.md)).
-
-## Intended Use
-
-This application is intended for reference and demonstration purposes, not for production
-environments. It has no user accounts or authentication and is designed for a single user on an
-offline device. Access control and TLS termination for any wider exposure are assumed to be
-provided at the infrastructure level.
+The application is licensed under [Apache 2.0](LICENSE); models are downloaded from their
+publishers under their own licenses (see [Models](docs/user-guide/models.md)). See
+[CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) to report a
+vulnerability. The application is intended for reference and demonstration on a single-user,
+offline device, not for production environments.
