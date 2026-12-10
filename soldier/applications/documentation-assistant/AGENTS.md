@@ -72,8 +72,8 @@ chatqna-core, metrics-manager, socket-proxy: internal networks, no internet
   `pyproject.toml` and `uv.lock` must match the `CHATQNA_BASE_IMAGE` release (2026.3.0). A new
   base digest or commit means bumping `CHATQNA_IMAGE` and re-running the chatqna-core tests.
 - `docker/chatqna.Dockerfile` only replaces `app/` and adds the model seeding scripts. The stock
-  2026.3.0 image already ships the NPU user-space driver (linux-npu-driver v1.38.0 and the
-  level-zero loader), OpenVINO 2026.4.1 with GenAI and tokenizers, and the Gemma 4
+  2026.3.0 image already ships the NPU user-space driver (linux-npu-driver v1.39.1 and the
+  level-zero loader), OpenVINO 2026.5.0 with GenAI and tokenizers, and the Gemma 4
   dependencies (nncf, optimum-intel, transformers, torchvision). Do not add packages there.
 
 ## Commands

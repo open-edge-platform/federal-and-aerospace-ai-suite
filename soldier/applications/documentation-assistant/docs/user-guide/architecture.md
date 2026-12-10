@@ -32,7 +32,7 @@ flowchart LR
 |---|---|---|
 | nginx + UI | built locally (`UI_IMAGE`) | The only published port. Serves the touch UI: Ask, Library, Settings, Benchmark, Prerequisites, Architecture and Demo pages, plus the bundled pdf.js viewer. Proxies `/api` to the backend, with SSE unbuffered. |
 | Backend | built locally (`BACKEND_IMAGE`), FastAPI | Upload validation and limits, document library and re-ingestion, answer assembly with page citations, grounding rule, settings and pipeline switching, metrics relay, prerequisite checks, architecture view, demo and benchmark runs. |
-| chatqna-core | `intel/chatqna:core_2026.3.0-rc2` base, plus `app/` from `CHATQNA_SOURCE` (`docker/chatqna.Dockerfile`) | Runs in one process: PDF/DOCX/TXT ingestion, chunking, embedding, the FAISS index, reranking and LLM generation. Returns the retrieved sources with each answer. |
+| chatqna-core | `intel/chatqna:core_2026.3.0` base, plus `app/` from `CHATQNA_SOURCE` (`docker/chatqna.Dockerfile`) | Runs in one process: PDF/DOCX/TXT ingestion, chunking, embedding, the FAISS index, reranking and LLM generation. Returns the retrieved sources with each answer. |
 | metrics-manager | `intel/metrics-manager:2026.1.0` | The only metrics collector. Telegraf samples the CPU, GPU, NPU, memory and power every second. It also stores the app KPIs that the backend pushes, and writes a JSONL file for `make benchmark`. |
 | socket-proxy | `nginx-unprivileged` | Allows the backend exactly two Docker API calls: inspect and restart of the chatqna container. Every other call gets 403. |
 

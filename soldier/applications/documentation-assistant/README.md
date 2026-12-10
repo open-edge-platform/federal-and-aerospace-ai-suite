@@ -40,7 +40,7 @@ ui/           Vite + TypeScript + Lit touch UI with pdf.js; i18n en, pl; vitest 
 compose/      compose.yaml (profiles core, bench), GPU, NPU and ephemeral overlays
 config/       Pinned images, model allowlist, default settings, placement matrix, chatqna prompts,
               nginx, socket proxy, Telegraf, demo manifest, benchmark corpus
-docker/       Derived chatqna-core image (NPU driver, OpenVINO 2026.4.1) and model-export image
+docker/       Derived chatqna-core image (NPU driver, OpenVINO 2026.5.0) and model-export image
 scripts/      Make target implementations, host checks, provenance check, offline capture
 eval/         Ground-truth question sets (questions and page numbers only)
 tools/        Benchmark driver and report, eval validator, metrics extraction and charts,
@@ -52,7 +52,7 @@ docs/         User guide
 
 | Service | Image | Role |
 |---|---|---|
-| chatqna-core | `intel/chatqna:core_2026.3.0-rc2` base + pinned `app/` source, built as `doc-assistant/chatqna` | Ingestion, embedding, FAISS index, reranking and LLM generation |
+| chatqna-core | `intel/chatqna:core_2026.3.0` base + pinned `app/` source, built as `doc-assistant/chatqna` | Ingestion, embedding, FAISS index, reranking and LLM generation |
 | metrics-manager | `intel/metrics-manager:2026.1.0` | Hardware telemetry and app KPIs |
 | Backend | `doc-assistant/backend` (built from `backend/`) | Application logic; calls the service APIs only |
 | nginx + UI | `doc-assistant/ui` (built from `ui/`) | The only published port; serves the UI and proxies `/api` |

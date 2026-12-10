@@ -35,7 +35,7 @@ done):
 
 GPU and NPU kernel drivers are not installed (Ubuntu ships `xe`/`i915` and `intel_vpu`; the
 compute runtime is inside the containers). `make check` reports them. The chatqna image includes
-the NPU user-space driver (linux-npu-driver v1.38.0, level-zero loader) and OpenVINO 2026.4.1.
+the NPU user-space driver (linux-npu-driver v1.39.1, level-zero loader) and OpenVINO 2026.5.0.
 The NPU firmware comes from the host (`linux-firmware`); the stock Ubuntu 24.04 firmware works on
 Panther Lake. `make run` passes the GPU and NPU device nodes to chatqna-core when they are
 present, with the render group recorded in `.env` (`RENDER_GID`).

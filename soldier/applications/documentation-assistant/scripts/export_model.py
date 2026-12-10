@@ -81,8 +81,8 @@ def extract_text_model(src: Path, out: Path) -> None:
 
 
 def _patch_gemma4_text_export() -> None:
-    """optimum-intel 2.2.0 only exports Gemma 4 as a VLM; its `gemma4_text` config cannot be
-    traced (inherited Gemma 2 patcher, transformers cap 5.0). Reuse its Gemma 4 attention patch."""
+    """optimum-intel 2.3.0 only exports Gemma 4 as a VLM; its `gemma4_text` config cannot be
+    traced (inherited Gemma 2 patcher). Reuse its Gemma 4 attention patch."""
     import types
 
     from optimum.exporters.openvino.model_configs import Gemma4TextOpenVINOConfig
