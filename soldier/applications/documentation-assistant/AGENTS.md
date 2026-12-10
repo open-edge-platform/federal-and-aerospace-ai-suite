@@ -43,8 +43,6 @@ chatqna-core, metrics-manager, socket-proxy: internal networks, no internet
 
 - Use only the models in `config/models.yaml`, at their pinned revisions. Each one must be in
   the approved register in [docs/user-guide/models.md](docs/user-guide/models.md).
-- No PRC-trained families or derivatives (Qwen, DeepSeek, GLM, Yi, InternLM, MiniCPM, BAAI/BGE).
-  `scripts/provenance-check.sh` enforces this and runs in `make prereq` and `make check`.
 - Never persist Hugging Face tokens in `.env`, configs, logs or Git.
 
 ## Devices

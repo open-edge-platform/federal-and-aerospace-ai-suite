@@ -1,24 +1,25 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Models
 
 The assistant uses only the models listed in `config/models.yaml`, each pinned to a reviewed
 Hugging Face revision. `make prereq` downloads them once, converts them to OpenVINO and writes
 `data/chatqna/model_cache/models.lock.json`. At runtime the models load offline.
 
-## Selection rules
+## Selection Rules
 
-1. **Provenance.** No model families trained in the PRC, and no derivatives of them. Examples:
-   Qwen, DeepSeek, GLM, Yi, InternLM, MiniCPM, BAAI BGE, PaddleOCR. The rule covers every stage,
-   including the models used to judge benchmark results. A model whose lineage cannot be
-   documented is not used.
-2. **OpenVINO support.** The model runs through optimum-intel or OpenVINO GenAI on the CPU, GPU
+1. **OpenVINO support.** The model runs through optimum-intel or OpenVINO GenAI on the CPU, GPU
    or NPU.
-3. **Fits on a handheld.** At most about 8B parameters. The default LLM uses INT4 weights.
-4. **License.** The license must allow demonstration use and reuse.
+2. **Fits on a handheld.** At most about 8B parameters. The default LLM uses INT4 weights.
+3. **License.** The license must allow demonstration use and reuse.
 
 `scripts/provenance-check.sh` runs in `make prereq` and `make check`. It fails if a blocked model
 family appears in the model cache, the rendered chatqna-core configuration or the allowlist.
 
-## Models used
+## Models Used
 
 | Model | Stage | Parameters | Publisher / lineage | License | Seeded by default |
 |---|---|---|---|---|---|
@@ -33,7 +34,7 @@ family appears in the model cache, the rendered chatqna-core configuration or th
 Seed the optional models with `make prereq EXTRA_MODELS=<id>,<id>`. They then become selectable
 in Settings.
 
-## How each model is prepared
+## How Each Model Is Prepared
 
 | Model | Export (CPU, GPU) | NPU export |
 |---|---|---|
@@ -51,7 +52,7 @@ CPU f32 results (worst cosine 0.99999). The values come from the `embedding:` bl
 `config/models.yaml`.
 
 
-## NPU constraints
+## NPU Constraints
 
 | Constraint | Effect |
 |---|---|

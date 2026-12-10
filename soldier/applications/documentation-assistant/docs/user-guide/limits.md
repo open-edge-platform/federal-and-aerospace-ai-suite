@@ -1,6 +1,13 @@
-# Limits and known limitations
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
 
-## Upload limits (defaults, editable in Settings)
+# Limits and Known Limitations
+
+## Upload Limits
+
+The defaults below can be changed on the **Settings** page.
 
 | Limit | Default | Response when exceeded |
 |---|---|---|
@@ -24,7 +31,7 @@ Files are also rejected when:
 
 Every size or count rejection names the limit and its current value.
 
-## Known limitations
+## Known Limitations
 
 - **Text only.** Figures and diagrams are not extracted or returned. Citations are page-level;
   the page viewer shows the figures on the cited page.
@@ -48,7 +55,7 @@ Every size or count rejection names the limit and its current value.
   the NPU. These figures include retrieval and reranking, with the top 3 chunks and prompts of
   about 1,000 tokens. On a 22-core Intel Xeon CPU, Phi-3.5-mini (INT8) takes about 8 s to the
   first token and runs at about 9 tokens/s. Measure your device with the Benchmark page or
-  `make benchmark` (see [benchmarks.md](benchmarks.md)).
+  `make benchmark` (see [Benchmarks and Evaluation](./benchmarks.md)).
 - **LLM on the NPU.** The NPU runs an INT4 channel-wise export:
   - The prompt is capped at 4,096 tokens. The lowest-ranked context chunks are dropped to fit.
   - Answer quality is lower than on the GPU or CPU. Gemma 4 E2B answers are correct but shorter
@@ -59,6 +66,6 @@ Every size or count rejection names the limit and its current value.
 - **One NPU job at a time.** chatqna-core runs NPU jobs one after the other. With the LLM on the
   NPU, retrieval for another question waits until the current answer is finished.
 - **Placements.** Every model and device placement has the status `expected`. Validation on a
-  target device promotes it to `validated` (see [models.md](models.md)).
+  target device promotes it to `validated` (see [Models](./models.md)).
 - **Power, frequency and temperature** show "n/a" in VMs and on hosts without RAPL or hwmon
   access.

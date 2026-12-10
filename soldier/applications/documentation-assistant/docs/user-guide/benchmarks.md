@@ -1,4 +1,9 @@
-# Benchmarks and evaluation
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# Benchmarks and Evaluation
 
 The assistant provides two ways to measure performance and answer quality:
 
@@ -11,7 +16,7 @@ Both tools use the single metrics-manager instance as their only collector. Numb
 one device apply only to that device. Every report records the hardware, the models and the
 devices used.
 
-## Benchmark page
+## Benchmark Page
 
 1. Open **Benchmark** and select the models and devices to sweep for each stage.
 2. Pick a preset:
@@ -62,7 +67,7 @@ JSONL into the run directory, sampling `docker stats` meanwhile. The output goes
 `tools/hardware_report.sh` reads some values with `sudo turbostat`, so it may ask for your
 password.
 
-### Metrics and targets
+### Metrics and Targets
 
 | Metric | Definition | Target |
 |---|---|---|
@@ -84,7 +89,7 @@ The **`MIN_RELEVANCE` calibration** table shows the share of questions that each
 refuse. Use it to choose the value in Settings: the lowest value that still refuses the
 out-of-corpus questions.
 
-### Charts from the metrics JSONL
+### Charts From the Metrics JSONL
 
 The copied JSONL files can be turned into CSV files and charts:
 
@@ -94,7 +99,7 @@ make bench-venv           # once, needs the network: .venv with tools/requiremen
 .venv/bin/python tools/visualize-metrics.py reports/<ts>/ask/extracted
 ```
 
-## Ground-truth questions
+## Ground-Truth Questions
 
 The question sets are `eval/questions.jsonl` (benchmark and `make benchmark`) and
 `eval/demo-questions.jsonl` (scripted questions on the Demo page). They contain one JSON object
@@ -122,7 +127,7 @@ python3 tools/validate_eval.py eval/questions.jsonl eval/demo-questions.jsonl [-
 `--pdf-dir` also checks that every gold page exists in the downloaded handbooks. `make test` runs
 the check without it.
 
-## Offline check
+## Offline Check
 
 `scripts/offline-capture.sh [seconds]` records every connection from the app containers to
 anything outside the compose networks. Run it during `make run` and a demo session with the
