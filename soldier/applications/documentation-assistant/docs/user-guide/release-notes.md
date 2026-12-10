@@ -32,10 +32,10 @@ First release of the Handheld User Documentation Assistant.
 
 | Component | Version |
 |---|---|
-| chatqna-core base image | `intel/chatqna:core_2026.3.0-rc2` |
+| chatqna-core base image | `intel/chatqna:core_2026.3.0` |
 | metrics-manager | `intel/metrics-manager:2026.1.0` |
-| OpenVINO, OpenVINO GenAI, openvino-tokenizers (chatqna image) | 2026.4.1 |
-| NPU user-space driver (chatqna image) | linux-npu-driver v1.38.0 |
+| OpenVINO, OpenVINO GenAI, openvino-tokenizers (chatqna image) | 2026.5.0 |
+| NPU user-space driver (chatqna image) | linux-npu-driver v1.39.1 |
 | nginx | `nginx-unprivileged:1.30.6-alpine` |
 
 ### Known issues

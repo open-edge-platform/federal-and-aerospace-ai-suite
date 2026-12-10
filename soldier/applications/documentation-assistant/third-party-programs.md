@@ -22,7 +22,7 @@ the distributed images.
 
 | Image | Version | License-Identifier | Source |
 |---|---|---|---|
-| intel/chatqna (stock chatqna-core image, base of `doc-assistant/chatqna`) | core_2026.3.0-rc2 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/main/sample-applications/chat-question-and-answer-core |
+| intel/chatqna (stock chatqna-core image, base of `doc-assistant/chatqna`) | core_2026.3.0 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/main/sample-applications/chat-question-and-answer-core |
 | intel/metrics-manager | 2026.1.0 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/main/microservices/metrics-manager |
 | nginxinc/nginx-unprivileged | 1.30.6-alpine | BSD-2-Clause | https://github.com/nginx/docker-nginx-unprivileged |
 | python (backend and model-export base) | 3.12-slim | PSF-2.0 | https://www.python.org/ |
@@ -37,7 +37,7 @@ Debian and Alpine package repositories.
 
 | Component | Revision | License-Identifier | Source |
 |---|---|---|---|
-| chat-question-and-answer-core `app/` | 6ad26e542b6185a231dfdbb87b694ab09f9c95a0 | Apache-2.0 | https://github.com/mgumowsk/edge-ai-libraries/tree/6ad26e542b6185a231dfdbb87b694ab09f9c95a0/sample-applications/chat-question-and-answer-core |
+| chat-question-and-answer-core `app/` | 421a6d358fa20fc5aa1e16723044e85c1c1b4da8 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/421a6d358fa20fc5aa1e16723044e85c1c1b4da8/sample-applications/chat-question-and-answer-core |
 
 ## 3. Backend (`backend/requirements.txt` and transitive runtime dependencies)
 
@@ -103,8 +103,8 @@ Reciprocal licenses (unmodified, dynamically imported, replaceable by the user):
 | pillow | 13.0.0 | MIT-CMU |
 | numpy | 2.5.3 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 |
 | PyYAML | 6.0.3 | MIT |
-| openvino | 2026.4.1 | Apache-2.0 |
-| openvino-tokenizers | 2026.4.1.0 | Apache-2.0 |
+| openvino | 2026.5.0 | Apache-2.0 |
+| openvino-tokenizers | 2026.5.0.0 | Apache-2.0 |
 
 Transitive dependencies of these packages keep their own licenses; see each package's `*.dist-info/`.
 

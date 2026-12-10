@@ -61,5 +61,5 @@ CPU f32 results (worst cosine 0.99999). The values come from the `embedding:` bl
 | embeddinggemma-2 at batch 1 | The NPU compiler gives wrong output at batch > 1 for this model. About 33 ms per chunk. |
 | First compile | `make prereq` compiles the models for the configured devices. A model moved to the NPU later compiles on its first start there (about 65 s with every stage on the NPU, about 20 s on later starts). |
 
-The chatqna image includes the NPU user-space driver (linux-npu-driver v1.38.0, level-zero
-loader) and OpenVINO 2026.4.1.
+The chatqna image includes the NPU user-space driver (linux-npu-driver v1.39.1, level-zero
+loader) and OpenVINO 2026.5.0.
