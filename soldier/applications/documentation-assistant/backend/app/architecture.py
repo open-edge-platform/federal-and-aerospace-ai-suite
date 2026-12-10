@@ -41,7 +41,7 @@ SERVICES = {
     },
     "metrics-manager": {
         "name": "metrics-manager (OEP, with Telegraf)", "kind": "support",
-        "role": "Collects CPU/GPU/NPU/memory/power series (Telegraf + qmassa + NPU reader) and app KPIs; "
+        "role": "Collects CPU/GPU/NPU/memory/power series (Telegraf + metrics-manager CPU, GPU and NPU plugins) and app KPIs; "
                 "writes JSONL for benchmarks.",
         "apis": [
             {"interface": "/api/v1/metrics/latest, POST /api/v1/metrics", "standard": "OEP REST (JSON)", "spec": "metrics-manager"},

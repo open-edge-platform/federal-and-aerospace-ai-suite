@@ -200,12 +200,12 @@ def metrics_payload(now: float | None = None, **overrides) -> dict:
     series = {}
     for item in (
         s("cpu_usage_user", 12.5, cpu="cpu-total"), s("cpu_usage_system", 3.5, cpu="cpu-total"),
-        s("cpu_usage_idle", 84.0, cpu="cpu-total"), s("cpu_frequency_avg_frequency", 3100000),
+        s("cpu_usage_idle", 84.0, cpu="cpu-total"), s("cpu_frequency_avg_frequency_hz", 3.1e9),
         s("temp_temp", 55.0, sensor="coretemp_package_id_0"), s("mem_used", 8 * 2**30), s("mem_total", 32 * 2**30),
         s("mem_used_percent", 25.0), s("gpu_engine_usage_usage", 40.0, engine="rcs"),
-        s("gpu_engine_usage_usage", 70.0, engine="ccs"), s("gpu_frequency", 2050, type="cur_freq"),
-        s("gpu_power", 9.5, type="gpu_cur_power"), s("gpu_power", 21.0, type="pkg_cur_power"),
-        s("npu_utilization", 0.0), s("npu_power", -1), s("npu_frequency", 1850),
+        s("gpu_engine_usage_usage", 70.0, engine="ccs"), s("gpu_frequency_cur_freq_hz", 2.05e9, type="cur_freq"),
+        s("gpu_power_power_w", 9.5, type="gpu_cur_power"), s("gpu_power_power_w", 21.0, type="pkg_cur_power"),
+        s("npu_utilization", 0.0), s("npu_power_w", -1), s("npu_frequency_hz", 1.85e9),
     ):
         series.update(item)
     series.update(overrides)

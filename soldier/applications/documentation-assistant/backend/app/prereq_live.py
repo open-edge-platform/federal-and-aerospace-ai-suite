@@ -83,7 +83,7 @@ async def container_checks(*, data_dir: Path, model_cache: Path, chatqna: Chatqn
         missing = [s for s in REQUIRED_SERIES if s not in names]
         gpu = any(n.startswith("gpu_") for n in names)
         npu = any(n.startswith("npu_") for n in names)
-        power = any(n.startswith("powerstat_") or n == "gpu_power" for n in names)
+        power = any(n.startswith("powerstat_") or n == "gpu_power_power_w" for n in names)
         checks.append(p.Check("telemetry", "Telemetry series", p.FAIL if missing else p.OK,
                               f"missing {', '.join(missing)}" if missing else
                               f"{len(names)} series; GPU {'yes' if gpu else 'no'}, NPU {'yes' if npu else 'no'}, power {'yes' if power else 'no'}",

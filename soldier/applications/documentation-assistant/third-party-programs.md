@@ -23,7 +23,7 @@ the distributed images.
 | Image | Version | License-Identifier | Source |
 |---|---|---|---|
 | intel/chatqna (stock chatqna-core image, base of `doc-assistant/chatqna`) | core_2026.3.0 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/main/sample-applications/chat-question-and-answer-core |
-| intel/metrics-manager | 2026.1.0 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/main/microservices/metrics-manager |
+| intel/metrics-manager | 2026.3.0 | Apache-2.0 | https://github.com/open-edge-platform/edge-ai-libraries/tree/main/microservices/metrics-manager |
 | nginxinc/nginx-unprivileged | 1.30.6-alpine | BSD-2-Clause | https://github.com/nginx/docker-nginx-unprivileged |
 | python (backend and model-export base) | 3.12-slim | PSF-2.0 | https://www.python.org/ |
 | node (UI build stage only, not shipped) | 22-alpine | MIT | https://github.com/nodejs/node |

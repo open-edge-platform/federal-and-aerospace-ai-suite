@@ -29,7 +29,7 @@ def test_stale_and_unreachable():
     assert down["na"] == {"all": "no_data"} and down["gpu"]["overall"] is None
 
 
-def test_powerstat_preferred_over_qmassa_package():
+def test_powerstat_preferred_over_gpu_plugin_package():
     ts = int(time.time() * 1e9)
     extra = {"p": {"name": "powerstat_package_current_power_consumption_watts", "tags": {"package_id": "0"},
                    "fields": {"value": 14.25}, "timestamp": ts}}
