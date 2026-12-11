@@ -1,0 +1,633 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: (C) 2026 Intel Corporation -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Scenescape Handheld</title>
+    <link rel="stylesheet" href="static/css/app.css?v=device-ux" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/static/assets/three.module.js",
+          "three/addons/": "/static/assets/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="gallery" class="gallery" aria-label="Scenes">
+      <header class="gallery-header">
+        <div class="gallery-header-side gallery-header-leading">
+          <button
+            type="button"
+            id="btn-gallery-settings"
+            class="gallery-icon-btn"
+            title="Device settings"
+            aria-label="Device settings"
+          >
+            ⚙
+          </button>
+          <button
+            type="button"
+            id="btn-gallery-add"
+            class="gallery-icon-btn"
+            title="Add scene"
+            aria-label="Add scene"
+          >
+            +
+          </button>
+        </div>
+        <h1 class="gallery-title">Scenes</h1>
+        <div class="gallery-header-side gallery-header-trailing">
+          <button
+            type="button"
+            id="btn-gallery-quit"
+            class="gallery-icon-btn"
+            title="Quit"
+            aria-label="Quit"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </div>
+
+    <div id="gallery-form" class="gallery-form hidden" aria-label="Edit scene">
+      <div class="gallery-form-split">
+        <aside class="gallery-qr-pane" aria-label="Scan scene QR">
+          <img id="gf-qr-preview" class="gallery-qr-preview" alt="Camera preview for QR scan" />
+          <p class="gallery-qr-hint">
+            Show the scene QR code on screen, then point the camera at it.
+          </p>
+        </aside>
+        <div class="gallery-form-fields">
+          <h2 id="gallery-form-title" class="gallery-title">Add Scene</h2>
+          <p class="gallery-form-note">
+            Scan the scene QR and enter the password, or fill in the manager fields. A scene name
+            alone works locally without a manager.
+          </p>
+          <label class="gallery-field"
+            ><span>Manager URL</span
+            ><input
+              id="gf-url"
+              type="url"
+              autocomplete="off"
+              inputmode="url"
+              placeholder="https://"
+              enterkeyhint="next"
+          /></label>
+          <div class="gallery-field-row">
+            <label class="gallery-field"
+              ><span>Username</span
+              ><input
+                id="gf-user"
+                type="text"
+                autocomplete="username"
+                inputmode="text"
+                enterkeyhint="next"
+            /></label>
+            <label class="gallery-field"
+              ><span>Password</span
+              ><input
+                id="gf-pass"
+                type="password"
+                autocomplete="current-password"
+                enterkeyhint="next"
+            /></label>
+          </div>
+          <label class="gallery-field"
+            ><span>Scene name</span
+            ><input
+              id="gf-name"
+              type="text"
+              autocomplete="off"
+              inputmode="text"
+              enterkeyhint="next"
+          /></label>
+          <label class="gallery-field"
+            ><span>Scene UID (optional)</span
+            ><input
+              id="gf-uid"
+              type="text"
+              autocomplete="off"
+              inputmode="text"
+              placeholder="filled in by QR scan or on first open"
+              enterkeyhint="next"
+          /></label>
+          <label class="gallery-field"
+            ><span>Detection prompt</span
+            ><input
+              id="gf-prompt"
+              type="text"
+              autocomplete="off"
+              inputmode="text"
+              placeholder="person, chair"
+              enterkeyhint="done"
+          /></label>
+          <!-- Demo builds always skip TLS verification; the control is kept so saved scenes round-trip. -->
+          <label class="gallery-field gallery-check" hidden
+            ><input id="gf-skip-tls" type="checkbox" checked /><span>Skip TLS verify</span></label
+          >
+          <input id="gf-pairing-key" type="hidden" value="" />
+          <p id="gallery-form-error" class="gallery-error" hidden></p>
+          <div class="gallery-form-actions">
+            <button type="button" id="btn-gallery-form-cancel" class="gallery-muted">Cancel</button>
+            <button type="button" id="btn-gallery-form-delete" class="gallery-danger hidden">
+              Delete
+            </button>
+            <button type="button" id="btn-gallery-form-save" class="gallery-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="device-form" class="gallery-form hidden" aria-label="Device configuration">
+      <div class="gallery-form-fields device-form-fields">
+        <div class="device-form-header">
+          <h2 class="gallery-title">Device Configuration</h2>
+          <p class="gallery-form-note">Settings for this handheld. They apply to every scene.</p>
+        </div>
+
+        <div class="device-sections">
+          <section class="device-section" aria-labelledby="device-section-identity">
+            <h3 id="device-section-identity" class="device-section-title">Identity</h3>
+            <label class="gallery-field"
+              ><span>Camera name</span
+              ><input
+                id="df-camera"
+                type="text"
+                autocomplete="off"
+                inputmode="text"
+                enterkeyhint="next"
+            /></label>
+            <p class="gallery-form-note">Camera ID in every scene this device joins.</p>
+          </section>
+
+          <section class="device-section" aria-labelledby="device-section-slam">
+            <h3 id="device-section-slam" class="device-section-title">Mapping</h3>
+            <div class="device-field-row">
+              <label class="gallery-field"
+                ><span>Max depth (m)</span
+                ><input
+                  id="df-max-depth"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.5"
+                  max="10"
+                  step="0.1"
+                  enterkeyhint="done"
+              /></label>
+            </div>
+            <p class="gallery-form-note">
+              Applies at the next mapping start. Depth past the limit is ignored by tracking, map,
+              and mesh.
+            </p>
+          </section>
+
+          <section class="device-section" aria-labelledby="device-section-floor">
+            <h3 id="device-section-floor" class="device-section-title">Floor</h3>
+            <label class="gallery-field gallery-check"
+              ><input id="df-level-floor" type="checkbox" checked /><span
+                >Assume level floor</span
+              ></label
+            >
+            <label class="gallery-field" id="df-snap-field" hidden
+              ><span>Snap to level within (°)</span
+              ><input
+                id="df-floor-snap"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="10"
+                step="0.5"
+                enterkeyhint="done"
+            /></label>
+            <p class="gallery-form-note" id="df-floor-note">
+              Up is the floor you tapped. Uncheck on sloped ground: up follows gravity and the floor
+              is only snapped level when it is within the angle.
+            </p>
+          </section>
+
+          <section
+            class="device-section device-section--wide"
+            aria-labelledby="device-section-advanced"
+          >
+            <h3 id="device-section-advanced" class="device-section-title">Advanced</h3>
+            <div class="device-field-row">
+              <label class="gallery-field"
+                ><span>AprilTag size (m)</span
+                ><input
+                  id="df-tag-size"
+                  type="number"
+                  inputmode="decimal"
+                  min="0.01"
+                  step="0.001"
+                  enterkeyhint="next"
+              /></label>
+              <label class="gallery-field"
+                ><span>ROS bridge port</span
+                ><input
+                  id="df-ros-port"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  max="65535"
+                  enterkeyhint="done"
+              /></label>
+            </div>
+            <p class="gallery-form-note">Tag size is the outer edge of the black square.</p>
+          </section>
+        </div>
+
+        <div class="device-form-footer">
+          <p id="device-form-error" class="gallery-error" hidden></p>
+          <div class="gallery-form-actions">
+            <button type="button" id="btn-device-form-cancel" class="gallery-muted">Cancel</button>
+            <button type="button" id="btn-device-form-save" class="gallery-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="cam-feed" class="hidden"></canvas>
+    <canvas id="scene"></canvas>
+    <canvas id="cam-detect" class="hidden"></canvas>
+
+    <div id="floor-cal-overlay" class="floor-cal-overlay hidden" aria-live="polite">
+      <div class="floor-cal-box">
+        <span id="floor-cal-label" class="floor-cal-title">Find the floor</span>
+        <p id="floor-cal-hint" class="floor-cal-hint">Point the camera at the floor</p>
+        <div id="floor-cal-progress" class="floor-cal-progress" aria-hidden="true">
+          <div id="floor-cal-bar" class="floor-cal-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="activity-toasts" class="activity-toasts" aria-live="polite"></div>
+
+    <div id="ui">
+      <div id="session-top-bar" aria-live="polite">
+        <div class="session-top-chip">
+          <div id="session-scene-name" class="session-scene-name">SCENE</div>
+          <div id="status-pills" class="status-pills" aria-label="Session status">
+            <span class="status-pill" data-pill="loc" data-kind="red">LOC</span>
+            <span class="status-pill" data-pill="floor" data-kind="red">FLOOR</span>
+            <span class="status-pill" data-pill="tags" data-kind="red">TAGS</span>
+            <span class="status-pill" data-pill="align" data-kind="red">ALIGN</span>
+            <span class="status-pill" data-pill="mesh" data-kind="red">MESH</span>
+            <span class="status-pill" data-pill="save" data-kind="red">SAVE</span>
+            <span class="status-pill" data-pill="ctrl" data-kind="red">CTRL</span>
+            <span class="status-pill status-pill--det" data-pill="det" title="Object detections">
+              <svg class="det-spark" viewBox="0 0 44 12" aria-hidden="true">
+                <path class="det-spark-fill"></path>
+                <path class="det-spark-line"></path>
+              </svg>
+              <span class="det-label">DET</span>
+            </span>
+          </div>
+        </div>
+        <!-- System telemetry; GNOME's own indicators are hidden in fullscreen. -->
+        <div id="sys-telemetry" class="sys-telemetry" aria-label="System telemetry">
+          <span class="status-pill sys-tile" data-tile="cpu" data-kind="" title="CPU load">
+            <svg class="det-spark" viewBox="0 0 44 12" aria-hidden="true">
+              <path class="det-spark-fill"></path>
+              <path class="det-spark-line"></path>
+            </svg>
+            <span class="sys-label">CPU</span><span class="sys-value">--</span>
+          </span>
+          <span class="status-pill sys-tile" data-tile="gpu" data-kind="" title="iGPU busy" hidden>
+            <svg class="det-spark" viewBox="0 0 44 12" aria-hidden="true">
+              <path class="det-spark-fill"></path>
+              <path class="det-spark-line"></path>
+            </svg>
+            <span class="sys-label">GPU</span><span class="sys-value">--</span>
+          </span>
+          <span
+            class="status-pill sys-tile"
+            data-tile="temp"
+            data-kind=""
+            title="CPU package temperature"
+            hidden
+          >
+            <svg class="det-spark" viewBox="0 0 44 12" aria-hidden="true">
+              <path class="det-spark-fill"></path>
+              <path class="det-spark-line"></path>
+            </svg>
+            <span class="sys-label">TEMP</span><span class="sys-value">--</span>
+          </span>
+          <span
+            class="status-pill sys-tile sys-tile--battery"
+            data-tile="battery"
+            data-kind=""
+            title="Battery"
+            hidden
+          >
+            <svg class="battery-icon" viewBox="0 0 28 14" aria-hidden="true">
+              <rect class="battery-shell" x="0.75" y="0.75" width="23.5" height="12.5" rx="2.5" />
+              <rect class="battery-cap" x="25.5" y="4.5" width="2" height="5" rx="1" />
+              <rect class="battery-fill" x="2.5" y="2.5" width="20" height="9" rx="1.2" />
+              <path
+                class="battery-bolt"
+                d="M14.5 2.5 L9.5 8 L12.8 8 L11.5 11.5 L16.5 6 L13.2 6 Z"
+                hidden
+              />
+            </svg>
+            <span class="sys-value">--%</span>
+          </span>
+        </div>
+      </div>
+      <span id="voice-heard" class="voice-heard" role="status" hidden></span>
+
+      <!-- Legacy sinks (LEDs / SLAM line) — not shown in chrome -->
+      <div id="slam-status-bar" class="visually-hidden" aria-hidden="true">
+        <div class="slam-status-inner">
+          <span id="status-dot" class="status-dot idle"></span>
+          <span id="led-lc" class="led-indicator"></span>
+          <span id="led-ba" class="led-indicator"></span>
+          <span id="slam-status-line" class="slam-status-line">SLAM: idle</span>
+        </div>
+      </div>
+
+      <aside id="thumb-rail" aria-label="Session controls">
+        <button type="button" id="btn-close" class="rail-btn" title="Close scene">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">CLOSE</span>
+        </button>
+        <button type="button" id="btn-grid" class="rail-btn" title="Toggle floor grid">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M4 4h16v16H4z" />
+              <path d="M4 12h16M12 4v16" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">GRID</span>
+        </button>
+        <button
+          type="button"
+          id="btn-mesh"
+          class="rail-btn active"
+          title="Toggle mesh / point cloud"
+        >
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            >
+              <path d="M12 4l8 4v8l-8 4-8-4V8l8-4z" />
+              <path d="M12 12l8-4M12 12v8M12 12L4 8" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">MESH</span>
+        </button>
+        <button type="button" id="btn-cam" class="rail-btn active" title="Toggle camera feed">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="7" width="13" height="10" rx="1.5" />
+              <path d="M16 10l5-3v10l-5-3z" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">CAM</span>
+        </button>
+        <button type="button" id="btn-slam" class="rail-btn" title="Start / stop localization">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">START</span>
+        </button>
+        <button
+          type="button"
+          id="btn-map"
+          class="rail-btn"
+          title="Mapping off — tap to grow the map"
+        >
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            >
+              <path d="M3 6.5l6-2.5 6 2.5 6-2.5v13l-6 2.5-6-2.5-6 2.5v-13z" />
+              <path d="M9 4v13M15 6.5v13" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">MAP</span>
+        </button>
+        <button type="button" id="btn-create-scene" class="rail-btn" title="Upload map">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 19V5" />
+              <path d="M6 11l6-6 6 6" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">UPLOAD</span>
+        </button>
+        <button type="button" id="btn-s2-recall" class="rail-btn" title="Download map">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 5v14" />
+              <path d="M6 13l6 6 6-6" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">DOWNLOAD</span>
+        </button>
+        <button
+          type="button"
+          id="btn-reconstruct"
+          class="rail-btn"
+          title="Build a 3D model from captured keyframes"
+          disabled
+          hidden
+        >
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
+              <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">BUILD</span>
+        </button>
+        <button type="button" id="btn-detect" class="rail-btn" title="Toggle object detection">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-dasharray="3 2"
+            >
+              <rect x="4" y="5" width="16" height="14" rx="1" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">DETECT</span>
+        </button>
+        <span id="detect-fps" class="rail-fps hidden"></span>
+        <button type="button" id="btn-voice" class="rail-btn" title="Voice control — tap to listen">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
+              <path
+                d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"
+              />
+            </svg>
+          </span>
+          <span class="rail-btn-label">VOICE</span>
+        </button>
+        <button type="button" id="btn-reset" class="rail-btn rail-btn--danger" title="Clear map">
+          <span class="rail-btn-icon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="36"
+              height="36"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            >
+              <path d="M4 7h16" />
+              <path d="M9 7V5h6v2" />
+              <path d="M7 7l1 13h8l1-13" />
+            </svg>
+          </span>
+          <span class="rail-btn-label">RESET</span>
+        </button>
+      </aside>
+
+      <div id="side-panel" class="hidden" aria-label="Sub-panel">
+        <!-- Log (opened programmatically / voice) -->
+        <div id="panel-log" class="panel-page hidden">
+          <h2 class="panel-title">Log</h2>
+          <div id="log-panel" class="panel-log-body">
+            <div id="log-lines"></div>
+          </div>
+          <button type="button" class="panel-action panel-action--muted" data-panel-back>
+            Back
+          </button>
+        </div>
+
+        <!-- Confirm (replaces window.confirm) -->
+        <div id="panel-confirm" class="panel-page hidden">
+          <h2 id="confirm-title" class="panel-title">Confirm</h2>
+          <p id="confirm-message" class="panel-meta confirm-message"></p>
+          <div class="panel-confirm-actions">
+            <button type="button" id="confirm-cancel" class="panel-action panel-action--muted">
+              Cancel
+            </button>
+            <button type="button" id="confirm-secondary" class="panel-action" hidden>
+              Download
+            </button>
+            <button type="button" id="confirm-ok" class="panel-action panel-action--danger">
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compatibility hooks for existing JS (not shown in iPad chrome) -->
+      <div class="visually-hidden" aria-hidden="true">
+        <button type="button" id="btn-link-scene">Link</button>
+        <button type="button" id="btn-log">Log</button>
+        <button type="button" id="btn-fullscreen">Fullscreen</button>
+        <span id="s2-conn-dot"></span>
+        <span id="s2-conn-label"></span>
+        <span id="s2-conn-hint"></span>
+        <span id="s2-action-status"></span>
+        <span id="map-status"></span>
+      </div>
+
+      <div id="busy-overlay" class="hidden" aria-live="polite">
+        <div class="busy-box">
+          <div class="busy-spinner" aria-hidden="true"></div>
+          <span id="busy-message">Working…</span>
+          <div
+            id="busy-progress"
+            class="busy-progress hidden"
+            role="progressbar"
+            aria-hidden="true"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="busy-progress-fill" class="busy-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-scrim" class="hidden" aria-hidden="true"></div>
+    </div>
+
+    <script src="static/assets/mqtt.min.js"></script>
+    <script type="module" src="static/js/app.js?v=device-ux"></script>
+  </body>
+</html>

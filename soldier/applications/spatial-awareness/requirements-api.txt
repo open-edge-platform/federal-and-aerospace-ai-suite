@@ -1,0 +1,8 @@
+# ROS-free headless browser API runtime dependencies.
+PySide6>=6.7
+numpy>=1.26,<2
+open3d>=0.18
+trimesh>=4.0
+requests>=2.32
+paho-mqtt>=2.0
+opencv-python-headless>=4.8,<4.12

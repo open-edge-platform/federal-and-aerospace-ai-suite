@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+title = "Scenescape Handheld Gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Tests are temporarily excluded from static checks."
+paths = ['''(?:^|/)tests(?:/.*)?$''']
