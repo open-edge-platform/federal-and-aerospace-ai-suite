@@ -33,7 +33,7 @@ make down
 No git on machine-1? Download the archive instead:
 
 ```bash
-curl -OjL https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/releases/download/2026.3.0/deterministic-threat-detection.zip
+curl -OjL https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/releases/download/2026.3/deterministic-threat-detection.zip
 unzip deterministic-threat-detection.zip
 cd deterministic-threat-detection
 ```

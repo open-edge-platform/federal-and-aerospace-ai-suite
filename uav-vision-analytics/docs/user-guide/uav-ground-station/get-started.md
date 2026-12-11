@@ -35,7 +35,7 @@ There are two options to get the application source first:
 ### Option A — Download the ZIP (Recommended)
 
 ```bash
-curl -OjL https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/releases/download/2026.3.0/uav-mission-apps.zip
+curl -OjL https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/releases/download/2026.3/uav-mission-apps.zip
 unzip uav-mission-apps.zip
 cd uav-ground-station
 ```
