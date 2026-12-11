@@ -1,0 +1,11 @@
+# CodeQL scope: first-party code only. Vendored three.js/mqtt.js and test code
+# would drown real findings, and virtualenvs hold third-party Python.
+# Tool downloads and npm dependencies are generated third-party code, not source.
+paths-ignore:
+  - web/static/assets
+  - tests
+  - .venv
+  - .venv-dev
+  - .tools
+  - node_modules
+  - build

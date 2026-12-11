@@ -1,0 +1,7 @@
+node_modules/
+.venv/
+.venv-dev/
+build/
+.git/
+web/static/assets/
+*.min.js

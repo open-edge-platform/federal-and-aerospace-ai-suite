@@ -1,0 +1,27 @@
+{
+  "enabled": false,
+  "publish_mqtt": true,
+  "camera_id": "handheld-01",
+  "classes": ["person", "chair"],
+  "model": "yolov8s-worldv2.pt",
+  "model_path": null,
+  "device": "GPU",
+  "confidence": 0.25,
+  "imgsz": 640,
+  "require_slam_quality": false,
+  "hold_last_pose": true,
+  "ttl_s": 5.0,
+  "color_topic": "/camera/camera/color/image_raw",
+  "ranging": {
+    "inset_frac": 0.12,
+    "smooth_ksize": 5,
+    "closest_percentile": 10.0,
+    "min_valid_pixels": 12
+  },
+  "mqtt": {
+    "broker_host": null,
+    "broker_port": 443,
+    "transport": "websockets",
+    "websocket_path": "/mqtt"
+  }
+}
