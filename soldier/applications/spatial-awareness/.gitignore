@@ -1,0 +1,19 @@
+.venv/
+.venv-dev/
+.venv-api/
+.tools/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.db
+/tmp/
+
+# Model weights — fetched by setup/install (not committed)
+weights/
+yolov8s-worldv2.pt
+
+# Generated test fixtures; tests skip cleanly when these are absent.
+tests/fixtures/*.npz

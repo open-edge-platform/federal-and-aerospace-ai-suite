@@ -1,0 +1,14 @@
+{
+  "name": "scenescape-handheld-code-quality",
+  "private": true,
+  "devDependencies": {
+    "@prettier/plugin-xml": "^3.4.2",
+    "clang-format": "^1.8.0",
+    "markdownlint-cli2": "^0.18.1",
+    "prettier": "^3.6.2"
+  },
+  "scripts": {
+    "format": "make format",
+    "format-check": "make format-check"
+  }
+}

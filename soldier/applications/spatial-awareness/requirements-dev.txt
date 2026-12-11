@@ -1,0 +1,12 @@
+# Python tools for `make sast`, `make sca`, formatting, and local Node.js bootstrap.
+# Installed into .venv-dev, separate from the runtime .venv.
+# nodeenv installs the pinned Node.js runtime under .tools without requiring system Node.js.
+bandit[toml]>=1.8
+pip-audit>=2.7
+ruff>=0.8
+sarif-tools>=3.0.5
+nodeenv>=1.12
+gersemi>=0.19
+shfmt-py>=4.2
+# Ships the ShellCheck binary as a wheel, so no apt/sudo step is needed.
+shellcheck-py>=0.10
