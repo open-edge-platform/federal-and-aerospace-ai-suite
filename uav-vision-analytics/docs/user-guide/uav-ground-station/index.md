@@ -30,6 +30,8 @@ application.
 - [Get Started](./get-started.md): deploy the ground station, connect a UAV host, and use VSS search,
   multiple UAVs, and Flight Summary.
 - [Configuration](./configuration.md): every `.env` variable and the backend route reference.
+- [Query UAV Footage with a Hermes Agent](./hermes-agent.md): ask about the cameras and footage in plain
+  language with a Hermes agent.
 - [Release Notes](./release-notes.md): what each version adds, with known issues.
 
 <!--hide_directive
@@ -39,6 +41,7 @@ application.
 Installation on Ubuntu <./installation-on-ubuntu.md>
 Get Started <./get-started.md>
 Configuration <./configuration.md>
+Query UAV Footage with a Hermes Agent <./hermes-agent.md>
 Release Notes <./release-notes.md>
 
 :::

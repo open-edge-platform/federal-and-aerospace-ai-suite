@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+#
+# Adds VSS's own MCP server (search, live tracking, stream tools) and one more MCP tool for the
+# Flight Summary, so a Hermes agent can use both. Start it with `make up-hermes`, or add
+# `-f docker-compose-hermes.yml` to the up-vss command. It needs docker-compose-vss.yml.
+#
+#   VSS MCP:  http://<VIZ_HOST_IP>:<VSS_MCP_GATEWAY_PORT>/mcp
+#   UAV MCP:  http://<VIZ_HOST_IP>:<UAV_MCP_PORT>/mcp
+#
+# Neither endpoint has authentication, like VSS_MANAGER_PORT; keep VIZ_HOST_IP on a trusted network.
+# VIZ_HOST_IP must be a non-loopback address of the host (LAN, or 172.17.0.1 with no network), not 127.0.0.1:
+# the VSS MCP server reaches VSS through it, and inside its container 127.0.0.1 is itself.
+# Install the agent with the Agent Harness Installer: hermes-skills/README.md.
+
+services:
+
+  # VSS's gateway. Its MCP server needs it (/manager and /mcp); docker-compose-vss.yml leaves it out.
+  # config/nginx/nginx.conf is a copy of
+  # edge-ai-libraries/sample-applications/video-search-and-summarization/config/nginx/nginx.conf;
+  # re-copy it, do not edit it. The empty nginx_ui.conf stands in for the VSS UI route, which is not deployed.
+  nginx:
+    image: nginx:1.27.5
+    container_name: uav-gs-vss-nginx
+    environment:
+      http_proxy: ${http_proxy:-}
+      https_proxy: ${https_proxy:-}
+      no_proxy: ${no_proxy:-},pipeline-manager,minio-service,mcp-server,localhost
+    volumes:
+      - ./config/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /dev/null:/etc/nginx/nginx_ui.conf:ro
+    ports:
+      - "${VIZ_HOST_IP:-127.0.0.1}:${VSS_MCP_GATEWAY_PORT:-12345}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/manager/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      pipeline-manager:
+        condition: service_healthy
+      minio-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # VSS's own MCP server, unchanged. It reads /app/features at start-up, so with
+  # SUMMARY_FEATURE=FEATURE_OFF (live RTSP cannot be summarized by VSS) it has no summarize tools.
+  mcp-server:
+    image: ${VSS_REGISTRY:-intel/}vss-mcp-server:${VSS_TAG:-2026.3.0-rc3}
+    container_name: uav-gs-vss-mcp
+    environment:
+      - HOST_IP=${VIZ_HOST_IP:-127.0.0.1}
+      - VSS_IP=${VIZ_HOST_IP:-127.0.0.1}
+      - APP_HOST_PORT=${VSS_MCP_GATEWAY_PORT:-12345}
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8000
+      - MCP_PATH=/mcp
+      - http_proxy=${http_proxy:-}
+      - https_proxy=${https_proxy:-}
+      - no_proxy=${no_proxy:-},pipeline-manager,nginx,${VIZ_HOST_IP:-127.0.0.1}
+    depends_on:
+      pipeline-manager:
+        condition: service_healthy
+      nginx:
+        condition: service_started
+    restart: unless-stopped
+
+  # The ground station's own MCP tools: connected UAVs and cameras, and the Flight Summary (uav-mcp/server.py).
+  # Same image as mcp-server, which already has fastmcp and httpx, so there is nothing extra to build.
+  uav-mcp:
+    image: ${VSS_REGISTRY:-intel/}vss-mcp-server:${VSS_TAG:-2026.3.0-rc3}
+    container_name: uav-gs-uav-mcp
+    entrypoint: ["/opt/projsetup/.venv/bin/python", "/opt/projsetup/uav_mcp.py"]
+    environment:
+      - VIZ_BACKEND_URL=http://viz-backend:8080
+    volumes:
+      - ./uav-mcp/server.py:/opt/projsetup/uav_mcp.py:ro
+    ports:
+      - "${VIZ_HOST_IP:-127.0.0.1}:${UAV_MCP_PORT:-3003}:8000"
+    depends_on:
+      - viz-backend
+    restart: unless-stopped

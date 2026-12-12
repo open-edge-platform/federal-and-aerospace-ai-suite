@@ -55,6 +55,10 @@ instead of `make up` -- see [Get Started -- VSS search](../uav-vision-analytics/
 for the extra setup it needs and `make down-vss`/`make clean-vss-index` for
 tearing it down.
 
+Want to ask questions about the footage in plain language? `make up-hermes DEVICE=CPU` adds the MCP servers
+for a Hermes agent -- see
+[Query UAV Footage with a Hermes Agent](../uav-vision-analytics/docs/user-guide/uav-ground-station/hermes-agent.md).
+
 See **[Get Started](../uav-vision-analytics/docs/user-guide/uav-ground-station/get-started.md)** for: downloading the source two
 ways, the UAV-side prerequisite in detail, the VSS search overlay walkthrough,
 multiple UAVs in one session, and the Flight Summary report. See

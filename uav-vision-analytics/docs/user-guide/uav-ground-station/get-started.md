@@ -293,6 +293,8 @@ sides of this setup:
 - [Configure the Cameras](../uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md)
   — the camera files that decide which cards, captions, and devices the
   dashboard shows.
+- [Query UAV Footage with a Hermes Agent](hermes-agent.md) — ask about the
+  cameras and footage in plain language.
 
 If a card stays without video after the cameras on the UAV host were stopped and
 started again right away, restart the pipeline server there
