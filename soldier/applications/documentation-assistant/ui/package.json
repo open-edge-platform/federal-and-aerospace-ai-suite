@@ -1,7 +1,7 @@
 {
   "name": "doc-assistant-ui",
   "private": true,
-  "version": "2026.3.0",
+  "version": "2027.0.0",
   "type": "module",
   "description": "Handheld User Documentation Assistant touch UI (Lit web components)",
   "scripts": {
