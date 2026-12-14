@@ -20,6 +20,16 @@ def test_default_devices_present():
     assert p.check_default_devices({}, gpu=False, npu=False).status == p.OK  # settings.default.yaml applies
 
 
+def test_check_docker_hides_exception_text(monkeypatch):
+    def fail(*_args, **_kwargs):
+        raise OSError("/secret/path/docker.sock")
+
+    monkeypatch.setattr(p.shutil, "which", lambda _name: "/usr/bin/docker")
+    monkeypatch.setattr(p.subprocess, "run", fail)
+    (check,) = p.check_docker([])
+    assert check.status == p.FAIL and "/secret" not in check.detail
+
+
 def _lock(cache, **files):
     lock = {"models": [{"id": PHI, "revision": "0" * 40, "seeded": True, **files}]}
     (cache / "models.lock.json").write_text(json.dumps(lock))

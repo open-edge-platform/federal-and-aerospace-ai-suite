@@ -207,8 +207,10 @@ def check_docker(images: list[str]) -> list[Check]:
     try:
         out = subprocess.run([docker, "version", "--format", "{{.Server.Version}}"], capture_output=True, text=True,
                              timeout=15, check=False)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        return [Check("docker", "Docker Engine", FAIL, str(exc), "Start the Docker daemon")]
+    except subprocess.TimeoutExpired:
+        return [Check("docker", "Docker Engine", FAIL, "Docker did not respond", "Start the Docker daemon")]
+    except OSError:
+        return [Check("docker", "Docker Engine", FAIL, "docker CLI could not be run", "Start the Docker daemon")]
     if out.returncode != 0:
         return [Check("docker", "Docker Engine", FAIL, out.stderr.strip()[:200],
                       "Start Docker and add your user to the docker group")]

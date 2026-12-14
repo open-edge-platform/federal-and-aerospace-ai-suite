@@ -10,7 +10,7 @@ terms govern your use of the third party programs as set forth in this
 "third-party-programs.md" file.
 
 This file must accompany every distribution of the software (source, container
-images and release archives). Generated 2026-12-07 from `backend/requirements.txt`,
+images and release archives). Generated 2026-12-14 from `backend/requirements.txt`,
 `ui/package-lock.json`, `config/images.env`, `config/models.yaml` and the Dockerfiles
 under `docker/`. The software itself is licensed under Apache-2.0 (see `LICENSE`).
 
@@ -52,7 +52,7 @@ Installed from PyPI, used unmodified. Test-only packages (pytest, pytest-asyncio
 | charset-normalizer | 3.5.1 | MIT |
 | click | 8.5.0 | BSD-3-Clause |
 | defusedxml | 0.7.1 | PSF-2.0 |
-| fastapi | 0.162.2 | MIT |
+| fastapi | 0.168.0 | MIT |
 | filelock | 4.0.1 | MIT |
 | fonttools | 4.66.1 | MIT |
 | fpdf2 | 2.8.9 | LGPL-3.0-only |
@@ -69,9 +69,9 @@ Installed from PyPI, used unmodified. Test-only packages (pytest, pytest-asyncio
 | pillow | 12.3.0 | MIT-CMU |
 | pydantic | 2.13.5 | MIT |
 | pydantic_core | 2.46.5 | MIT |
-| pypdf | 6.21.4 | BSD-3-Clause |
+| pypdf | 7.3.1 | BSD-3-Clause |
 | python-dotenv | 1.2.3 | BSD-3-Clause |
-| python-multipart | 0.0.33 | Apache-2.0 |
+| python-multipart | 0.0.34 | Apache-2.0 |
 | PyYAML | 6.0.2 | MIT |
 | requests | 2.34.2 | Apache-2.0 |
 | starlette | 1.10.0 | BSD-3-Clause |
@@ -209,7 +209,7 @@ Development dependencies (typescript, vite, vitest, playwright, happy-dom) are n
 | dagre-d3-es | 7.0.14 | MIT |
 | dayjs | 1.11.23 | MIT |
 | delaunator | 5.1.0 | ISC |
-| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) |
+| dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) |
 | elkjs | 0.12.1 | EPL-2.0 OR GPL-3.0-or-later |
 | es-toolkit | 1.52.0 | MIT |
 | hachure-fill | 0.5.2 | MIT |
@@ -225,7 +225,7 @@ Development dependencies (typescript, vite, vitest, playwright, happy-dom) are n
 | lit-html | 3.3.3 | BSD-3-Clause |
 | lodash-es | 4.18.1 | MIT |
 | marked | 16.4.2 | MIT |
-| mermaid | 12.3.0 | MIT |
+| mermaid | 12.4.1 | MIT |
 | package-manager-detector | 1.8.0 | MIT |
 | path-data-parser | 0.1.0 | MIT |
 | pdfjs-dist | 6.3.289 | Apache-2.0 |
