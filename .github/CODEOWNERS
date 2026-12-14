@@ -5,6 +5,9 @@
 /deterministic-threat-detection/              @rrajore @sugnanprabhu @ajagadi1 @xwu2intel
 /deterministic-threat-detection/docs/         @rrajore @sugnanprabhu @ajagadi1 @xwu2intel @open-edge-platform/open-edge-platform-docs-write
 /deterministic-threat-detection/README.md     @rrajore @sugnanprabhu @ajagadi1 @xwu2intel @open-edge-platform/open-edge-platform-docs-write
+/soldier/applications/spatial-awareness/           @jcchr @pgrubicki @saratpoluri @tybulewicz
+/soldier/applications/spatial-awareness/docs/      @jcchr @pgrubicki @saratpoluri @tybulewicz @open-edge-platform/open-edge-platform-docs-write
+/soldier/applications/spatial-awareness/README.md  @jcchr @pgrubicki @saratpoluri @tybulewicz @open-edge-platform/open-edge-platform-docs-write
 /uav-ground-station                           @rrajore @sugnanprabhu @ajagadi1 @xwu2intel @pperycz @guptagunjan @ajagadi1
 /uav-vision-analytics                         @rrajore @sugnanprabhu @ajagadi1 @xwu2intel @pperycz @guptagunjan @ajagadi1
 /uav-vision-analytics/docs/                   @rrajore @sugnanprabhu @ajagadi1 @xwu2intel @pperycz @guptagunjan @ajagadi1 @open-edge-platform/open-edge-platform-docs-write
