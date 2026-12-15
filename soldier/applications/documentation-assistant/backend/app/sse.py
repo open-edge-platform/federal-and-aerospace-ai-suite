@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Server-sent events: an incremental parser (WHATWG rules) and an encoder."""
 
 from __future__ import annotations

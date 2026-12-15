@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Document library: originals on disk, state in SQLite, index in chatqna-core.
 
 chatqna-core keys documents by file name, so every document is uploaded as

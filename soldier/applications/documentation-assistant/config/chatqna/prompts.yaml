@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Prompt profiles for chatqna-core (PROMPT_TEMPLATE in its config.yaml).
 #
 # The backend renders one template from: prompt format of the selected LLM

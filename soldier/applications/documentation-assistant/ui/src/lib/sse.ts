@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 /** Incremental Server-Sent Events parser (used for POST /api/v1/ask, which EventSource cannot do). */
 export interface SseEvent {
   event: string;

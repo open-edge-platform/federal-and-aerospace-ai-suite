@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Handheld User Documentation Assistant backend: FastAPI app on top of chatqna-core."""
 
 from __future__ import annotations

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # Desktop launcher target: starts the app if it is not up (offline) and opens it full screen.
 . "$(dirname "$0")/lib.sh"
 load_env

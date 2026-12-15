@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Handheld User Documentation Assistant.
 # Only `prereq`, `demo-prereq` and `bench-venv` use the network.
 SHELL := /bin/bash

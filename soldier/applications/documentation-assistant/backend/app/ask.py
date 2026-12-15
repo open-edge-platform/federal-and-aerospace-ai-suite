@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Ask pipeline: streams chatqna-core's answer and returns the structured, cited answer.
 
 SSE events sent to the UI:

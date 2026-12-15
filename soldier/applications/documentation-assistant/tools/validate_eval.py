@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 """Validates ground-truth files (eval/*.jsonl) against the schema in docs/user-guide/benchmarks.md.
 
 Standard library only, no network. With --pdf-dir, also checks that gold pages exist in the

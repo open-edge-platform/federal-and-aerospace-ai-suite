@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Handheld User Documentation Assistant - Third Party Programs File
 
 This file contains the list of third party software ("third party programs")
@@ -71,7 +76,7 @@ Installed from PyPI, used unmodified. Test-only packages (pytest, pytest-asyncio
 | PyYAML | 6.0.2 | MIT |
 | requests | 2.34.2 | Apache-2.0 |
 | starlette | 1.10.0 | BSD-3-Clause |
-| tokenizers | 0.21.0 | UNKNOWN |
+| tokenizers | 0.21.0 | Apache-2.0 |
 | tqdm | 4.70.1 | MPL-2.0 AND MIT |
 | typing-inspection | 0.4.4 | MIT |
 | typing_extensions | 4.16.0 | PSF-2.0 |

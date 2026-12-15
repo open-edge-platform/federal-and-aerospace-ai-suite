@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Ephemeral mode: originals, SQLite and settings overrides live in RAM and are
 # gone after `make stop`; the chatqna index stays in memory only. Selected with `make run EPHEMERAL=1`.
 services:

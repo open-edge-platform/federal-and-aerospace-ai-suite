@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Added by `make run` when the Intel NPU device node (/dev/accel/accel0) is present.
 services:
   chatqna:

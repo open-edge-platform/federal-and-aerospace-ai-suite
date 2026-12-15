@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Prints the OpenVINO devices that can run a model in the chatqna image (make prereq).
 
 A device counts only when a tiny model compiles and runs on it, so a device node without

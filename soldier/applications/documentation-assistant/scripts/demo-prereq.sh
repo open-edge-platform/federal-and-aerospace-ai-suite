@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make demo-prereq`: downloads the public-domain FAA handbooks listed in
 # config/demo/manifest.yaml into data/demo/, verifies each sha256 and writes the
 # data/demo/.ready marker that enables the Demo page. Needs the network, unless

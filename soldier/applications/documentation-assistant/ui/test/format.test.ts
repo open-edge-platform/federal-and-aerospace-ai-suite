@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { describe, expect, it } from "vitest";
 import { formatBytes, formatDuration, num, pageRef, splitMarkers } from "../src/lib/format";
 import { parseHash } from "../src/lib/router";

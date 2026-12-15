@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { LitElement, css } from "lit";
 import { onLocaleChange } from "../i18n";
 import { store, type AppState } from "../lib/store";

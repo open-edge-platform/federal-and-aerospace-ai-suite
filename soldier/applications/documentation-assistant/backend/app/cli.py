@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Command line helpers used by the Makefile (run inside the backend image).
 
 python -m app.cli render-config   write chatqna config.yaml for the current settings

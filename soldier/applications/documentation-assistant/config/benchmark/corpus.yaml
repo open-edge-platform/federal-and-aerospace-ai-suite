@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Benchmark corpus: a small synthetic text so every benchmark job indexes in seconds.
 #
 # hangar-notes.pdf is original general-purpose text written for this project (12 pages, one topic per

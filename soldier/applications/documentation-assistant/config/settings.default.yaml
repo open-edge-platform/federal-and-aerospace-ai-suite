@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Default settings. The backend stores the user's changes in SQLite and falls
 # back to these values. Devices default to the accelerators. `make prereq` checks
 # which devices OpenVINO sees and writes DEFAULT_{LLM,EMBEDDING,RERANKER}_DEVICE to

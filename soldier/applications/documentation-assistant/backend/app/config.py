@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Runtime configuration of the backend (paths and service URLs), read from the environment."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { html, css, nothing } from "lit";
 import { BaseElement, shared } from "../components/base";
 import "../components/bench-chart";

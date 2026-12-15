@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { mockApi, PDF_PAGES } from "./fixtures";
 

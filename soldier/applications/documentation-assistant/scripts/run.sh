@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make run`: starts the core profile offline (no pulls, no builds), waits for health and
 # prints the URL. EPHEMERAL=1 keeps originals and the app database in RAM only.
 . "$(dirname "$0")/lib.sh"

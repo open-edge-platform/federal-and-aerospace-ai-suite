@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { test, expect, note, shot, api, docs, waitIdle, FILES } from "./helpers";
 import type { Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Renders chatqna-core's config.yaml from the current settings (single source of truth)."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Seeds the chatqna-core model cache with the approved model revisions (make prereq).
 
 Runs inside the derived chatqna image, online, once. Three steps:

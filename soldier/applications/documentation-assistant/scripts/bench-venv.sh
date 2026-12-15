@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make bench-venv` (optional): .venv with the pinned tools/requirements.txt for
 # tools/extract-metrics.py and tools/visualize-metrics.py. The app itself does not use it.
 . "$(dirname "$0")/lib.sh"

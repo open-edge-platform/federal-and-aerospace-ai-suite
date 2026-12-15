@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Upload validation: file type by content, page counts and limits.
 
 Every rejection carries a machine-readable `code` so the UI can show a precise,

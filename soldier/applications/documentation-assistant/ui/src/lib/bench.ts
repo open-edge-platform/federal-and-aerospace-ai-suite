@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 /** Benchmark metric catalogue and helpers shared by the Benchmark page and its chart (mirrors backend bench_report). */
 
 export const STAGES = ["llm", "embedding", "reranker"] as const;

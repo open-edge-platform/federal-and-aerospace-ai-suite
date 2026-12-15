@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { html, css, nothing } from "lit";
 import diagramUrl from "../../../docs/user-guide/_assets/architecture.svg?url";
 import { BaseElement, shared } from "../components/base";

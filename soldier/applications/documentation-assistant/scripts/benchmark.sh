@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make benchmark`: benchmark and evaluation report on the running app.
 #
 # Per scenario it records a metrics window: truncate the metrics-manager JSONL -> run the

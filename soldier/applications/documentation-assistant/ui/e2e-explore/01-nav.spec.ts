@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { test, expect, note, shot, api } from "./helpers";
 
 const ROUTES = ["ask", "library", "settings", "prereq", "architecture", "demo"];

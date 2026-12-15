@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 export function formatBytes(bytes: number | null | undefined): string {
   if (bytes == null) return "–";
   const units = ["B", "KB", "MB", "GB"];

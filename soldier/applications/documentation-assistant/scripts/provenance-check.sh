@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # Model provenance gate. Fails when the model cache or the rendered chatqna config
 # contain a model that is not in config/models.yaml, or the chatqna image contains
 # model artefacts. Runs in `make prereq` and `make check`.

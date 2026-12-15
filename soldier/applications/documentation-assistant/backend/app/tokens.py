@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Completion token counting for TTFT/TPOT/tokens-per-second.
 
 chatqna-core does not return a usage block, so the

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Platform metrics from the stock metrics-manager.
 
 The poller reads `GET /api/v1/metrics/latest` at 1 Hz (the only query endpoint

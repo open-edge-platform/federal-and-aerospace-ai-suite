@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { getJson } from "./api";
 
 /** App-wide live state fed by GET /api/v1/status and the /api/v1/events stream. */

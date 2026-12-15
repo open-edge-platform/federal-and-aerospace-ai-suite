@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { test as base, expect, type Page } from "@playwright/test";
 import { appendFileSync, mkdirSync } from "node:fs";
 

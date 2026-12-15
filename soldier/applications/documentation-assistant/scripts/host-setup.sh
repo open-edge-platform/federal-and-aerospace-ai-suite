@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # First step of `make prereq`: system packages, Docker Engine + compose plugin,
 # docker and GPU/NPU device groups.
 # Idempotent; sudo is used only for steps that are still missing. `make clean` keeps all of it.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """In-process publish/subscribe used to fan out state changes to SSE clients."""
 
 from __future__ import annotations

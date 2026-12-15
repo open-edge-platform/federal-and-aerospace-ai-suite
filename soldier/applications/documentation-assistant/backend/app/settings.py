@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """User settings: defaults from config/settings.default.yaml, overrides in SQLite.
 
 Also loads the model allowlist (config/models.yaml) and the placement matrix

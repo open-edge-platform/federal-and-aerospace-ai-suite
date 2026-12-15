@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Demo mode: public-domain FAA handbooks prepared by `make demo-prereq`."""
 
 from __future__ import annotations

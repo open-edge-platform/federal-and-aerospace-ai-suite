@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make demo-clean`: removes the demo manuals and the marker (the Demo page hides).
 # Demo documents already loaded into the library stay until deleted there or purged.
 . "$(dirname "$0")/lib.sh"

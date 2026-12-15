@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # Offline check: records every network connection that the app containers open
 # to anything outside the compose networks while you run `make run` and a demo session.
 #

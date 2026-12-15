@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Documentation Assistant UI: static Lit build served by the front nginx (/api proxy).
 # Build context: the app directory. Images are pinned in config/images.env.
 ARG NODE_BUILD_IMAGE

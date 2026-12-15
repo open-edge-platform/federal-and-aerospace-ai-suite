@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { defineConfig } from "@playwright/test";
 import { readFileSync } from "node:fs";
 

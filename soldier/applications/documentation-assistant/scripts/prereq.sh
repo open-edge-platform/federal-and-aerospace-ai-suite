@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make prereq`: the only step that needs the network (host setup, images, approved models).
 #   0. host setup: system packages, Docker, device groups (scripts/host-setup.sh)
 #   1. .env with per-device values (never committed)

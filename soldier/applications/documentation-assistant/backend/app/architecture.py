@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Architecture page data (static).
 
 Built from the compose file (services, images, profiles), the model allowlist and

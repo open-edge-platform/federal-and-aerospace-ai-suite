@@ -1,4 +1,6 @@
 # shellcheck shell=bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # Shared helpers for the Makefile scripts. Source from bash: . "$(dirname "$0")/lib.sh"
 set -euo pipefail
 

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Container-side prerequisite checks: service health, telemetry and the host report."""
 
 from __future__ import annotations

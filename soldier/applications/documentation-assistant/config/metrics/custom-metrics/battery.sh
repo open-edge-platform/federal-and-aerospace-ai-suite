@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # Battery capacity and discharge power in influx line protocol (runs every 10 s
 # inside metrics-manager). Prints nothing on hosts without a battery.
 for bat in /sys/class/power_supply/BAT*; do

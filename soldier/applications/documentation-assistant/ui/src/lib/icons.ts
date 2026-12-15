@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import { html, svg, type SVGTemplateResult, type TemplateResult } from "lit";
 
 const PATHS = {

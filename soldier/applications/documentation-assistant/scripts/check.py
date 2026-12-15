@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 """`make check`: host prerequisites. Standard library only, no network calls.
 
 Uses the same check module as the in-app Prerequisites page (backend/app/prereq.py) and

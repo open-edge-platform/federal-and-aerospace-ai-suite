@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Benchmark runs: model x device sweeps through chatqna-core, persisted in SQLite.
 
 Each job restarts chatqna with one placement (other stages stay at the saved settings),

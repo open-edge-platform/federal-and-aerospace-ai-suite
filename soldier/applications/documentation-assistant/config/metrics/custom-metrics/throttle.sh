@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # Thermal throttle counters (cumulative since boot): package count (first package)
 # and the maximum core count. Rising values during a benchmark mean the device
 # throttled (to be correlated with K-xx latency on the target device).

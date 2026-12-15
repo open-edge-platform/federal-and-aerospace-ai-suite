@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Handheld User Documentation Assistant: app contract
 
 A thin app layer (backend and touch UI) on top of stock Open Edge Platform components. Read

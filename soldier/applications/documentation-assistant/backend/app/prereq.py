@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Prerequisite checks.
 
 Standard library only: the same module runs on the host (`make check`, via

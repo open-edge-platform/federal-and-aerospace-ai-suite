@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Handheld User Documentation Assistant: chatqna-core (pinned base image + app/ source),
 # stock metrics-manager, backend + UI. Started by `make run`:
 #   docker compose --env-file ../config/images.env --env-file ../.env -f compose.yaml [-f compose.gpu.yaml] [-f compose.ephemeral.yaml] --profile core up -d

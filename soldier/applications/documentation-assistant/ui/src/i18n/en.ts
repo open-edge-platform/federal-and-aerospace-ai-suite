@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 /** English UI strings. Every key must also exist in pl.ts (checked by test/i18n.test.ts). */
 export const en = {
   "app.title": "Documentation Assistant",

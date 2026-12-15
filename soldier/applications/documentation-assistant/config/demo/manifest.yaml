@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Demo corpus: FAA Aviation Maintenance Technician handbooks.
 # U.S. Government works, not subject to copyright (17 U.S.C. §105); downloaded
 # from faa.gov by `make demo-prereq` and verified against the sha256 below.

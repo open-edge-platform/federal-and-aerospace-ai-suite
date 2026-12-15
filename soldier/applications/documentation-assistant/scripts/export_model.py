@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Exports an approved LLM to OpenVINO IR with NNCF weight compression, or an embedding
 model that the chatqna image's transformers cannot load (`export: {kind: embedding}`).
 

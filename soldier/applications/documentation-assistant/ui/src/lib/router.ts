@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 /** Hash router: #/ask, #/library, ... Query parameters after "?" (e.g. #/ask?q=...). */
 export const ROUTES = ["ask", "library", "settings", "benchmark", "prereq", "architecture", "demo"] as const;
 export type Route = (typeof ROUTES)[number];

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Model-export image, used by `make prereq` only (never at runtime): exports embedding models
 # whose architecture needs a newer transformers than the chatqna image can take (EmbeddingGemma 2:
 # transformers >= 5.18; the chatqna image ships 5.15). Runs offline on the seeded

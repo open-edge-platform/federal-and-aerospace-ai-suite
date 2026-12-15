@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Pipeline switching: Settings → chatqna config → restart → health → reindex.
 
 chatqna-core reads its YAML config only at start, so every model, device,

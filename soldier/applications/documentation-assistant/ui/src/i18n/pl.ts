@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+// SPDX-License-Identifier: Apache-2.0
+
 import type { MessageKey } from "./en";
 
 /** Polish UI strings (same keys as en.ts). */

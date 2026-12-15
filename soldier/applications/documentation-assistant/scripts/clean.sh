@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # `make clean`: removes everything `make prereq` created on this device: data (library,
 # database, model cache, metrics), .env, the Python venv, the desktop launcher and kiosk browser
 # profile, and the locally built images.

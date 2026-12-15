@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared fixtures: an app wired to in-memory fakes of chatqna-core, the socket proxy and metrics-manager."""
 
 from __future__ import annotations

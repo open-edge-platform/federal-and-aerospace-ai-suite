@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Derived chatqna-core image: the pinned stock image with app/ from CHATQNA_SOURCE, the pinned
 # edge-ai-libraries commit. The stock image already ships everything else: OpenVINO 2026.5.0
 # (with GenAI for the LLM on the NPU), the Gemma 4 dependencies, the GPU runtime and the NPU

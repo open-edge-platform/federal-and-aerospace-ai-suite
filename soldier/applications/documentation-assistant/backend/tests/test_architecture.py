@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 from app import architecture
 from app.db import Database
 from app.settings import Catalog, SettingsStore

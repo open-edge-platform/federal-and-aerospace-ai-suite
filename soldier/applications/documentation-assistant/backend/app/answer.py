@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 """Answer assembly: maps [Sx] markers to page citations and applies the grounding rule."""
 
 from __future__ import annotations
