@@ -40,10 +40,6 @@ def _load_persistence():
   _ensure_pkg("handheld", _ROOT / "handheld")
   _ensure_pkg("handheld.map_manager", _ROOT / "handheld" / "map_manager")
   _ensure_pkg("handheld.glb_export", _ROOT / "handheld" / "glb_export")
-  if "handheld.map_manager.map_manager" not in sys.modules:
-    mm = types.ModuleType("handheld.map_manager.map_manager")
-    mm.get_manager = lambda: SimpleNamespace()
-    sys.modules["handheld.map_manager.map_manager"] = mm
   _load_module("handheld/map_manager/config.py", "handheld.map_manager.config")
   _load_module(
     "handheld/glb_export/coordinate_frames.py",
@@ -98,8 +94,10 @@ def test_get_status_uses_live_manager_presence(monkeypatch, tmp_path):
     def floor_cal_status(self):
       return {"state": "idle", "required": False, "confirmed": False}
 
-  mm = sys.modules["handheld.map_manager.map_manager"]
-  monkeypatch.setattr(mm, "get_manager", lambda: _Mgr())
+  monkeypatch.setitem(
+    sys.modules, "handheld.map_manager.map_manager",
+    SimpleNamespace(get_manager=lambda: _Mgr()),
+  )
   missing = str(tmp_path / "missing")
   monkeypatch.setattr(persistence.config, "RTABMAP_DB", missing)
   monkeypatch.setattr(persistence.config, "BASELINE_GLB", missing)
@@ -137,8 +135,10 @@ def test_get_status_ignores_legacy_global_database(monkeypatch, tmp_path):
     def floor_cal_status(self):
       return {"state": "idle", "required": False, "confirmed": False}
 
-  mm = sys.modules["handheld.map_manager.map_manager"]
-  monkeypatch.setattr(mm, "get_manager", lambda: _Mgr())
+  monkeypatch.setitem(
+    sys.modules, "handheld.map_manager.map_manager",
+    SimpleNamespace(get_manager=lambda: _Mgr()),
+  )
 
   st = persistence.get_status()
 

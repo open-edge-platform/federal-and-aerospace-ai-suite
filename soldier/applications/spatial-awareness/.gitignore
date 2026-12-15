@@ -4,6 +4,7 @@
 .venv/
 .venv-dev/
 .venv-api/
+.venv-test/
 .tools/
 node_modules/
 __pycache__/

@@ -2,9 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import numpy as np
-import pytest
-
-trimesh = pytest.importorskip("trimesh")
+import trimesh
 
 from handheld.glb_export.coordinate_frames import (
   floor_align_matrix,

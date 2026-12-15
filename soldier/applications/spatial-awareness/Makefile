@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 #
-# Static analysis for the SDL plan.
+# Developer commands:
 #   make venv         create .venv-dev with the pip-installable tools
 #   make tools        install all Python, Node.js, formatting and security tools locally
 #   make start-dev-api install API dependencies to access the app via browser
@@ -14,6 +14,7 @@
 #   make sast         bandit + shellcheck + gitleaks + codeql   (SDL417, SDL438)
 #   make sca          pip-audit + trivy                         (SDL441)
 #   make sdl          sast + sca
+#   make test-unit    run all ROS-free tests
 # Every `sast`/`sca` target runs even if an earlier one finds issues, and the
 # command exits non-zero if any of them did. Reports land in build/sast/; CodeQL
 # also writes a human-readable HTML report beside each SARIF file.
@@ -24,6 +25,8 @@ BIN         := $(VENV)/bin
 API_VENV     ?= .venv-api
 API_BIN      := $(API_VENV)/bin
 API_DEPS_STAMP := $(API_VENV)/.api-deps-installed
+TEST_VENV   ?= .venv-test
+TEST_BIN    := $(TEST_VENV)/bin
 TOOLS_DIR   ?= .tools
 NODE_VERSION ?= 26.13.1
 GITLEAKS_VERSION ?= 8.30.1
@@ -61,10 +64,10 @@ TRIVY := $(TOOLS_DIR)/trivy-$(TRIVY_VERSION)/trivy
 tracked_sources = $(filter-out tests/%,$(wildcard $(shell git ls-files $(1))))
 
 .DEFAULT_GOAL := help
-.PHONY: help venv tools check-tools format-tools check-format-tools lint fix-linter format format-check sast sca sdl bandit shellcheck gitleaks codeql pip-audit trivy clean start-dev-api
+.PHONY: help venv tools check-tools format-tools check-format-tools lint fix-linter format format-check sast sca sdl bandit shellcheck gitleaks codeql pip-audit trivy clean start-dev-api test-unit test-venv
 
 help:
-	@sed -n '4,15p' $(MAKEFILE_LIST) | sed 's/^# \{0,1\}//'
+	@sed -n '4,17p' $(MAKEFILE_LIST) | sed 's/^# \{0,1\}//'
 
 $(BIN)/bandit: requirements-dev.txt
 	$(PYTHON) -m venv $(VENV)
@@ -81,6 +84,13 @@ $(API_DEPS_STAMP): requirements-api.txt
 
 start-dev-api: $(API_DEPS_STAMP)
 	$(API_BIN)/python -m handheld.ui.api_server
+
+test-venv:
+	@test -x "$(TEST_BIN)/python" || $(PYTHON) -m venv "$(TEST_VENV)"
+
+test-unit: test-venv
+	$(TEST_BIN)/python -m pip install --quiet -r requirements-test.txt
+	QT_QPA_PLATFORM=offscreen PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(TEST_BIN)/python -m pytest tests
 
 $(NODEENV_STAMP): $(BIN)/bandit
 	$(BIN)/nodeenv --force --node=$(NODE_VERSION) --prebuilt --isolate-npm $(NODE_ENV_DIR)

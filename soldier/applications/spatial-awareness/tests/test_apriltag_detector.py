@@ -3,8 +3,8 @@
 
 """!tag36h11 detection returns a quad for ID 1, including a close marker."""
 
+import cv2
 import numpy as np
-import pytest
 
 from handheld.app_settings import tag_size_m
 from handheld.map_manager.apriltag_detector import detect_tags_bgr
@@ -24,7 +24,6 @@ def _render_tag(cv2, tag_id: int, side: int = 200, canvas: int = 480):
 
 
 def test_detects_tag36h11_id_1():
-  cv2 = pytest.importorskip("cv2")
   bgr = _render_tag(cv2, 1)
   tags = detect_tags_bgr(
     bgr, map_T_optical=_identity(), fx=500.0, fy=500.0, cx=240.0, cy=240.0, tag_size_m=0.162,
@@ -33,7 +32,6 @@ def test_detects_tag36h11_id_1():
 
 
 def test_blank_frame_returns_no_tags():
-  cv2 = pytest.importorskip("cv2")
   bgr = np.full((480, 480, 3), 255, np.uint8)
   tags = detect_tags_bgr(
     bgr, map_T_optical=_identity(), fx=500.0, fy=500.0, cx=240.0, cy=240.0, tag_size_m=0.162,

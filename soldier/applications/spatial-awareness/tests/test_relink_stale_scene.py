@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from test_push_linked_scene import scenescape_sync
+from handheld.map_manager import scenescape_sync
 
 
 class _Client:

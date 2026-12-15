@@ -3,17 +3,7 @@
 
 """Telemetry strip sources: CPU %, GPU busy %, package temperature."""
 
-import sys
-import types
-from pathlib import Path
-
-_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_ROOT))
-
-# battery.py is import-light; avoid pulling the Qt notify module here.
-sys.modules.setdefault("handheld.ui.notify", types.SimpleNamespace(user_notice=lambda *a, **k: None))
-
-from handheld.ui import telemetry  # noqa: E402
+from handheld.ui import telemetry
 
 
 def test_cpu_percent_from_proc_stat_deltas(tmp_path):

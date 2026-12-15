@@ -251,10 +251,7 @@ def _load_detection_worker_module():
     root / "handheld" / "detection" / "worker.py",
   )
   mod = importlib.util.module_from_spec(spec)
-  try:
-    spec.loader.exec_module(mod)
-  except Exception as exc:  # heavy optional deps (open3d / ros) missing
-    pytest.skip(f"detection worker not importable here: {exc}")
+  spec.loader.exec_module(mod)
   sys.modules[spec.name] = mod
   return mod
 
