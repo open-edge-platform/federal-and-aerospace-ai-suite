@@ -14,7 +14,7 @@ make start-dev-api
 ```
 
 The command will install required packages, start API server and display link to open in a web browser.
-Saved-scene edits, settings, maps, SceneScape login/pairing, and REST/MQTT
+Saved-scene edits, settings, maps, Scenescape login/pairing, and REST/MQTT
 operations use the existing backend and normal
 `~/.local/share/scenescape-handheld/` data store.
 

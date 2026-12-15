@@ -11,7 +11,7 @@ fi
 
 if [ $# -ne 1 ]; then
   echo "Usage: sudo $0 <address>" >&2
-  echo "  address: SceneScape host or URL (https:// assumed if no scheme)" >&2
+  echo "  address: Scenescape host or URL (https:// assumed if no scheme)" >&2
   exit 1
 fi
 

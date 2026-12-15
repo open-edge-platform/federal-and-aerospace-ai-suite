@@ -10,7 +10,7 @@ from handheld.ui.window import JsBridge
 
 
 class HeadlessBridge(JsBridge):
-    """Use persistent scene and SceneScape APIs without starting ROS services."""
+    """Use persistent scene and Scenescape APIs without starting ROS services."""
 
     def __init__(self, map_manager=None):
         from types import SimpleNamespace
