@@ -47,5 +47,5 @@ calls (inspect and restart of that one container) and rejects everything else.
 ## Models
 
 Only models approved in the model provenance review are allowed (`config/models.yaml`, see
-[Models](./models.md)). `make prereq` and `make check` fail if a blocked model family is found
-in the image, the model cache or the configuration.
+[Models](./models.md)). `make prereq` and `make check` fail if a model that is not in the
+allowlist is found in the model cache or the configuration, or if the image contains model files.

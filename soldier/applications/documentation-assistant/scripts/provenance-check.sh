@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
-# Model provenance gate. Fails when the model cache, the rendered chatqna
-# config or the chatqna image contain a model that is not in config/models.yaml, or any
-# artefact from a blocked model family. Runs in `make prereq` and `make check`.
+# Model provenance gate. Fails when the model cache or the rendered chatqna config
+# contain a model that is not in config/models.yaml, or the chatqna image contains
+# model artefacts. Runs in `make prereq` and `make check`.
 . "$(dirname "$0")/lib.sh"
 load_env
 
-# Blocked publishers / families (provenance rules in docs/user-guide/models.md).
-BLOCKED='BAAI|Qwen|deepseek|THUDM|zai-org|internlm|baichuan|01-ai|moonshotai|MiniMax|shibing624|jinaai/jina-embeddings-v2-base-zh|Alibaba|thenlper|sentence-transformers/paraphrase-multilingual'
 mapfile -t ALLOWED < <(sed -nE 's/^  - id: *([^ ]+).*/\1/p' "$APP_DIR/config/models.yaml")
 [[ ${#ALLOWED[@]} -gt 0 ]] || die "no models in config/models.yaml"
 fail=0
@@ -27,9 +25,6 @@ if [[ -d "$cache" ]]; then
     [[ "$id" == models--* || "$id" == hf_home/* ]] && continue
     is_allowed "$id" || bad "model cache: converted model $id is not in the allowlist"
   done
-  if find "$cache" -maxdepth 3 | grep -Eiq "$BLOCKED"; then
-    bad "model cache: artefact from a blocked model family: $(find "$cache" -maxdepth 3 | grep -Ei "$BLOCKED" | head -3 | tr '\n' ' ')"
-  fi
 fi
 
 # 2. rendered chatqna config: only allowlisted model IDs

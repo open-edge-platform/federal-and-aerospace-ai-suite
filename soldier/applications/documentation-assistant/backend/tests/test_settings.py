@@ -214,7 +214,7 @@ def test_matrix_rejects_placement(tmp_path, restricted_config, patch):
 
 
 @pytest.mark.parametrize("patch,code", [
-    ({"models": {"llm": "Qwen/Qwen2.5-7B-Instruct"}}, "model_not_allowed"),
+    ({"models": {"llm": "example-org/not-allowlisted"}}, "model_not_allowed"),
     ({"language": "de"}, "unknown_language"),
     ({"models": {"llm": "Intel/neural-chat-7b-v3-3"}, "language": "pl"}, "language_not_supported"),
     ({"limits": {"max_documents": 0}}, "invalid_limit"),

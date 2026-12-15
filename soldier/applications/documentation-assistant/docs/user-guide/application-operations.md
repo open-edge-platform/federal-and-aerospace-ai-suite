@@ -108,7 +108,7 @@ has a fix hint.
 | Metrics panel shows "n/a" for power, frequency, or temperature | No RAPL or hwmon access (VMs, some kernels) | Expected in VMs |
 | "Connection to the backend lost" | The Backend restarted, or the network changed | The UI reconnects on its own; see `make logs` |
 | `make prereq` fails at the model download | No network, or the proxy is not set | Set `https_proxy` and run it again; completed models are kept |
-| Provenance check fails | A blocked model family is in the cache, an image, or the configuration | Remove it (`make clean` removes the cache) and use an approved model |
+| Provenance check fails | A model that is not in the allowlist is in the cache or the configuration, or the image contains model files | Remove it (`make clean` removes the cache) and use an approved model |
 
 ## Tests
 

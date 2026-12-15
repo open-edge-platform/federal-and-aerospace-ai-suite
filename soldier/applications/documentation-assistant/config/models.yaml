@@ -1,8 +1,7 @@
 # Model allowlist for the Handheld User Documentation Assistant.
 #
 # Only models listed here can be selected or seeded. Every entry must be
-# approved under the provenance rules in docs/user-guide/models.md
-# model families or derivatives.
+# approved in the model review described in docs/user-guide/models.md.
 # `revision` is the Hugging Face commit that was reviewed; `make prereq`
 # refuses a cache whose downloaded snapshot differs.
 #
@@ -62,7 +61,7 @@ models:
     use: Alternative LLM (higher answer quality, 32 GB SKU); English
     backend: OpenVINO (optimum-intel, INT8; NPU INT4 via OpenVINO GenAI) in chatqna-core
     license: Apache-2.0
-    publisher: Mistral AI (France)
+    publisher: Mistral AI
     revision: c170c708c41dac9275d15a8fff4eca08d52bab71
     provenance: Approved (docs/user-guide/models.md)
     prompt_format: mistral

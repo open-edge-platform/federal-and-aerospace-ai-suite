@@ -16,8 +16,9 @@ Hugging Face revision. `make prereq` downloads them once, converts them to OpenV
 2. **Fits on a handheld.** At most about 8B parameters. The default LLM uses INT4 weights.
 3. **License.** The license must allow demonstration use and reuse.
 
-`scripts/provenance-check.sh` runs in `make prereq` and `make check`. It fails if a blocked model
-family appears in the model cache, the rendered chatqna-core configuration or the allowlist.
+`scripts/provenance-check.sh` runs in `make prereq` and `make check`. It fails if a model that
+is not in the allowlist appears in the model cache or the rendered chatqna-core configuration,
+or if the chatqna-core image contains model files.
 
 ## Models Used
 
