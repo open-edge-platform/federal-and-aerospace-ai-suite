@@ -7,9 +7,10 @@ import ipaddress
 import logging
 import os
 import re
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Any, AsyncIterator
+from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -17,7 +18,8 @@ from fastapi import FastAPI, File, HTTPException, Path, Query, Request, UploadFi
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import architecture, bench_report, chatqna_config as cc, prereq_live
+from . import architecture, bench_report, prereq_live
+from . import chatqna_config as cc
 from .ask import MAX_QUESTION_CHARS, AskService
 from .benchmark import BenchCorpus, BenchmarkError, BenchmarkRunner
 from .clients import ChatqnaClient, DockerProxyClient
@@ -30,7 +32,7 @@ from .limits import MIME, LimitError
 from .metrics import MetricsService
 from .settings import DEVICES, LANGUAGES, RESTART_KEYS, STAGES, Catalog, SettingsError, SettingsStore
 from .sse import encode
-from .switcher import Switcher, SwitchBusy, base_devices
+from .switcher import SwitchBusy, Switcher, base_devices
 from .tokens import TokenCounter
 
 VERSION = "2027.0.0"
@@ -79,19 +81,37 @@ def build_services(cfg: AppConfig, transports: dict[str, httpx.AsyncBaseTranspor
     metrics = MetricsService(cfg.metrics_url, cfg.metrics_host, cfg.metrics_poll_s, bus, transports.get("metrics"))
     library = Library(cfg.originals_dir, db, chatqna, settings, gate, bus)
     switcher = Switcher(
-        chatqna_config_dir=cfg.chatqna_config_dir, settings=settings, catalog=catalog,
-        prompts=cc.load_prompts(cfg.config_dir), chatqna=chatqna, docker=docker, gate=gate, library=library,
-        bus=bus, metrics=metrics, db=db, ready_timeout_s=cfg.chatqna_ready_timeout_s,
+        chatqna_config_dir=cfg.chatqna_config_dir,
+        settings=settings,
+        catalog=catalog,
+        prompts=cc.load_prompts(cfg.config_dir),
+        chatqna=chatqna,
+        docker=docker,
+        gate=gate,
+        library=library,
+        bus=bus,
+        metrics=metrics,
+        db=db,
+        ready_timeout_s=cfg.chatqna_ready_timeout_s,
     )
     ask = AskService(chatqna, gate, db, settings, metrics, TokenCounter(cfg.model_cache_dir))
     demo = Demo(cfg.config_dir, cfg.demo_dir, cfg.eval_dir, library)
     benchmark = BenchmarkRunner(
-        db=db, bus=bus, settings=settings, catalog=catalog, switcher=switcher, chatqna=chatqna, gate=gate,
-        metrics=metrics, tokens=TokenCounter(cfg.model_cache_dir), corpus=BenchCorpus(cfg.config_dir),
+        db=db,
+        bus=bus,
+        settings=settings,
+        catalog=catalog,
+        switcher=switcher,
+        chatqna=chatqna,
+        gate=gate,
+        metrics=metrics,
+        tokens=TokenCounter(cfg.model_cache_dir),
+        corpus=BenchCorpus(cfg.config_dir),
         version=VERSION,
     )
-    return Services(cfg, db, bus, catalog, settings, gate, chatqna, docker, metrics, library, switcher, ask, demo,
-                    benchmark)
+    return Services(
+        cfg, db, bus, catalog, settings, gate, chatqna, docker, metrics, library, switcher, ask, demo, benchmark
+    )
 
 
 def host_allowed(host: str, allowed: frozenset[str]) -> bool:
@@ -133,8 +153,14 @@ def create_app(cfg: AppConfig | None = None, transports: dict | None = None, bac
             await s.docker.aclose()
             s.db.close()
 
-    app = FastAPI(title="Documentation Assistant", version=VERSION, lifespan=lifespan,
-                  docs_url="/api/docs", openapi_url="/api/openapi.json", redoc_url=None)
+    app = FastAPI(
+        title="Documentation Assistant",
+        version=VERSION,
+        lifespan=lifespan,
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url=None,
+    )
 
     @app.middleware("http")
     async def same_origin_only(request: Request, call_next):
@@ -161,11 +187,14 @@ def error(status: int, code: str, message: str, **extra: Any) -> JSONResponse:
 
 
 def sse_response(gen: AsyncIterator[str]) -> StreamingResponse:
-    return StreamingResponse(gen, media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return StreamingResponse(
+        gen, media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+    )
 
 
-async def bus_stream(s: Services, request: Request, events: set[str], initial: list[tuple[str, Any]]) -> AsyncIterator[str]:
+async def bus_stream(
+    s: Services, request: Request, events: set[str], initial: list[tuple[str, Any]]
+) -> AsyncIterator[str]:
     with s.bus.subscribe() as queue:
         for event, data in initial:
             yield encode(event, data)
@@ -220,20 +249,39 @@ def pipeline_table(s: Services) -> list[dict]:
                 cell = s.catalog.placement(m["id"], device)
                 present = available is None or device in available
                 on_device = installed and s.catalog.installed(m["id"], device)
-                devices.append({
-                    "device": device, "status": cell["status"], "reason": cell.get("reason"),
-                    "present": present, "installed": on_device,
-                    "selectable": s.catalog.selectable(m["id"], device) and present and on_device,
-                })
+                devices.append(
+                    {
+                        "device": device,
+                        "status": cell["status"],
+                        "reason": cell.get("reason"),
+                        "present": present,
+                        "installed": on_device,
+                        "selectable": s.catalog.selectable(m["id"], device) and present and on_device,
+                    }
+                )
             xpus = "/".join(d["device"] for d in devices if d["status"] in ("validated", "expected"))
-            options.append({
-                "id": m["id"], "params": m["params"], "use": m["use"], "backend": m["backend"],
-                "license": m["license"], "revision": m["revision"], "languages": m.get("languages"),
-                "card": f"{m['id']}: {m['params']}, {m['use']}, {m['backend']} · {xpus}",
-                "devices": devices, "installed": installed,
-            })
-        rows.append({"stage": stage, "model": settings["models"][stage], "device": settings["devices"][stage],
-                     "options": options})
+            options.append(
+                {
+                    "id": m["id"],
+                    "params": m["params"],
+                    "use": m["use"],
+                    "backend": m["backend"],
+                    "license": m["license"],
+                    "revision": m["revision"],
+                    "languages": m.get("languages"),
+                    "card": f"{m['id']}: {m['params']}, {m['use']}, {m['backend']} · {xpus}",
+                    "devices": devices,
+                    "installed": installed,
+                }
+            )
+        rows.append(
+            {
+                "stage": stage,
+                "model": settings["models"][stage],
+                "device": settings["devices"][stage],
+                "options": options,
+            }
+        )
     return rows
 
 
@@ -260,8 +308,12 @@ def register_routes(app: FastAPI) -> None:
     async def events(request: Request):
         s = svc(request)
         active = s.benchmark.get(s.benchmark.active_id) if s.benchmark.active_id else {"id": None}
-        initial = [("status", {"chatqna": s.gate.state}), ("switch", s.switcher.state), ("library", s.library.summary()),
-                   ("benchmark", active)]
+        initial = [
+            ("status", {"chatqna": s.gate.state}),
+            ("switch", s.switcher.state),
+            ("library", s.library.summary()),
+            ("benchmark", active),
+        ]
         return sse_response(bus_stream(s, request, {"status", "switch", "library", "document", "benchmark"}, initial))
 
     # documents ---------------------------------------------------------------
@@ -275,7 +327,9 @@ def register_routes(app: FastAPI) -> None:
         s = svc(request)
         limits = s.settings.limits()
         if len(files) > limits["max_files_per_request"]:
-            return error(413, "too_many_files", f"At most {limits['max_files_per_request']} files per upload", limits=limits)
+            return error(
+                413, "too_many_files", f"At most {limits['max_files_per_request']} files per upload", limits=limits
+            )
         accepted, rejected = [], []
         max_bytes = limits["max_file_mb"] * 1024 * 1024
         for upload_file in files:
@@ -292,8 +346,14 @@ def register_routes(app: FastAPI) -> None:
                     out.write(chunk)
             if too_large:
                 tmp.unlink(missing_ok=True)
-                rejected.append({"name": name, "code": "file_too_large",
-                                 "message": f"The file is larger than {limits['max_file_mb']} MB", "status": 413})
+                rejected.append(
+                    {
+                        "name": name,
+                        "code": "file_too_large",
+                        "message": f"The file is larger than {limits['max_file_mb']} MB",
+                        "status": 413,
+                    }
+                )
                 continue
             try:
                 accepted.append(await s.library.add_file(tmp, name))
@@ -301,8 +361,10 @@ def register_routes(app: FastAPI) -> None:
                 rejected.append({"name": name, **exc.as_dict(), "status": exc.http_status})
         body = {"accepted": accepted, "rejected": rejected, "limits": limits}
         if rejected and not accepted:
-            return JSONResponse(status_code=rejected[0]["status"], content={**body, "code": rejected[0]["code"],
-                                                                            "message": rejected[0]["message"]})
+            return JSONResponse(
+                status_code=rejected[0]["status"],
+                content={**body, "code": rejected[0]["code"], "message": rejected[0]["message"]},
+            )
         return body
 
     @app.delete("/api/v1/documents/{doc_id}")
@@ -333,12 +395,16 @@ def register_routes(app: FastAPI) -> None:
         path = s.library.original_path(doc)
         if not path.is_file():
             return error(404, "not_found", "The original file is missing")
-        return FileResponse(path, media_type=MIME[doc["kind"]], headers={
-            "Content-Disposition": "inline",
-            "X-Content-Type-Options": "nosniff",
-            "Content-Security-Policy": "sandbox; default-src 'none'",
-            "Cache-Control": "private, no-store",
-        })
+        return FileResponse(
+            path,
+            media_type=MIME[doc["kind"]],
+            headers={
+                "Content-Disposition": "inline",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "sandbox; default-src 'none'",
+                "Cache-Control": "private, no-store",
+            },
+        )
 
     # ask ----------------------------------------------------------------------
     @app.post("/api/v1/ask")
@@ -380,7 +446,9 @@ def register_routes(app: FastAPI) -> None:
             return error(422, exc.code, exc.message)
         except SwitchBusy:
             if s.benchmark.active_id:
-                return error(409, "benchmark_running", "A benchmark is running; settings can change when it has finished")
+                return error(
+                    409, "benchmark_running", "A benchmark is running; settings can change when it has finished"
+                )
             return error(409, "switching", "A pipeline change is already in progress")
 
     # benchmarks -----------------------------------------------------------------
@@ -396,8 +464,9 @@ def register_routes(app: FastAPI) -> None:
     @app.post("/api/v1/benchmarks", status_code=202)
     async def benchmark_start(body: BenchmarkRequest, request: Request):
         s = svc(request)
-        selection = {stage: choice.model_dump() for stage, choice in body.selection.items()
-                     if choice.models or choice.devices}
+        selection = {
+            stage: choice.model_dump() for stage, choice in body.selection.items() if choice.models or choice.devices
+        }
         try:
             return await s.benchmark.start(selection, body.preset)
         except BenchmarkError as exc:
@@ -441,12 +510,16 @@ def register_routes(app: FastAPI) -> None:
             return error(404, "not_found", "No such benchmark run")
         media_type, render = REPORTS[fmt]
         body = await asyncio.to_thread(render, run)
-        return Response(body, media_type=media_type, headers={
-            "Content-Disposition": f'attachment; filename="benchmark-{run_id[:8]}.{fmt}"',
-            "X-Content-Type-Options": "nosniff",
-            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
-            "Cache-Control": "private, no-store",
-        })
+        return Response(
+            body,
+            media_type=media_type,
+            headers={
+                "Content-Disposition": f'attachment; filename="benchmark-{run_id[:8]}.{fmt}"',
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+                "Cache-Control": "private, no-store",
+            },
+        )
 
     # metrics --------------------------------------------------------------------
     @app.get("/api/v1/metrics/latest")
@@ -471,8 +544,13 @@ def register_routes(app: FastAPI) -> None:
         missing = [m["id"] for m in s.catalog.models if not s.catalog.installed(m["id"])]
         selected_missing = [m for m, device in selected.items() if not s.catalog.installed(m, device)]
         return await prereq_live.container_checks(
-            data_dir=s.cfg.data_dir, model_cache=s.cfg.model_cache_dir, chatqna=s.chatqna, docker=s.docker,
-            metrics=s.metrics, gate_state=s.gate.state, host_report=s.cfg.host_report,
+            data_dir=s.cfg.data_dir,
+            model_cache=s.cfg.model_cache_dir,
+            chatqna=s.chatqna,
+            docker=s.docker,
+            metrics=s.metrics,
+            gate_state=s.gate.state,
+            host_report=s.cfg.host_report,
             indexing=s.library.summary()["indexing"] is not None,
             selected_missing=selected_missing,
             optional_missing=[m for m in missing if m not in selected],
@@ -484,8 +562,12 @@ def register_routes(app: FastAPI) -> None:
         s = svc(request)
         if not s.cfg.compose_file.is_file():
             raise HTTPException(404, "compose file not mounted")
-        return architecture.build(architecture.load_compose(s.cfg.compose_file), s.catalog, s.settings.current(),
-                                  architecture.load_env_file(s.cfg.config_dir / "images.env"))
+        return architecture.build(
+            architecture.load_compose(s.cfg.compose_file),
+            s.catalog,
+            s.settings.current(),
+            architecture.load_env_file(s.cfg.config_dir / "images.env"),
+        )
 
     @app.get("/api/v1/demo")
     async def demo_status(request: Request):

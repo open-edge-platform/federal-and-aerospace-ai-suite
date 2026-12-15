@@ -3,11 +3,16 @@ import io
 import pytest
 from pypdf import PdfWriter
 
-from app.limits import LimitError, check_library_limits, inspect_file, safe_filename, FileInfo
+from app.limits import FileInfo, LimitError, check_library_limits, inspect_file, safe_filename
 from conftest import make_docx, make_pdf
 
-LIMITS = {"max_file_mb": 1, "max_pages_per_document": 10, "max_documents": 2, "max_total_pages": 12,
-          "max_files_per_request": 3}
+LIMITS = {
+    "max_file_mb": 1,
+    "max_pages_per_document": 10,
+    "max_documents": 2,
+    "max_total_pages": 12,
+    "max_files_per_request": 3,
+}
 
 
 def write(tmp_path, name, data):

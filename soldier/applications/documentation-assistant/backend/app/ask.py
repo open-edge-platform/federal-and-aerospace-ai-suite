@@ -16,7 +16,7 @@ import contextlib
 import json
 import logging
 import time
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
 
 from . import answer as ans
 from .clients import ChatqnaClient, ChatqnaError
@@ -36,8 +36,15 @@ PENDING = ("queued", "indexing")
 
 
 class AskService:
-    def __init__(self, chatqna: ChatqnaClient, gate: ChatqnaGate, db: Database, settings: SettingsStore,
-                 metrics: MetricsService | None, tokens: TokenCounter):
+    def __init__(
+        self,
+        chatqna: ChatqnaClient,
+        gate: ChatqnaGate,
+        db: Database,
+        settings: SettingsStore,
+        metrics: MetricsService | None,
+        tokens: TokenCounter,
+    ):
         self.chatqna = chatqna
         self.gate = gate
         self.db = db
@@ -48,12 +55,22 @@ class AskService:
         self.status_every_s = 5.0
 
     def _refusal(self, reason: str, texts: dict, language: str, devices: dict) -> str:
-        return encode("answer", {
-            "answer_id": None, "language": language, "mode": "sop", "grounded": False,
-            "refusal_reason": reason, "steps": [], "citations": [], "suggestions": [], "figures": [],
-            "summary": texts.get(language, texts["en"]),
-            "metrics": {"devices": devices},
-        })
+        return encode(
+            "answer",
+            {
+                "answer_id": None,
+                "language": language,
+                "mode": "sop",
+                "grounded": False,
+                "refusal_reason": reason,
+                "steps": [],
+                "citations": [],
+                "suggestions": [],
+                "figures": [],
+                "summary": texts.get(language, texts["en"]),
+                "metrics": {"devices": devices},
+            },
+        )
 
     def _waiting(self, pending: list[dict]) -> str:
         busy = self.gate.busy_with
@@ -153,22 +170,44 @@ class AskService:
 
         metrics = self._metrics(settings, text, t0, t_first, t_last or t_end, t_end)
         result = ans.assemble(
-            text=text, sources=sources, docs_by_stored_name=indexed, language=language,
-            min_relevance=min_relevance, metrics=metrics, devices=devices,
+            text=text,
+            sources=sources,
+            docs_by_stored_name=indexed,
+            language=language,
+            min_relevance=min_relevance,
+            metrics=metrics,
+            devices=devices,
         )
-        log.info("answered grounded=%s reason=%s sources=%d ttft_ms=%s tokens=%s",
-                 result["grounded"], result["refusal_reason"], len(sources), metrics["ttft_ms"], metrics["completion_tokens"])
+        log.info(
+            "answered grounded=%s reason=%s sources=%d ttft_ms=%s tokens=%s",
+            result["grounded"],
+            result["refusal_reason"],
+            len(sources),
+            metrics["ttft_ms"],
+            metrics["completion_tokens"],
+        )
         yield encode("answer", result)
         yield encode("done", {})
         if self.metrics:
             await self.metrics.push_kpi(
-                {k: metrics[k] for k in ("ttft_ms", "tpot_ms", "tokens_per_s", "e2e_ms", "completion_tokens")
-                 if metrics.get(k) is not None} | {"grounded": 1 if result["grounded"] else 0},
-                {"stage": "ask", "model": settings["models"]["llm"], "device": devices["llm"],
-                 "profile": settings.get("profile", "default"), "tokens": metrics["token_count_method"]},
+                {
+                    k: metrics[k]
+                    for k in ("ttft_ms", "tpot_ms", "tokens_per_s", "e2e_ms", "completion_tokens")
+                    if metrics.get(k) is not None
+                }
+                | {"grounded": 1 if result["grounded"] else 0},
+                {
+                    "stage": "ask",
+                    "model": settings["models"]["llm"],
+                    "device": devices["llm"],
+                    "profile": settings.get("profile", "default"),
+                    "tokens": metrics["token_count_method"],
+                },
             )
 
-    def _metrics(self, settings: dict, text: str, t0: float, t_first: float | None, t_last: float, t_end: float) -> dict:
+    def _metrics(
+        self, settings: dict, text: str, t0: float, t_first: float | None, t_last: float, t_end: float
+    ) -> dict:
         tokens, method = self.tokens.count(settings["models"]["llm"], text)
         return {
             **timing_metrics(tokens, t0, t_first, t_last, t_end),

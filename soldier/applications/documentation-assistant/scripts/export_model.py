@@ -66,7 +66,7 @@ def extract_text_model(src: Path, out: Path) -> None:
         with safe_open(str(shard), framework="pt") as f:
             for key in f.keys():
                 if key.startswith(prefix):
-                    tensors["model." + key[len(prefix):]] = f.get_tensor(key)
+                    tensors["model." + key[len(prefix) :]] = f.get_tensor(key)
     if not tensors:
         raise SystemExit(f"{src}: no {prefix}* tensors")
     tmp = _fresh(out.with_name(out.name + ".partial"))
@@ -104,11 +104,20 @@ def _patch_gemma4_text_export() -> None:
     Gemma4TextOpenVINOConfig._MODEL_PATCHER = Gemma4TextModelPatcher
 
 
-def export_ov(src: Path, out: Path, mode: str, group_size: int, ratio: float, manifest: dict,
-              greedy: bool = False, detokenizer: bool = False) -> None:
+def export_ov(
+    src: Path,
+    out: Path,
+    mode: str,
+    group_size: int,
+    ratio: float,
+    manifest: dict,
+    greedy: bool = False,
+    detokenizer: bool = False,
+) -> None:
+    from importlib.metadata import version
+
     import nncf
     import openvino as ov
-    from importlib.metadata import version
     from openvino_tokenizers import convert_tokenizer
     from optimum.intel import OVModelForCausalLM
     from transformers import AutoConfig, AutoTokenizer
@@ -129,11 +138,16 @@ def export_ov(src: Path, out: Path, mode: str, group_size: int, ratio: float, ma
         ov_tok = convert_tokenizer(tokenizer, add_special_tokens=False)
     ov.save_model(ov_tok, str(tmp / "openvino_tokenizer.xml"))
 
-    model = OVModelForCausalLM.from_pretrained(src, export=True, load_in_8bit=False, compile=False,
-                                               trust_remote_code=False)
-    log(f"{src}: exported to IR in {time.monotonic() - t0:.0f} s, compressing ({mode}, group {group_size}, ratio {ratio})")
-    model.model = nncf.compress_weights(model.model, mode=nncf.CompressWeightsMode[mode],
-                                        group_size=group_size, ratio=ratio)
+    model = OVModelForCausalLM.from_pretrained(
+        src, export=True, load_in_8bit=False, compile=False, trust_remote_code=False
+    )
+    log(
+        f"{src}: exported to IR in {time.monotonic() - t0:.0f} s, "
+        f"compressing ({mode}, group {group_size}, ratio {ratio})"
+    )
+    model.model = nncf.compress_weights(
+        model.model, mode=nncf.CompressWeightsMode[mode], group_size=group_size, ratio=ratio
+    )
     if greedy:
         # chatqna passes no sampling arguments, so generation_config.json decides.
         for key, value in {"do_sample": False, "temperature": None, "top_k": None, "top_p": None}.items():
@@ -143,7 +157,9 @@ def export_ov(src: Path, out: Path, mode: str, group_size: int, ratio: float, ma
         **manifest,
         "greedy": greedy,
         "weight_compression": {"tool": "nncf.compress_weights", "mode": mode, "group_size": group_size, "ratio": ratio},
-        "versions": {p: version(p) for p in ("openvino", "openvino-tokenizers", "nncf", "optimum-intel", "transformers")},
+        "versions": {
+            p: version(p) for p in ("openvino", "openvino-tokenizers", "nncf", "optimum-intel", "transformers")
+        },
     }
     (tmp / "export.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     if not (tmp / "openvino_model.xml").is_file():
@@ -163,18 +179,24 @@ PARITY_MIN_COSINE = 0.999
 
 
 def export_embedding(src: Path, out: Path, manifest: dict, max_length: int = 8192) -> None:
+    from importlib.metadata import version
+
     import numpy as np
     import openvino as ov
     import torch
-    from importlib.metadata import version
     from openvino_tokenizers import convert_tokenizer
     from sentence_transformers import SentenceTransformer
     from transformers import AutoModel, AutoTokenizer
 
     t0 = time.monotonic()
     tmp = _fresh(out.with_name(out.name + ".partial"))
-    model = AutoModel.from_pretrained(src, vision_config=None, audio_config=None, dtype=torch.float32,  # nosec B615
-                                      attn_implementation="eager")
+    model = AutoModel.from_pretrained(
+        src,
+        vision_config=None,
+        audio_config=None,
+        dtype=torch.float32,  # nosec B615
+        attn_implementation="eager",
+    )
     text = model.language_model.eval()
 
     class LastHiddenState(torch.nn.Module):
@@ -191,7 +213,7 @@ def export_embedding(src: Path, out: Path, manifest: dict, max_length: int = 819
     trace = dict(tokenizer(PARITY_TEXTS[::2], padding=True, return_tensors="pt"))
     with torch.no_grad():
         ov_model = ov.convert_model(LastHiddenState(text), example_input=trace)
-    for port, name in zip(ov_model.inputs, ("input_ids", "attention_mask")):
+    for port, name in zip(ov_model.inputs, ("input_ids", "attention_mask"), strict=False):
         port.get_tensor().set_names({name})
     ov_model.outputs[0].get_tensor().set_names({"last_hidden_state"})
     ov_model.reshape({name: ov.PartialShape([-1, -1]) for name in ("input_ids", "attention_mask")})
@@ -210,8 +232,12 @@ def export_embedding(src: Path, out: Path, manifest: dict, max_length: int = 819
     pooled = (hidden * mask).sum(1) / np.clip(mask.sum(1), 1e-9, None)
     ours = pooled / np.linalg.norm(pooled, axis=1, keepdims=True)
     del model, text
-    reference = SentenceTransformer(str(src), device="cpu", model_kwargs={"dtype": torch.float32},
-                                    config_kwargs={"vision_config": None, "audio_config": None})
+    reference = SentenceTransformer(
+        str(src),
+        device="cpu",
+        model_kwargs={"dtype": torch.float32},
+        config_kwargs={"vision_config": None, "audio_config": None},
+    )
     ref = reference.encode(PARITY_TEXTS, normalize_embeddings=True, convert_to_numpy=True)
     cosine = (ours * ref).sum(1)
     if not np.isfinite(ours).all() or cosine.min() < PARITY_MIN_COSINE:
@@ -225,8 +251,9 @@ def export_embedding(src: Path, out: Path, manifest: dict, max_length: int = 819
         "precision": "f32",
         "max_length": max_length,
         "parity": {"reference": "sentence-transformers", "min_cosine": round(float(cosine.min()), 6)},
-        "versions": {p: version(p) for p in ("openvino", "openvino-tokenizers", "transformers", "torch",
-                                             "sentence-transformers")},
+        "versions": {
+            p: version(p) for p in ("openvino", "openvino-tokenizers", "transformers", "torch", "sentence-transformers")
+        },
     }
     (tmp / "export.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     _publish(tmp, out)
@@ -260,8 +287,16 @@ def main() -> int:
         manifest = {"model_id": args.model_id, "revision": args.revision, "source": {"snapshot": args.src.name}}
         export_embedding(args.src, args.out, manifest)
     else:
-        export_ov(args.src, args.out, args.mode, args.group_size, args.ratio, {"source": str(args.src)}, args.greedy,
-                  args.detokenizer)
+        export_ov(
+            args.src,
+            args.out,
+            args.mode,
+            args.group_size,
+            args.ratio,
+            {"source": str(args.src)},
+            args.greedy,
+            args.detokenizer,
+        )
     return 0
 
 

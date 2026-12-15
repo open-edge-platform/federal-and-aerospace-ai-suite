@@ -52,7 +52,9 @@ def test_render_default_gemma4_english_has_placeholders_and_sources_flag(store):
 def test_render_phi3(store):
     settings = store.current()
     settings["models"]["llm"] = "microsoft/Phi-3.5-mini-instruct"
-    prompt = yaml.safe_load(cc.render_config(settings, store.catalog, cc.load_prompts(CONFIG)))["model_settings"]["PROMPT_TEMPLATE"]
+    prompt = yaml.safe_load(cc.render_config(settings, store.catalog, cc.load_prompts(CONFIG)))["model_settings"][
+        "PROMPT_TEMPLATE"
+    ]
     assert prompt.startswith("<|system|>") and "QQQ" in prompt.format(context="CCC", question="QQQ")
 
 
@@ -92,16 +94,24 @@ def test_export_block_only_on_llms_with_a_known_mode():
         assert m["stage"] == "llm"
         for key in ("weight_compression", "npu_weight_compression"):
             wc = export[key]
-            assert wc["mode"] in {"INT4_ASYM", "INT4_SYM", "INT8_ASYM"} and (wc["group_size"] > 0 or wc["group_size"] == -1)
+            assert wc["mode"] in {"INT4_ASYM", "INT4_SYM", "INT8_ASYM"} and (
+                wc["group_size"] > 0 or wc["group_size"] == -1
+            )
             assert 0 < wc["ratio"] <= 1
         # The NPU runs int4 symmetric channel-wise weights.
-        assert export["npu_weight_compression"]["mode"] == "INT4_SYM" and export["npu_weight_compression"]["group_size"] == -1
+        assert (
+            export["npu_weight_compression"]["mode"] == "INT4_SYM"
+            and export["npu_weight_compression"]["group_size"] == -1
+        )
 
 
 def test_render_polish_and_neural_chat(store):
     prompts = cc.load_prompts(CONFIG)
     settings = store.current() | {"language": "pl"}
-    assert "Polish" in yaml.safe_load(cc.render_config(settings, store.catalog, prompts))["model_settings"]["PROMPT_TEMPLATE"]
+    assert (
+        "Polish"
+        in yaml.safe_load(cc.render_config(settings, store.catalog, prompts))["model_settings"]["PROMPT_TEMPLATE"]
+    )
     settings = store.current()
     settings["models"]["llm"] = "Intel/neural-chat-7b-v3-3"
     prompt = yaml.safe_load(cc.render_config(settings, store.catalog, prompts))["model_settings"]["PROMPT_TEMPLATE"]
@@ -127,7 +137,9 @@ def test_retrieval_rewrite_only_for_polish(store):
     prompts = cc.load_prompts(CONFIG)
     en = yaml.safe_load(cc.render_config(store.current(), store.catalog, prompts))["model_settings"]
     assert en["RETRIEVAL_TRANSLATE_PROMPT"] == "" and en["RERANK_TOP_N"] == cc.RERANK_TOP_N
-    pl = yaml.safe_load(cc.render_config(store.current() | {"language": "pl"}, store.catalog, prompts))["model_settings"]
+    pl = yaml.safe_load(cc.render_config(store.current() | {"language": "pl"}, store.catalog, prompts))[
+        "model_settings"
+    ]
     rewrite = pl["RETRIEVAL_TRANSLATE_PROMPT"]
     assert rewrite.startswith("<bos><|turn>user\n") and "into English" in rewrite
     assert "QQQ<turn|>\n<|turn>model" in rewrite.replace("{question}", "QQQ")
@@ -170,8 +182,11 @@ def test_default_devices_from_env(tmp_path):
     db = Database(tmp_path / "db.sqlite3")
     store = SettingsStore(CONFIG, db, Catalog(CONFIG), {"llm": "cpu", "embedding": "GPU", "reranker": ""})
     assert store.current()["devices"] == {"llm": "CPU", "embedding": "GPU", "reranker": "NPU"}
-    assert SettingsStore(CONFIG, db, Catalog(CONFIG)).current()["devices"] == {"llm": "GPU", "embedding": "NPU",
-                                                                              "reranker": "NPU"}
+    assert SettingsStore(CONFIG, db, Catalog(CONFIG)).current()["devices"] == {
+        "llm": "GPU",
+        "embedding": "NPU",
+        "reranker": "NPU",
+    }
 
 
 def test_render_rejects_braces():
@@ -195,11 +210,14 @@ def test_preview_restart_detection(store):
     assert restart is False
 
 
-@pytest.mark.parametrize("patch", [
-    {"devices": {"llm": "NPU"}},
-    {"models": {"llm": "microsoft/Phi-3.5-mini-instruct"}, "devices": {"llm": "NPU"}},
-    {"devices": {"llm": "CPU", "embedding": "GPU", "reranker": "NPU"}},
-])
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"devices": {"llm": "NPU"}},
+        {"models": {"llm": "microsoft/Phi-3.5-mini-instruct"}, "devices": {"llm": "NPU"}},
+        {"devices": {"llm": "CPU", "embedding": "GPU", "reranker": "NPU"}},
+    ],
+)
 def test_accelerator_placements_allowed(store, patch):
     merged, restart = store.preview(patch)
     assert restart is True and merged["devices"].items() >= patch["devices"].items()
@@ -213,13 +231,16 @@ def test_matrix_rejects_placement(tmp_path, restricted_config, patch):
     assert exc.value.code == "placement_not_allowed"
 
 
-@pytest.mark.parametrize("patch,code", [
-    ({"models": {"llm": "example-org/not-allowlisted"}}, "model_not_allowed"),
-    ({"language": "de"}, "unknown_language"),
-    ({"models": {"llm": "Intel/neural-chat-7b-v3-3"}, "language": "pl"}, "language_not_supported"),
-    ({"limits": {"max_documents": 0}}, "invalid_limit"),
-    ({"bogus": 1}, "unknown_setting"),
-])
+@pytest.mark.parametrize(
+    "patch,code",
+    [
+        ({"models": {"llm": "example-org/not-allowlisted"}}, "model_not_allowed"),
+        ({"language": "de"}, "unknown_language"),
+        ({"models": {"llm": "Intel/neural-chat-7b-v3-3"}, "language": "pl"}, "language_not_supported"),
+        ({"limits": {"max_documents": 0}}, "invalid_limit"),
+        ({"bogus": 1}, "unknown_setting"),
+    ],
+)
 def test_preview_rejects(store, patch, code):
     with pytest.raises(SettingsError) as exc:
         store.preview(patch)

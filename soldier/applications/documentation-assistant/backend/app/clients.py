@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import mimetypes
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import AsyncIterator
 
 import httpx
 
@@ -28,7 +28,9 @@ def _detail(resp: httpx.Response) -> str:
 class ChatqnaClient:
     """Thin client for the stock chatqna-core REST API (routes served at the root)."""
 
-    def __init__(self, base_url: str, ingest_timeout_s: float = 3600, transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(
+        self, base_url: str, ingest_timeout_s: float = 3600, transport: httpx.AsyncBaseTransport | None = None
+    ):
         self._client = httpx.AsyncClient(
             base_url=base_url,
             timeout=httpx.Timeout(30.0, read=600.0),
@@ -75,7 +77,9 @@ class ChatqnaClient:
             raise ChatqnaError(_detail(resp), resp.status_code)
 
     async def delete(self, stored_name: str) -> None:
-        resp = await self._client.delete("/documents", params={"document": stored_name, "delete_all": "false"}, timeout=120.0)
+        resp = await self._client.delete(
+            "/documents", params={"document": stored_name, "delete_all": "false"}, timeout=120.0
+        )
         if resp.status_code not in (200, 204, 404):
             raise ChatqnaError(_detail(resp), resp.status_code)
 
@@ -123,6 +127,8 @@ class DockerProxyClient:
         }
 
     async def restart(self, timeout_s: int = 20) -> None:
-        resp = await self._client.post(f"/containers/{self.container}/restart", params={"t": str(timeout_s)}, timeout=timeout_s + 60)
+        resp = await self._client.post(
+            f"/containers/{self.container}/restart", params={"t": str(timeout_s)}, timeout=timeout_s + 60
+        )
         if resp.status_code not in (204, 200):
             raise RuntimeError(f"restart failed: HTTP {resp.status_code} {resp.text[:200]}")

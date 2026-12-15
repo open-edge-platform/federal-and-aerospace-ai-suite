@@ -26,8 +26,19 @@ log = logging.getLogger("docassist.switch")
 
 SWITCH_TIMEOUT_S = 1200
 # reverted: the switch failed and the previous settings run again; failed: the revert failed too.
-PHASES = ("idle", "validating", "writing_config", "restarting", "loading_models", "reindexing",
-          "ready", "reverting", "reverted", "failed", "benchmarking")
+PHASES = (
+    "idle",
+    "validating",
+    "writing_config",
+    "restarting",
+    "loading_models",
+    "reindexing",
+    "ready",
+    "reverting",
+    "reverted",
+    "failed",
+    "benchmarking",
+)
 DONE_PHASES = ("idle", "ready", "reverted", "failed")
 
 
@@ -51,9 +62,22 @@ def base_devices(devices: list[str]) -> set[str]:
 
 
 class Switcher:
-    def __init__(self, *, chatqna_config_dir, settings: SettingsStore, catalog: Catalog, prompts: dict,
-                 chatqna: ChatqnaClient, docker: DockerProxyClient, gate: ChatqnaGate, library: Library,
-                 bus: Broadcaster, metrics: MetricsService | None, db, ready_timeout_s: float):
+    def __init__(
+        self,
+        *,
+        chatqna_config_dir,
+        settings: SettingsStore,
+        catalog: Catalog,
+        prompts: dict,
+        chatqna: ChatqnaClient,
+        docker: DockerProxyClient,
+        gate: ChatqnaGate,
+        library: Library,
+        bus: Broadcaster,
+        metrics: MetricsService | None,
+        db,
+        ready_timeout_s: float,
+    ):
         self.chatqna_config_dir = chatqna_config_dir
         self.settings = settings
         self.catalog = catalog
@@ -95,8 +119,13 @@ class Switcher:
                 # A later successful save supersedes the outcome of the last switch.
                 self._set(phase="idle", error=None)
             return {"restart": False, "state": self.state}
-        self._set(phase="validating", error=None, started_at=time.time(), finished_at=None,
-                  target={"models": merged["models"], "devices": merged["devices"], "language": merged["language"]})
+        self._set(
+            phase="validating",
+            error=None,
+            started_at=time.time(),
+            finished_at=None,
+            target={"models": merged["models"], "devices": merged["devices"], "language": merged["language"]},
+        )
         self._task = asyncio.create_task(self._switch(merged), name="pipeline-switch")
         return {"restart": True, "state": self.state}
 
@@ -184,7 +213,10 @@ class Switcher:
         for stage in STAGES:
             device = merged["devices"][stage]
             if device not in available:
-                raise SettingsError("device_not_available", f"{device} is not available on this device (found: {', '.join(sorted(available)) or 'none'})")
+                raise SettingsError(
+                    "device_not_available",
+                    f"{device} is not available on this device (found: {', '.join(sorted(available)) or 'none'})",
+                )
 
     async def _restart_and_wait(self, timeout_s: float) -> None:
         self._set(phase="restarting")
@@ -198,7 +230,9 @@ class Switcher:
                 return
             info = await self.docker.inspect()
             if info["status"] in ("exited", "dead") or info["started_at"] != first["started_at"] or info["oom_killed"]:
-                raise ChatqnaStartError("chatqna exited while loading models" + (" (out of memory)" if info["oom_killed"] else ""))
+                raise ChatqnaStartError(
+                    "chatqna exited while loading models" + (" (out of memory)" if info["oom_killed"] else "")
+                )
             await asyncio.sleep(self.health_interval_s)
         raise ChatqnaStartError("chatqna did not become healthy in time")
 
@@ -218,7 +252,9 @@ class Switcher:
             await self.library.idle.wait()
             total_s = time.monotonic() - started
             self._record(merged, load_s, total_s, ok=True)
-            self._set(phase="ready", finished_at=time.time(), load_s=round(load_s, 1), reindex_s=round(total_s - load_s, 1))
+            self._set(
+                phase="ready", finished_at=time.time(), load_s=round(load_s, 1), reindex_s=round(total_s - load_s, 1)
+            )
         except asyncio.CancelledError:
             raise
         except Exception as exc:
@@ -242,18 +278,29 @@ class Switcher:
 
     def _record(self, merged: dict, load_s: float | None, total_s: float, ok: bool, error: str | None = None) -> None:
         entry = {
-            "ts": time.time(), "ok": ok, "error": error,
-            "models": merged["models"], "devices": merged["devices"], "language": merged["language"],
-            "load_s": round(load_s, 1) if load_s is not None else None, "total_s": round(total_s, 1),
+            "ts": time.time(),
+            "ok": ok,
+            "error": error,
+            "models": merged["models"],
+            "devices": merged["devices"],
+            "language": merged["language"],
+            "load_s": round(load_s, 1) if load_s is not None else None,
+            "total_s": round(total_s, 1),
         }
         history = (self.history() + [entry])[-50:]
         self.db.set_json("switch_history", history)
         if self.metrics and ok:
-            asyncio.create_task(self.metrics.push_kpi(
-                {"switch_s": load_s, "switch_total_s": total_s},
-                {"stage": "switch", "model": merged["models"]["llm"], "device": merged["devices"]["llm"],
-                 "profile": merged.get("profile", "default")},
-            ))
+            asyncio.create_task(
+                self.metrics.push_kpi(
+                    {"switch_s": load_s, "switch_total_s": total_s},
+                    {
+                        "stage": "switch",
+                        "model": merged["models"]["llm"],
+                        "device": merged["devices"]["llm"],
+                        "profile": merged.get("profile", "default"),
+                    },
+                )
+            )
 
     async def _watch(self) -> None:
         """Tracks chatqna health outside of switches and re-ingests after unplanned restarts."""

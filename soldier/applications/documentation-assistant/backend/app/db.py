@@ -57,8 +57,20 @@ CREATE TABLE IF NOT EXISTS benchmark_jobs (
 """
 
 DOC_FIELDS = (
-    "id", "name", "stored_name", "kind", "sha256", "bytes", "pages", "pages_estimated",
-    "status", "error", "demo", "created_at", "indexed_at", "index_seconds",
+    "id",
+    "name",
+    "stored_name",
+    "kind",
+    "sha256",
+    "bytes",
+    "pages",
+    "pages_estimated",
+    "status",
+    "error",
+    "demo",
+    "created_at",
+    "indexed_at",
+    "index_seconds",
 )
 
 
@@ -141,7 +153,8 @@ class Database:
         )
         for job in jobs:
             self._exec(
-                "INSERT INTO benchmark_jobs (run_id, idx, stage, model, device, status, error) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO benchmark_jobs (run_id, idx, stage, model, device, status, error) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (run["id"], job["idx"], job["stage"], job["model"], job["device"], job["status"], job.get("error")),
             )
 
@@ -162,7 +175,8 @@ class Database:
             if key in fields:
                 fields[key] = json.dumps(fields[key])
         assignments = ", ".join(f"{k} = ?" for k in fields)
-        self._exec(f"UPDATE benchmark_jobs SET {assignments} WHERE run_id = ? AND idx = ?", (*fields.values(), run_id, idx))  # nosec B608
+        sql = f"UPDATE benchmark_jobs SET {assignments} WHERE run_id = ? AND idx = ?"  # nosec B608
+        self._exec(sql, (*fields.values(), run_id, idx))
 
     @staticmethod
     def _run(row: sqlite3.Row) -> dict:

@@ -17,8 +17,16 @@ from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parents[1]
 FIELDS = {
-    "id": str, "question": str, "lang": str, "corpus": str, "gold_doc": (str, type(None)), "gold_pages": list,
-    "gold_figures": list, "answer_type": str, "reference_answer": (str, type(None)), "review": str,
+    "id": str,
+    "question": str,
+    "lang": str,
+    "corpus": str,
+    "gold_doc": (str, type(None)),
+    "gold_pages": list,
+    "gold_figures": list,
+    "answer_type": str,
+    "reference_answer": (str, type(None)),
+    "review": str,
 }
 ANSWER_TYPES = {"sop", "fact", "figure", "out_of_corpus"}
 LANGS = {"en", "pl"}

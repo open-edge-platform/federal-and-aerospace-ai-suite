@@ -21,8 +21,10 @@ def works(core, model, device: str) -> bool:
         result = compiled(np.ones((1, 8), dtype=np.float32))[0]
         return bool(np.allclose(result, 2.0))
     except Exception as exc:  # any driver or compiler failure: not usable
-        print(f"probe: {device}: {type(exc).__name__}: {str(exc).splitlines()[0][:160] if str(exc) else ''}",
-              file=sys.stderr)
+        print(
+            f"probe: {device}: {type(exc).__name__}: {str(exc).splitlines()[0][:160] if str(exc) else ''}",
+            file=sys.stderr,
+        )
         return False
 
 

@@ -15,19 +15,19 @@ import argparse
 import os
 import sys
 
-import pandas as pd
-import numpy as np
 import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-from matplotlib.patches import Rectangle
-from matplotlib.gridspec import GridSpec
+import numpy as np
+import pandas as pd
 
+matplotlib.use("Agg")
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
 
 # ---------------------------------------------------------------------------
 # Load and combine
 # ---------------------------------------------------------------------------
+
 
 def load_csvs(input_dir: str) -> dict[str, pd.DataFrame]:
     """
@@ -80,6 +80,7 @@ def build_combined(dfs: dict[str, pd.DataFrame]) -> pd.DataFrame:
 # Plotting
 # ---------------------------------------------------------------------------
 
+
 def metric_name_from_stem(stem: str) -> str:
     """Extract the base metric name (before first __) from a file stem."""
     return stem.split("__")[0]
@@ -118,16 +119,16 @@ def plot_metrics(dfs: dict[str, pd.DataFrame], output_dir: str) -> None:
         height_ratios = [4, 1] * n  # Repeat [4, 1] for each field
         gs = GridSpec(n * 2, 1, figure=fig, height_ratios=height_ratios, hspace=0.4)
 
-        axes = [fig.add_subplot(gs[i*2, 0]) for i in range(n)]
-        stat_axes = [fig.add_subplot(gs[i*2+1, 0]) for i in range(n)]
+        axes = [fig.add_subplot(gs[i * 2, 0]) for i in range(n)]
+        stat_axes = [fig.add_subplot(gs[i * 2 + 1, 0]) for i in range(n)]
 
         # Hide the stat axes borders and ticks - they're just for text
         for stat_ax in stat_axes:
-            stat_ax.axis('off')
+            stat_ax.axis("off")
 
         fig.suptitle(metric_name, fontsize=16, fontweight="bold", y=0.995)
 
-        for ax, stat_ax, field in zip(axes, stat_axes, all_fields):
+        for ax, stat_ax, field in zip(axes, stat_axes, all_fields, strict=True):
             plotted_stems = []
 
             for stem in stems:
@@ -172,69 +173,77 @@ def plot_metrics(dfs: dict[str, pd.DataFrame], output_dir: str) -> None:
                         unit_suffix = " MHz"
 
                     # Add stats to label
-                    label_with_stats = f"{label}\n  μ={display_mean:.1f}{unit_suffix}, σ={display_std:.1f}{unit_suffix}, min={display_min:.1f}{unit_suffix}, max={display_max:.1f}{unit_suffix}"
+                    label_with_stats = (
+                        f"{label}\n  μ={display_mean:.1f}{unit_suffix}, σ={display_std:.1f}{unit_suffix}, "
+                        f"min={display_min:.1f}{unit_suffix}, max={display_max:.1f}{unit_suffix}"
+                    )
 
                     # Plot the line
                     line = ax.plot(df["timestamp"], df[field], linewidth=1.2, label=label_with_stats, alpha=0.8)
 
-                    plotted_stems.append({
-                        'stem': stem,
-                        'values': values,
-                        'df': df,
-                        'field': field,
-                        'mean': mean_val,
-                        'std': std_val,
-                        'min': min_val,
-                        'max': max_val,
-                        'median': median_val,
-                        'display_mean': display_mean,
-                        'display_std': display_std,
-                        'display_min': display_min,
-                        'display_max': display_max,
-                        'unit_suffix': unit_suffix,
-                        'color': line[0].get_color()
-                    })
+                    plotted_stems.append(
+                        {
+                            "stem": stem,
+                            "values": values,
+                            "df": df,
+                            "field": field,
+                            "mean": mean_val,
+                            "std": std_val,
+                            "min": min_val,
+                            "max": max_val,
+                            "median": median_val,
+                            "display_mean": display_mean,
+                            "display_std": display_std,
+                            "display_min": display_min,
+                            "display_max": display_max,
+                            "unit_suffix": unit_suffix,
+                            "color": line[0].get_color(),
+                        }
+                    )
 
             # Now add mean lines and std shading for ALL plotted stems
             for ps in plotted_stems:
                 # Add mean line for this specific variant (different color per plot)
-                ax.axhline(ps['mean'], color=ps['color'], linestyle="--", linewidth=1.0,
-                          alpha=0.5)
+                ax.axhline(ps["mean"], color=ps["color"], linestyle="--", linewidth=1.0, alpha=0.5)
 
                 # Add shaded region for ±1 std for this line
                 # Use the timestamp range from the data for accurate fill_between
-                timestamps = ps['df']["timestamp"]
+                timestamps = ps["df"]["timestamp"]
                 if len(timestamps) > 0:
-                    ax.fill_between(timestamps,
-                                   ps['mean'] - ps['std'],
-                                   ps['mean'] + ps['std'],
-                                   alpha=0.05, color=ps['color'])
+                    ax.fill_between(
+                        timestamps, ps["mean"] - ps["std"], ps["mean"] + ps["std"], alpha=0.05, color=ps["color"]
+                    )
 
             # Show stats in the right panel (stat_ax)
             if len(plotted_stems) >= 1:
                 # Create statistics text showing all variants
                 stats_lines = []
                 for ps in plotted_stems:
-                    stats_lines.append(
-                        f"{ps['stem']}"
-                    )
+                    stats_lines.append(f"{ps['stem']}")
                     stats_lines.append(f"  μ={ps['display_mean']:.1f}{ps['unit_suffix']}")
                     stats_lines.append(f"  σ={ps['display_std']:.1f}{ps['unit_suffix']}")
                     stats_lines.append(f"  min={ps['display_min']:.1f}{ps['unit_suffix']}")
                     stats_lines.append(f"  max={ps['display_max']:.1f}{ps['unit_suffix']}")
-                    if ps['unit_suffix']:
-                        display_median = ps['median'] / 1000.0
+                    if ps["unit_suffix"]:
+                        display_median = ps["median"] / 1000.0
                     else:
-                        display_median = ps['median']
+                        display_median = ps["median"]
                     stats_lines.append(f"  median={display_median:.1f}{ps['unit_suffix']}")
                     stats_lines.append("")  # blank line between variants
 
                 stats_text = "\n".join(stats_lines)
 
                 # Place statistics text on the right axis
-                stat_ax.text(0.05, 0.95, stats_text, transform=stat_ax.transAxes, fontsize=8,
-                           verticalalignment="top", family="monospace",
-                           bbox=dict(boxstyle="round,pad=0.5", facecolor="wheat", alpha=0.9, edgecolor="gray"))
+                stat_ax.text(
+                    0.05,
+                    0.95,
+                    stats_text,
+                    transform=stat_ax.transAxes,
+                    fontsize=8,
+                    verticalalignment="top",
+                    family="monospace",
+                    bbox=dict(boxstyle="round,pad=0.5", facecolor="wheat", alpha=0.9, edgecolor="gray"),
+                )
 
             ax.set_ylabel(field, fontsize=11, fontweight="bold")
             ax.grid(True, alpha=0.25, linestyle="-", linewidth=0.5)
@@ -242,8 +251,14 @@ def plot_metrics(dfs: dict[str, pd.DataFrame], output_dir: str) -> None:
 
             if plotted_stems:
                 # Place legend outside the plot area to the right
-                ax.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.01, 1),
-                         framealpha=0.95, edgecolor="gray", fancybox=True)
+                ax.legend(
+                    fontsize=8,
+                    loc="upper left",
+                    bbox_to_anchor=(1.01, 1),
+                    framealpha=0.95,
+                    edgecolor="gray",
+                    fancybox=True,
+                )
 
             # Improve tick label size
             ax.tick_params(axis="both", which="major", labelsize=9)
@@ -261,10 +276,9 @@ def plot_metrics(dfs: dict[str, pd.DataFrame], output_dir: str) -> None:
 # Entry point
 # ---------------------------------------------------------------------------
 
+
 def main():
-    parser = argparse.ArgumentParser(
-        description="Combine extracted metric CSVs and plot each field over time."
-    )
+    parser = argparse.ArgumentParser(description="Combine extracted metric CSVs and plot each field over time.")
     parser.add_argument("input_dir", help="Directory produced by extract-metrics.py")
     parser.add_argument(
         "--output-dir",

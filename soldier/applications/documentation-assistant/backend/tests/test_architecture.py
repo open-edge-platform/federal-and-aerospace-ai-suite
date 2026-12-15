@@ -8,7 +8,9 @@ CONFIG = APP_DIR / "config"
 
 def build(tmp_path):
     catalog = Catalog(CONFIG)
-    store = SettingsStore(CONFIG, Database(tmp_path / "db.sqlite3"), catalog, {"llm": "CPU", "embedding": "CPU", "reranker": "CPU"})
+    store = SettingsStore(
+        CONFIG, Database(tmp_path / "db.sqlite3"), catalog, {"llm": "CPU", "embedding": "CPU", "reranker": "CPU"}
+    )
     compose = architecture.load_compose(APP_DIR / "compose" / "compose.yaml")
     return architecture.build(compose, catalog, store.current(), architecture.load_env_file(CONFIG / "images.env"))
 
@@ -20,7 +22,9 @@ def test_components_from_real_compose_with_resolved_images(tmp_path):
     for c in data["components"]:
         assert c["image"] and "${" not in c["image"], c
     assert [c["id"] for c in data["components"] if c["published"]] == ["nginx"]
-    assert next(c for c in data["components"] if c["id"] == "metrics-manager")["image"].startswith("intel/metrics-manager:")
+    assert next(c for c in data["components"] if c["id"] == "metrics-manager")["image"].startswith(
+        "intel/metrics-manager:"
+    )
     assert {m["stage"]: m["device"] for m in data["models"]} == {"embedding": "CPU", "reranker": "CPU", "llm": "CPU"}
 
 

@@ -33,6 +33,7 @@ THRESHOLDS = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5]
 
 # --- HTTP / SSE -----------------------------------------------------------------
 
+
 def _opener() -> urllib.request.OpenerDirector:
     # Never route benchmark traffic through a proxy (the app is local).
     return urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -45,8 +46,11 @@ def get_json(opener, url: str) -> dict:
 
 def ask(opener, base_url: str, question: str, timeout_s: float) -> dict:
     req = urllib.request.Request(
-        f"{base_url}/api/v1/ask", data=json.dumps({"question": question}).encode(),
-        headers={"Content-Type": "application/json", "Accept": "text/event-stream"}, method="POST")
+        f"{base_url}/api/v1/ask",
+        data=json.dumps({"question": question}).encode(),
+        headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
+        method="POST",
+    )
     answer, error, event, data = None, None, "message", []
     with opener.open(req, timeout=timeout_s) as resp:
         for raw in resp:
@@ -69,6 +73,7 @@ def ask(opener, base_url: str, question: str, timeout_s: float) -> dict:
 
 
 # --- ask ------------------------------------------------------------------------
+
 
 def load_questions(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -110,14 +115,25 @@ def cmd_ask(args) -> int:
             t1 = time.time()
             a = result["answer"] or {}
             rec = {
-                "id": q["id"], "lang": q["lang"], "corpus": q["corpus"], "answer_type": q["answer_type"],
-                "gold_doc": q["gold_doc"], "gold_pages": q["gold_pages"], "t_start": t0, "t_end": t1,
-                "error": result["error"], "grounded": a.get("grounded"), "refusal_reason": a.get("refusal_reason"),
-                "language": a.get("language"), "steps": len(a.get("steps") or []),
+                "id": q["id"],
+                "lang": q["lang"],
+                "corpus": q["corpus"],
+                "answer_type": q["answer_type"],
+                "gold_doc": q["gold_doc"],
+                "gold_pages": q["gold_pages"],
+                "t_start": t0,
+                "t_end": t1,
+                "error": result["error"],
+                "grounded": a.get("grounded"),
+                "refusal_reason": a.get("refusal_reason"),
+                "language": a.get("language"),
+                "steps": len(a.get("steps") or []),
                 "uncited_steps": len(a.get("uncited_steps") or []),
                 "cited": [list(page_key(c)) for c in a.get("citations") or []],
                 "citations_per_step": [len(s.get("citations") or []) for s in a.get("steps") or []],
-                "retrieved": [[r.get("doc_name"), r.get("page"), r.get("relevance_score")] for r in a.get("retrieved") or []],
+                "retrieved": [
+                    [r.get("doc_name"), r.get("page"), r.get("relevance_score")] for r in a.get("retrieved") or []
+                ],
                 "metrics": {k: v for k, v in (a.get("metrics") or {}).items() if k != "devices"},
                 "devices": (a.get("metrics") or {}).get("devices"),
             }
@@ -131,6 +147,7 @@ def cmd_ask(args) -> int:
 
 
 # --- evaluation -------------------------------------------------------------------
+
 
 def evaluate(records: list[dict], min_relevance: float | None) -> dict:
     in_corpus = [r for r in records if r["answer_type"] != "out_of_corpus" and not r["error"]]
@@ -157,25 +174,35 @@ def evaluate(records: list[dict], min_relevance: float | None) -> dict:
     false_refusals = [r for r in in_corpus if r["grounded"] is False]
     calibration = []
     for t in THRESHOLDS:
+
         def top(r):
             return max((s for _, _, s in r["retrieved"] if s is not None), default=0.0)
-        calibration.append({
-            "threshold": t,
-            "ooc_refused": _ratio(sum(top(r) < t for r in ooc), len(ooc)),
-            "in_corpus_refused_by_threshold": _ratio(sum(top(r) < t for r in in_corpus), len(in_corpus)),
-            "in_corpus_hit_lost": _ratio(sum(top(r) < t and h for r, h in zip(in_corpus, hits)), len(in_corpus)),
-        })
+
+        calibration.append(
+            {
+                "threshold": t,
+                "ooc_refused": _ratio(sum(top(r) < t for r in ooc), len(ooc)),
+                "in_corpus_refused_by_threshold": _ratio(sum(top(r) < t for r in in_corpus), len(in_corpus)),
+                "in_corpus_hit_lost": _ratio(
+                    sum(top(r) < t and h for r, h in zip(in_corpus, hits, strict=True)), len(in_corpus)
+                ),
+            }
+        )
     return {
-        "n_in_corpus": len(in_corpus), "n_ooc": len(ooc), "n_errors": sum(1 for r in records if r["error"]),
+        "n_in_corpus": len(in_corpus),
+        "n_ooc": len(ooc),
+        "n_errors": sum(1 for r in records if r["error"]),
         "k": max(k_values) if k_values else 0,
-        "hit_at_k": _mean(hits), "mrr_at_k": _mean(rr),
+        "hit_at_k": _mean(hits),
+        "mrr_at_k": _mean(rr),
         "citation_precision_page": _ratio(prec_num, prec_den),
         "citation_recall": _mean(recall),
         "ooc_refusal": _ratio(len(refused_ooc), len(ooc)),
         "false_refusal": _ratio(len(false_refusals), len(in_corpus)),
         "uncited_steps": sum(r["uncited_steps"] for r in records),
         "steps": sum(r["steps"] for r in records),
-        "calibration": calibration, "min_relevance": min_relevance,
+        "calibration": calibration,
+        "min_relevance": min_relevance,
     }
 
 
@@ -197,6 +224,7 @@ def pct(values: list[float], q: float) -> float | None:
 
 
 # --- platform metrics ---------------------------------------------------------------
+
 
 def load_jsonl(path: Path) -> list[dict]:
     rows = []
@@ -227,7 +255,9 @@ def platform_summary(rows: list[dict]) -> dict:
             if key in fields and isinstance(fields[key], (int, float)):
                 series[f"{name}.{key}"].append(fields[key])
     return {
-        "rows": len(rows), "names": dict(names), "app_kpi_rows": kpis,
+        "rows": len(rows),
+        "names": dict(names),
+        "app_kpi_rows": kpis,
         "span_s": (max(ts) - min(ts)) if ts else 0,
         "stats": {k: {"mean": statistics.fmean(v), "max": max(v)} for k, v in series.items() if v},
     }
@@ -244,13 +274,26 @@ def docker_stats_summary(path: Path) -> dict:
             continue
         per[name]["cpu"].append(cpu)
         per[name]["mem"].append(mem)
-    return {n: {"cpu_mean": statistics.fmean(v["cpu"]), "cpu_max": max(v["cpu"]), "mem_max_gb": max(v["mem"]) / 1e9}
-            for n, v in per.items() if v["cpu"]}
+    return {
+        n: {"cpu_mean": statistics.fmean(v["cpu"]), "cpu_max": max(v["cpu"]), "mem_max_gb": max(v["mem"]) / 1e9}
+        for n, v in per.items()
+        if v["cpu"]
+    }
 
 
 def _parse_size(s: str) -> float:
-    units = {"B": 1, "KiB": 1024, "MiB": 1024 ** 2, "GiB": 1024 ** 3, "TiB": 1024 ** 4,
-             "kB": 1e3, "KB": 1e3, "MB": 1e6, "GB": 1e9, "TB": 1e12}
+    units = {
+        "B": 1,
+        "KiB": 1024,
+        "MiB": 1024**2,
+        "GiB": 1024**3,
+        "TiB": 1024**4,
+        "kB": 1e3,
+        "KB": 1e3,
+        "MB": 1e6,
+        "GB": 1e9,
+        "TB": 1e12,
+    }
     for unit in sorted(units, key=len, reverse=True):
         if s.endswith(unit):
             return float(s[: -len(unit)]) * units[unit]
@@ -258,6 +301,7 @@ def _parse_size(s: str) -> float:
 
 
 # --- report ---------------------------------------------------------------------------
+
 
 def fmt(v, digits=2, unit="") -> str:
     if v is None:
@@ -272,14 +316,20 @@ def cmd_report(args) -> int:
     meta = json.loads((run / "run.json").read_text()) if (run / "run.json").is_file() else {}
     settings = meta.get("settings", {})
     lines = [f"# Handheld User Documentation Assistant benchmark — {meta.get('started', '')}", ""]
-    lines += ["Benchmark and evaluation report (`make benchmark`). Latency targets assume INT4 LLMs on the GPU or NPU;",
-              "CPU and INT8 results are **recorded, not gated** (see docs/user-guide/benchmarks.md).", ""]
+    lines += [
+        "Benchmark and evaluation report (`make benchmark`). Latency targets assume INT4 LLMs on the GPU or NPU;",
+        "CPU and INT8 results are **recorded, not gated** (see docs/user-guide/benchmarks.md).",
+        "",
+    ]
     lines += ["## Setup", "", "| Item | Value |", "|---|---|"]
     lines.append(f"| Host | {meta.get('host', 'n/a')} |")
     lines.append(f"| CPU | {meta.get('cpu', 'n/a')} |")
     lines.append(f"| Profile | {settings.get('profile', 'n/a')} |")
     for stage in ("embedding", "reranker", "llm"):
-        lines.append(f"| {stage} | `{settings.get('models', {}).get(stage, 'n/a')}` · {settings.get('devices', {}).get(stage, 'n/a')} |")
+        lines.append(
+            f"| {stage} | `{settings.get('models', {}).get(stage, 'n/a')}` · "
+            f"{settings.get('devices', {}).get(stage, 'n/a')} |"
+        )
     lines.append(f"| Answer language | {settings.get('language', 'n/a')} |")
     lines.append(f"| MIN_RELEVANCE | {settings.get('min_relevance', 'n/a')} |")
     docs = ", ".join("{} ({} p.)".format(d["name"], d["pages"]) for d in meta.get("documents", [])) or "none"
@@ -293,60 +343,129 @@ def cmd_report(args) -> int:
         ok = [a for a in answers if not a["error"]]
         m = lambda key: [a["metrics"].get(key) for a in ok if a["metrics"].get(key) is not None]  # noqa: E731
         ev = evaluate(answers, settings.get("min_relevance"))
-        lines += ["## Answer quality and latency (ask scenario)", "",
-                  f"{len(answers)} questions ({ev['n_in_corpus']} in-corpus, {ev['n_ooc']} out-of-corpus, "
-                  f"{ev['n_errors']} errors). Ground truth: `eval/questions.jsonl`.", "",
-                  "| Metric | Value | Target |", "|---|---|---|"]
+        lines += [
+            "## Answer quality and latency (ask scenario)",
+            "",
+            f"{len(answers)} questions ({ev['n_in_corpus']} in-corpus, {ev['n_ooc']} out-of-corpus, "
+            f"{ev['n_errors']} errors). Ground truth: `eval/questions.jsonl`.",
+            "",
+            "| Metric | Value | Target |",
+            "|---|---|---|",
+        ]
         lines.append(f"| Page hit@{ev['k']} (reranked sources) | {fmt(ev['hit_at_k'])} | ≥ 0.85 (EN) |")
         lines.append(f"| MRR@{ev['k']} | {fmt(ev['mrr_at_k'])} | ≥ 0.70 |")
-        lines.append(f"| Time to first token p50 / p95 (incl. retrieval + rerank) | {fmt(_s(pct(m('ttft_ms'), .5)))} / {fmt(_s(pct(m('ttft_ms'), .95)))} s | GPU p50 ≤ 2 s, NPU p50 ≤ 4 s (INT4) |")
-        lines.append(f"| Decode rate mean (TPOT p50) | {fmt(_mean(m('tokens_per_s')), 1)} tokens/s ({fmt(pct(m('tpot_ms'), .5), 0)} ms) | GPU ≥ 16, NPU ≥ 10 tokens/s (INT4) |")
-        lines.append(f"| End-to-end p50 / p95 | {fmt(_s(pct(m('e2e_ms'), .5)))} / {fmt(_s(pct(m('e2e_ms'), .95)))} s | p50 ≤ 18 s (GPU) |")
+        lines.append(
+            f"| Time to first token p50 / p95 (incl. retrieval + rerank) | "
+            f"{fmt(_s(pct(m('ttft_ms'), 0.5)))} / {fmt(_s(pct(m('ttft_ms'), 0.95)))} s | "
+            "GPU p50 ≤ 2 s, NPU p50 ≤ 4 s (INT4) |"
+        )
+        lines.append(
+            f"| Decode rate mean (TPOT p50) | {fmt(_mean(m('tokens_per_s')), 1)} tokens/s "
+            f"({fmt(pct(m('tpot_ms'), 0.5), 0)} ms) | GPU ≥ 16, NPU ≥ 10 tokens/s (INT4) |"
+        )
+        lines.append(
+            f"| End-to-end p50 / p95 | {fmt(_s(pct(m('e2e_ms'), 0.5)))} / "
+            f"{fmt(_s(pct(m('e2e_ms'), 0.95)))} s | p50 ≤ 18 s (GPU) |"
+        )
         lines.append(f"| Page-level citation precision | {fmt(ev['citation_precision_page'])} | ≥ 0.90 |")
         lines.append(f"| Citation recall (gold pages cited ÷ gold pages) | {fmt(ev['citation_recall'])} | ≥ 0.70 |")
-        lines.append(f"| Out-of-corpus refusal / false refusal | {fmt(ev['ooc_refusal'])} / {fmt(ev['false_refusal'])} | ≥ 0.90 / ≤ 0.05 |")
+        lines.append(
+            f"| Out-of-corpus refusal / false refusal | {fmt(ev['ooc_refusal'])} / "
+            f"{fmt(ev['false_refusal'])} | ≥ 0.90 / ≤ 0.05 |"
+        )
         lines.append(f"| Steps without a citation | {ev['uncited_steps']} of {ev['steps']} | 0 |")
         methods = sorted({a["metrics"].get("token_count_method") for a in ok if a["metrics"].get("token_count_method")})
-        lines += ["", f"Token counts: {', '.join(methods) or 'n/a'} (stream chunks counted with the model tokenizer).", ""]
-        lines += ["### MIN_RELEVANCE calibration", "",
-                  "Share refused if the grounding threshold were set to each value (top reranker score below it).", "",
-                  "| threshold | out-of-corpus refused | in-corpus refused | in-corpus hits lost |", "|---|---|---|---|"]
+        lines += [
+            "",
+            f"Token counts: {', '.join(methods) or 'n/a'} (stream chunks counted with the model tokenizer).",
+            "",
+        ]
+        lines += [
+            "### MIN_RELEVANCE calibration",
+            "",
+            "Share refused if the grounding threshold were set to each value (top reranker score below it).",
+            "",
+            "| threshold | out-of-corpus refused | in-corpus refused | in-corpus hits lost |",
+            "|---|---|---|---|",
+        ]
         for c in ev["calibration"]:
             mark = " ← current" if settings.get("min_relevance") == c["threshold"] else ""
-            lines.append(f"| {c['threshold']}{mark} | {fmt(c['ooc_refused'])} | {fmt(c['in_corpus_refused_by_threshold'])} | {fmt(c['in_corpus_hit_lost'])} |")
-        lines += ["", "### Per question", "", "| id | type | result | gold pages | retrieved pages (score) | cited | e2e s |", "|---|---|---|---|---|---|---|"]
+            lines.append(
+                f"| {c['threshold']}{mark} | {fmt(c['ooc_refused'])} | "
+                f"{fmt(c['in_corpus_refused_by_threshold'])} | {fmt(c['in_corpus_hit_lost'])} |"
+            )
+        lines += [
+            "",
+            "### Per question",
+            "",
+            "| id | type | result | gold pages | retrieved pages (score) | cited | e2e s |",
+            "|---|---|---|---|---|---|---|",
+        ]
         for a in answers:
             result = "error" if a["error"] else ("grounded" if a["grounded"] else f"refused ({a['refusal_reason']})")
             gold = ", ".join(map(str, a["gold_pages"])) or "–"
-            retr = ", ".join(f"{p} ({s:.2f})" if s is not None else str(p) for d, p, s in a["retrieved"]
-                             if d == a["gold_doc"] or not a["gold_doc"]) or "–"
+            retr = (
+                ", ".join(
+                    f"{p} ({s:.2f})" if s is not None else str(p)
+                    for d, p, s in a["retrieved"]
+                    if d == a["gold_doc"] or not a["gold_doc"]
+                )
+                or "–"
+            )
             cited = ", ".join(str(p) for _, p in a["cited"]) or "–"
-            lines.append(f"| {a['id']} | {a['answer_type']} | {result} | {gold} | {retr} | {cited} | {fmt(_s(a['metrics'].get('e2e_ms')), 1)} |")
+            lines.append(
+                f"| {a['id']} | {a['answer_type']} | {result} | {gold} | {retr} | {cited} | "
+                f"{fmt(_s(a['metrics'].get('e2e_ms')), 1)} |"
+            )
         lines.append("")
 
-    lines += ["## Platform metrics per scenario window", "",
-              "metrics-manager is the only collector (1 s). The JSONL of each window is kept in `<scenario>/metrics.jsonl`; "
-              "run `make bench-venv`, then `.venv/bin/python tools/extract-metrics.py` / `tools/visualize-metrics.py` on it for CSV and charts.", ""]
-    lines += ["| Scenario | window s | rows | app KPI rows | CPU busy mean / max % | memory used max GB | package W mean |",
-              "|---|---|---|---|---|---|---|"]
+    lines += [
+        "## Platform metrics per scenario window",
+        "",
+        "metrics-manager is the only collector (1 s). "
+        "The JSONL of each window is kept in `<scenario>/metrics.jsonl`; "
+        "run `make bench-venv`, then `.venv/bin/python tools/extract-metrics.py` / "
+        "`tools/visualize-metrics.py` on it for CSV and charts.",
+        "",
+    ]
+    lines += [
+        "| Scenario | window s | rows | app KPI rows | CPU busy mean / max % | memory used max GB | package W mean |",
+        "|---|---|---|---|---|---|---|",
+    ]
     containers: dict[str, dict] = {}
     for scen in meta.get("scenarios", []):
         ps = platform_summary(load_jsonl(run / scen / "metrics.jsonl"))
         st = ps["stats"]
         power = next((v["mean"] for k, v in st.items() if "power" in k), None)
-        lines.append(f"| {scen} | {ps['span_s']} | {ps['rows']} | {ps['app_kpi_rows']} | "
-                     f"{fmt(st.get('cpu_busy_pct', {}).get('mean'), 1)} / {fmt(st.get('cpu_busy_pct', {}).get('max'), 1)} | "
-                     f"{fmt(st.get('mem_used_gb', {}).get('max'))} | {fmt(power, 1)} |")
+        lines.append(
+            f"| {scen} | {ps['span_s']} | {ps['rows']} | {ps['app_kpi_rows']} | "
+            f"{fmt(st.get('cpu_busy_pct', {}).get('mean'), 1)} / {fmt(st.get('cpu_busy_pct', {}).get('max'), 1)} | "
+            f"{fmt(st.get('mem_used_gb', {}).get('max'))} | {fmt(power, 1)} |"
+        )
         containers[scen] = docker_stats_summary(run / scen / "docker-stats.jsonl")
-    lines += ["", "Package power is `n/a` when neither `intel_powerstat` nor the GPU plugin reports it (no RAPL in VMs).", ""]
-    lines += ["### Containers (`docker stats`, 5 s samples)", "", "| Scenario | container | CPU mean / max % | memory max GB |", "|---|---|---|---|"]
+    lines += [
+        "",
+        "Package power is `n/a` when neither `intel_powerstat` nor the GPU plugin reports it (no RAPL in VMs).",
+        "",
+    ]
+    lines += [
+        "### Containers (`docker stats`, 5 s samples)",
+        "",
+        "| Scenario | container | CPU mean / max % | memory max GB |",
+        "|---|---|---|---|",
+    ]
     for scen, per in containers.items():
         for name, v in sorted(per.items()):
             lines.append(f"| {scen} | {name} | {v['cpu_mean']:.1f} / {v['cpu_max']:.1f} | {v['mem_max_gb']:.2f} |")
-    lines += ["", "## Not measured by `make benchmark`", "",
-              "Indexing rate and time to searchable (see Library `index_seconds` per document and the Benchmark page), "
-              "per-stage retrieval latency, model switch time (Settings history), cold start, battery drain, "
-              "thermal throttling and offline operation (`scripts/offline-capture.sh`).", ""]
+    lines += [
+        "",
+        "## Not measured by `make benchmark`",
+        "",
+        "Indexing rate and time to searchable (see Library `index_seconds` per document and the Benchmark page), "
+        "per-stage retrieval latency, model switch time (Settings history), cold start, battery drain, "
+        "thermal throttling and offline operation (`scripts/offline-capture.sh`).",
+        "",
+    ]
     (run / "report.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {run / 'report.md'}")
     return 0

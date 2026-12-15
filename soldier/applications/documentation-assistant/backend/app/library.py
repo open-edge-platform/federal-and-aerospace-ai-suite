@@ -16,8 +16,8 @@ import logging
 import secrets
 import shutil
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import httpx
 
@@ -29,8 +29,20 @@ from .settings import SettingsStore
 
 log = logging.getLogger("docassist.library")
 
-PUBLIC_FIELDS = ("id", "name", "kind", "bytes", "pages", "pages_estimated", "status", "error", "demo",
-                 "created_at", "indexed_at", "index_seconds")
+PUBLIC_FIELDS = (
+    "id",
+    "name",
+    "kind",
+    "bytes",
+    "pages",
+    "pages_estimated",
+    "status",
+    "error",
+    "demo",
+    "created_at",
+    "indexed_at",
+    "index_seconds",
+)
 
 
 class ChatqnaGate:
@@ -70,8 +82,15 @@ def sha256_file(path: Path) -> str:
 
 
 class Library:
-    def __init__(self, originals_dir: Path, db: Database, chatqna: ChatqnaClient, settings: SettingsStore,
-                 gate: ChatqnaGate, bus: Broadcaster):
+    def __init__(
+        self,
+        originals_dir: Path,
+        db: Database,
+        chatqna: ChatqnaClient,
+        settings: SettingsStore,
+        gate: ChatqnaGate,
+        bus: Broadcaster,
+    ):
         self.originals_dir = originals_dir
         self.tmp_dir = originals_dir.parent / "tmp"
         self.db = db
@@ -103,7 +122,10 @@ class Library:
             "indexed_pages": sum(d["pages"] for d in docs if d["status"] == "indexed"),
             "by_status": counts,
             "queue": len(self._pending),
-            "indexing": public(self.db.get_document(busy["doc_id"]) or {}) | {"eta_s": busy["eta_s"], "started_at": busy["started_at"]} if busy else None,
+            "indexing": public(self.db.get_document(busy["doc_id"]) or {})
+            | {"eta_s": busy["eta_s"], "started_at": busy["started_at"]}
+            if busy
+            else None,
             "limits": self.settings.limits(),
         }
 
@@ -141,11 +163,20 @@ class Library:
             target = self.originals_dir / doc_id / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(tmp_path), target)
-            self.db.add_document({
-                "id": doc_id, "name": name, "stored_name": f"{doc_id}__{name}", "kind": info.kind,
-                "sha256": digest, "bytes": size, "pages": info.pages, "pages_estimated": int(info.pages_estimated),
-                "status": "queued", "demo": int(demo),
-            })
+            self.db.add_document(
+                {
+                    "id": doc_id,
+                    "name": name,
+                    "stored_name": f"{doc_id}__{name}",
+                    "kind": info.kind,
+                    "sha256": digest,
+                    "bytes": size,
+                    "pages": info.pages,
+                    "pages_estimated": int(info.pages_estimated),
+                    "status": "queued",
+                    "demo": int(demo),
+                }
+            )
         finally:
             tmp_path.unlink(missing_ok=True)
         log.info("document queued id=%s kind=%s pages=%d", doc_id, info.kind, info.pages)
@@ -299,7 +330,9 @@ class Library:
                 log.info("document deleted during indexing id=%s", doc_id)
                 return
             if status == "indexed":
-                self.db.update_document(doc_id, status="indexed", indexed_at=time.time(), index_seconds=round(elapsed, 2))
+                self.db.update_document(
+                    doc_id, status="indexed", indexed_at=time.time(), index_seconds=round(elapsed, 2)
+                )
                 rate = elapsed / max(doc["pages"], 1)
                 prev = self.seconds_per_page()
                 self.db.set_json("ingest_seconds_per_page", round(0.7 * prev + 0.3 * rate, 4))

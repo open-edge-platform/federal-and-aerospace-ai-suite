@@ -1,8 +1,8 @@
 """Command line helpers used by the Makefile (run inside the backend image).
 
-  python -m app.cli render-config   write chatqna config.yaml for the current settings
-  python -m app.cli architecture    write architecture.json (static, from compose + settings)
-  python -m app.cli models-lock     write models.lock.json for the seeded model cache
+python -m app.cli render-config   write chatqna config.yaml for the current settings
+python -m app.cli architecture    write architecture.json (static, from compose + settings)
+python -m app.cli models-lock     write models.lock.json for the seeded model cache
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ from pathlib import Path
 
 import yaml
 
-from . import architecture, chatqna_config as cc
+from . import architecture
+from . import chatqna_config as cc
 from .config import load_config
 from .db import Database
 from .settings import NPU_EXPORT_DIR, Catalog, SettingsStore, npu_export_complete
@@ -48,8 +49,12 @@ def render_config(args) -> int:
 def write_architecture(args) -> int:
     cfg = load_config()
     catalog, store = _settings(cfg)
-    data = architecture.build(architecture.load_compose(cfg.compose_file), catalog, store.current(),
-                              architecture.load_env_file(cfg.config_dir / "images.env"))
+    data = architecture.build(
+        architecture.load_compose(cfg.compose_file),
+        catalog,
+        store.current(),
+        architecture.load_env_file(cfg.config_dir / "images.env"),
+    )
     Path(args.out).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {args.out}")
     return 0
@@ -90,7 +95,12 @@ def models_lock(args) -> int:
             continue
         if ref != m["revision"]:
             errors.append(f"{m['id']}: cache revision {ref} != approved {m['revision']}")
-        entry = {**_lock_fields(m), "seeded": True, "cache_revision": ref, "files": _ir_files(cache / m["id"], args.deep)}
+        entry = {
+            **_lock_fields(m),
+            "seeded": True,
+            "cache_revision": ref,
+            "files": _ir_files(cache / m["id"], args.deep),
+        }
         if m["stage"] == "llm":
             npu_dir = cache / m["id"] / NPU_EXPORT_DIR
             if npu_export_complete(npu_dir):

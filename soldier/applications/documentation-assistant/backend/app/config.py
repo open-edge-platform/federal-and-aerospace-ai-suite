@@ -31,17 +31,23 @@ class AppConfig:
     default_embedding_device: str = field(default_factory=lambda: _env("DEFAULT_EMBEDDING_DEVICE", ""))
     default_reranker_device: str = field(default_factory=lambda: _env("DEFAULT_RERANKER_DEVICE", ""))
     ephemeral: bool = field(default_factory=lambda: _env("EPHEMERAL", "0") in ("1", "true", "yes"))
-    allow_experimental: bool = field(default_factory=lambda: _env("ALLOW_EXPERIMENTAL_PLACEMENTS", "0") in ("1", "true"))
+    allow_experimental: bool = field(
+        default_factory=lambda: _env("ALLOW_EXPERIMENTAL_PLACEMENTS", "0") in ("1", "true")
+    )
     chatqna_ready_timeout_s: float = field(default_factory=lambda: float(_env("CHATQNA_READY_TIMEOUT_S", "3600")))
     ingest_timeout_s: float = field(default_factory=lambda: float(_env("INGEST_TIMEOUT_S", "3600")))
-    allowed_hosts: frozenset[str] = field(default_factory=lambda: frozenset(
-        h.strip().lower() for h in _env("ALLOWED_HOSTS", "").split(",") if h.strip()))
+    allowed_hosts: frozenset[str] = field(
+        default_factory=lambda: frozenset(h.strip().lower() for h in _env("ALLOWED_HOSTS", "").split(",") if h.strip())
+    )
 
     @property
     def default_devices(self) -> dict:
         """Per-stage default devices detected by `make prereq`; empty values keep settings.default.yaml."""
-        return {"llm": self.default_llm_device, "embedding": self.default_embedding_device,
-                "reranker": self.default_reranker_device}
+        return {
+            "llm": self.default_llm_device,
+            "embedding": self.default_embedding_device,
+            "reranker": self.default_reranker_device,
+        }
 
     @property
     def originals_dir(self) -> Path:

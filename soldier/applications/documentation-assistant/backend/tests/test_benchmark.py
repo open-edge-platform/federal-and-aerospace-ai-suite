@@ -1,12 +1,10 @@
 import csv
 import io
-import json
 import sqlite3
 import threading
 import time
 
 import pytest
-import yaml
 from pypdf import PdfReader
 
 from app import bench_report
@@ -23,8 +21,10 @@ def start(client, selection, preset="quick"):
 
 
 def wait_done(client, run_id, timeout=10.0):
-    wait_for(lambda: client.get(f"/api/v1/benchmarks/{run_id}").json()["status"] in ("done", "failed", "cancelled"),
-             timeout=timeout)
+    wait_for(
+        lambda: client.get(f"/api/v1/benchmarks/{run_id}").json()["status"] in ("done", "failed", "cancelled"),
+        timeout=timeout,
+    )
     return client.get(f"/api/v1/benchmarks/{run_id}").json()
 
 
@@ -124,8 +124,12 @@ def test_run_leaves_the_persisted_library_index_alone(client, fakes):
 
 
 def test_no_question_or_answer_text_is_stored(client, fakes, paths):
-    run = wait_done(client, start(client, {"reranker": {"models": ["cross-encoder/ms-marco-electra-base"],
-                                                        "devices": ["CPU"]}}).json()["id"])
+    run = wait_done(
+        client,
+        start(client, {"reranker": {"models": ["cross-encoder/ms-marco-electra-base"], "devices": ["CPU"]}}).json()[
+            "id"
+        ],
+    )
     assert run["status"] == "done"
     conn = sqlite3.connect(paths["DATA_DIR"] / "app.sqlite3")
     dump = "\n".join(conn.iterdump())
@@ -183,7 +187,10 @@ def test_running_benchmark_blocks_ask_settings_and_second_run_then_cancels(clien
 
 
 def test_invalid_requests(client):
-    assert start(client, {"llm": {"models": [GEMMA], "devices": ["CPU"]}}, preset="huge").json()["code"] == "unknown_preset"
+    assert (
+        start(client, {"llm": {"models": [GEMMA], "devices": ["CPU"]}}, preset="huge").json()["code"]
+        == "unknown_preset"
+    )
     assert start(client, {}).json()["code"] == "empty_selection"
     assert start(client, {"llm": {"models": [EMBED], "devices": ["CPU"]}}).json()["code"] == "model_not_allowed"
     assert start(client, {"llm": {"models": [GEMMA], "devices": ["TPU"]}}).json()["code"] == "unknown_device"
@@ -205,9 +212,16 @@ def test_corpus_mismatch_refuses_to_run(client, paths):
 
 def test_interrupted_runs_are_marked_failed_at_start(client):
     s = client.app.state.s
-    s.db.add_benchmark_run({"id": "a" * 32, "created_at": time.time(), "status": "running", "preset": "quick",
-                            "data": {"progress": {"done": 0, "total": 1, "current": 0, "phase": "asking"}}},
-                           [{"idx": 0, "stage": "llm", "model": GEMMA, "device": "CPU", "status": "running"}])
+    s.db.add_benchmark_run(
+        {
+            "id": "a" * 32,
+            "created_at": time.time(),
+            "status": "running",
+            "preset": "quick",
+            "data": {"progress": {"done": 0, "total": 1, "current": 0, "phase": "asking"}},
+        },
+        [{"idx": 0, "stage": "llm", "model": GEMMA, "device": "CPU", "status": "running"}],
+    )
     s.benchmark.recover()
     run = client.get(f"/api/v1/benchmarks/{'a' * 32}").json()
     assert run["status"] == "failed" and run["error"] == "interrupted"
@@ -218,17 +232,43 @@ def test_aggregate_and_percentiles():
     assert percentile([], 50) is None
     assert percentile([10, 20, 30, 40], 50) == 25
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 100], 95) == pytest.approx(59.05)
-    agg = aggregate([{"ttft_ms": 100, "tpot_ms": 20, "tokens_per_s": 50, "e2e_ms": 900, "completion_tokens": 40,
-                      "token_count_method": "tokenizer"},
-                     {"ttft_ms": 300, "tpot_ms": None, "tokens_per_s": 30, "e2e_ms": 1100, "completion_tokens": 60,
-                      "token_count_method": "tokenizer"}])
+    agg = aggregate(
+        [
+            {
+                "ttft_ms": 100,
+                "tpot_ms": 20,
+                "tokens_per_s": 50,
+                "e2e_ms": 900,
+                "completion_tokens": 40,
+                "token_count_method": "tokenizer",
+            },
+            {
+                "ttft_ms": 300,
+                "tpot_ms": None,
+                "tokens_per_s": 30,
+                "e2e_ms": 1100,
+                "completion_tokens": 60,
+                "token_count_method": "tokenizer",
+            },
+        ]
+    )
     assert agg["ttft_p50_ms"] == 200 and agg["tpot_p50_ms"] == 20 and agg["tokens_per_s_mean"] == 40
     assert agg["token_count_method"] == "tokenizer" and agg["samples"] == 2
 
 
 def test_csv_neutralizes_formulas():
-    run = {"id": "r", "jobs": [{"stage": "llm", "model": "m", "device": "CPU", "status": "failed",
-                                "error": "=HYPERLINK(\"x\")", "metrics": {}}]}
+    run = {
+        "id": "r",
+        "jobs": [
+            {
+                "stage": "llm",
+                "model": "m",
+                "device": "CPU",
+                "status": "failed",
+                "error": '=HYPERLINK("x")',
+                "metrics": {},
+            }
+        ],
+    }
     row = list(csv.reader(io.StringIO(bench_report.to_csv(run))))[1]
     assert row[5].startswith("'=")
-

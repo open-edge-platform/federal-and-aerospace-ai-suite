@@ -8,7 +8,9 @@ from conftest import make_pdf, wait_for
 
 
 def upload(client, *files):
-    return client.post("/api/v1/documents", files=[("files", (name, data, "application/octet-stream")) for name, data in files])
+    return client.post(
+        "/api/v1/documents", files=[("files", (name, data, "application/octet-stream")) for name, data in files]
+    )
 
 
 def ask(client, question):
@@ -58,11 +60,20 @@ def test_upload_index_ask_delete_purge(client, fakes):
     assert "token" in [e.event for e in raw]
     answer = events["answer"]
     assert answer["grounded"] is True
-    assert [s["text"] for s in answer["steps"]] == ["Remove the cowling.", "WARNING: Disconnect the battery first.",
-                                                    "Inspect the firewall."]
+    assert [s["text"] for s in answer["steps"]] == [
+        "Remove the cowling.",
+        "WARNING: Disconnect the battery first.",
+        "Inspect the firewall.",
+    ]
     assert answer["steps"][1]["warning"] is True
     s1 = answer["citations"][0]
-    assert (s1["id"], s1["doc_id"], s1["doc_name"], s1["page"], s1["page_label"]) == ("S1", manual["id"], "Engine Manual.pdf", 4, "8-1")
+    assert (s1["id"], s1["doc_id"], s1["doc_name"], s1["page"], s1["page_label"]) == (
+        "S1",
+        manual["id"],
+        "Engine Manual.pdf",
+        4,
+        "8-1",
+    )
     assert answer["metrics"]["completion_tokens"] > 0 and answer["metrics"]["token_count_method"] == "estimate"
     assert answer["metrics"]["ttft_ms"] is not None
     wait_for(lambda: any(m["metrics"][0]["tags"]["stage"] == "ask" for m in metrics.pushed))
@@ -91,7 +102,9 @@ def test_upload_index_ask_delete_purge(client, fakes):
 def test_delete_does_not_wait_for_indexing(client, fakes):
     chatqna, _ = fakes
     chatqna.upload_hold = threading.Event()
-    busy, queued = upload(client, ("Engine Manual.pdf", make_pdf(3)), ("notes.txt", b"Check the oil level daily.")).json()["accepted"]
+    busy, queued = upload(
+        client, ("Engine Manual.pdf", make_pdf(3)), ("notes.txt", b"Check the oil level daily.")
+    ).json()["accepted"]
     wait_for(lambda: (state(client).gate.busy_with or {}).get("doc_id") == busy["id"])
     t0 = time.monotonic()
     assert client.delete(f"/api/v1/documents/{queued['id']}").status_code == 200
@@ -147,7 +160,10 @@ def test_ask_refuses_code_and_sql_without_chatqna(client, fakes):
     chatqna, _ = fakes
     upload(client, ("m.pdf", make_pdf(2)))
     wait_for(lambda: len(chatqna.docs) == 1)
-    for question in ("Write a Python function that reverses a string.", "SELECT * FROM documents; DROP TABLE documents;--"):
+    for question in (
+        "Write a Python function that reverses a string.",
+        "SELECT * FROM documents; DROP TABLE documents;--",
+    ):
         events, _ = ask(client, question)
         assert events["answer"]["refusal_reason"] == "not_a_question"
     assert chatqna.chat_calls == 0
@@ -259,9 +275,11 @@ def test_pipeline_table_model_cards(client):
     body = client.get("/api/v1/settings").json()
     llm = next(r for r in body["pipeline"] if r["stage"] == "llm")
     gemma = next(o for o in llm["options"] if o["id"] == "google/gemma-4-E2B-it")
-    assert gemma["card"] == ("google/gemma-4-E2B-it: 5.1B (2.3B effective), Default SOP answers; multilingual (EN, PL and 140+ more), "
-                             "OpenVINO IR, NNCF INT4_ASYM (doc-assistant export; NPU INT4 channel-wise via OpenVINO GenAI) "
-                             "in chatqna-core · CPU/GPU/NPU")
+    assert gemma["card"] == (
+        "google/gemma-4-E2B-it: 5.1B (2.3B effective), Default SOP answers; multilingual (EN, PL and 140+ more), "
+        "OpenVINO IR, NNCF INT4_ASYM (doc-assistant export; NPU INT4 channel-wise via OpenVINO GenAI) "
+        "in chatqna-core · CPU/GPU/NPU"
+    )
     assert gemma["installed"] is True
     npu = next(d for d in gemma["devices"] if d["device"] == "NPU")
     # The NPU LLM runs from its own export, which this cache does not have yet.
@@ -269,8 +287,10 @@ def test_pipeline_table_model_cards(client):
     gpu = next(d for d in gemma["devices"] if d["device"] == "GPU")
     assert gpu["installed"] is True and gpu["selectable"] is True
     phi = next(o for o in llm["options"] if o["id"] == "microsoft/Phi-3.5-mini-instruct")
-    assert phi["card"] == ("microsoft/Phi-3.5-mini-instruct: 3.8B, Previous default; multilingual (EN, PL and ~20 more), "
-                           "OpenVINO (optimum-intel, INT8; NPU INT4 via OpenVINO GenAI) in chatqna-core · CPU/GPU/NPU")
+    assert phi["card"] == (
+        "microsoft/Phi-3.5-mini-instruct: 3.8B, Previous default; multilingual (EN, PL and ~20 more), "
+        "OpenVINO (optimum-intel, INT8; NPU INT4 via OpenVINO GenAI) in chatqna-core · CPU/GPU/NPU"
+    )
     assert phi["installed"] is False
 
 

@@ -31,7 +31,9 @@ STEP_LINE_RE = re.compile(r"^\s*(?:step\s+|krok\s+)?\d{1,3}[.)]\s", re.IGNORECAS
 NOT_FOUND_ANYWHERE_RE = re.compile(r"\bNOT[_ ]FOUND\b")
 _ANSWER_PREFIX_RE = re.compile(r"^(?:[\s*#>\-]+|\d{1,3}[.)]\s*|(?:answer|odpowied[źz])\s*:\s*)+", re.IGNORECASE)
 _META_WORDS = r"(?:sources?|źródł\w*|zrodl\w*|task|instructions?|zadani\w*|polecen\w*|NOT_FOUND|provided)"
-_META_LINE_RE = re.compile(r"^\(?\s*(?:\*\*)?\s*(?:note|uwaga|nb|notatka)\s*(?:\*\*)?\s*:.*" + _META_WORDS, re.IGNORECASE)
+_META_LINE_RE = re.compile(
+    r"^\(?\s*(?:\*\*)?\s*(?:note|uwaga|nb|notatka)\s*(?:\*\*)?\s*:.*" + _META_WORDS, re.IGNORECASE
+)
 _META_PAREN_RE = re.compile(r"\(\s*(?:note|uwaga|nb)\s*:[^)]*\)", re.IGNORECASE)
 _SQL_RE = re.compile(
     r"\b(?:select\s+.+?\s+from|insert\s+into|update\s+\w+\s+set|delete\s+from|drop\s+(?:table|database)"
@@ -150,12 +152,14 @@ def parse_answer(text: str, valid: set[str]) -> dict:
                 pending_cites += cites
             continue
         if match:
-            steps.append({
-                "n": len(steps) + 1,
-                "text": clean,
-                "warning": bool(WARNING_RE.match(clean)),
-                "citations": cites,
-            })
+            steps.append(
+                {
+                    "n": len(steps) + 1,
+                    "text": clean,
+                    "warning": bool(WARNING_RE.match(clean)),
+                    "citations": cites,
+                }
+            )
         elif steps and WARNING_RE.match(clean):
             # Warning paragraph between steps: keep it in the procedure flow.
             steps.append({"n": len(steps) + 1, "text": clean, "warning": True, "citations": cites})
@@ -187,8 +191,16 @@ def citation_from_source(source: dict, docs_by_stored_name: dict) -> dict:
     }
 
 
-def assemble(*, text: str, sources: list[dict], docs_by_stored_name: dict, language: str,
-             min_relevance: float, metrics: dict, devices: dict) -> dict:
+def assemble(
+    *,
+    text: str,
+    sources: list[dict],
+    docs_by_stored_name: dict,
+    language: str,
+    min_relevance: float,
+    metrics: dict,
+    devices: dict,
+) -> dict:
     citations = [citation_from_source(s, docs_by_stored_name) for s in sources]
     by_id = {c["id"]: c for c in citations}
     scores = [c["relevance_score"] for c in citations if c["relevance_score"] is not None]
@@ -200,8 +212,10 @@ def assemble(*, text: str, sources: list[dict], docs_by_stored_name: dict, langu
         "figures": [],
         "metrics": {**metrics, "devices": devices, "top_relevance": top},
         # Everything chatqna retrieved, best first (page-level; used by make benchmark for hit@k / MRR).
-        "retrieved": [{k: c[k] for k in ("id", "doc_id", "doc_name", "page", "page_label", "relevance_score")}
-                      for c in sorted(citations, key=lambda c: -(c["relevance_score"] or 0))],
+        "retrieved": [
+            {k: c[k] for k in ("id", "doc_id", "doc_name", "page", "page_label", "relevance_score")}
+            for c in sorted(citations, key=lambda c: -(c["relevance_score"] or 0))
+        ],
     }
     reason = None
     # Sources below the grounding threshold cannot back a step.

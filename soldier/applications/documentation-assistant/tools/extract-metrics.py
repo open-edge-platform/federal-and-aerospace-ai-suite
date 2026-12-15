@@ -15,14 +15,13 @@ import json
 import os
 import re
 import sys
-from collections import defaultdict
 
 import pandas as pd
-
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def safe_filename(s: str) -> str:
     """Convert an arbitrary string to a safe filename component."""
@@ -48,7 +47,7 @@ def load_jsonl(path: str) -> pd.DataFrame:
 
 def flatten_row(row: pd.Series) -> pd.Series:
     """Expand tags and fields dicts into flat columns on a single row."""
-    tags   = row.get("tags")   or {}
+    tags = row.get("tags") or {}
     fields = row.get("fields") or {}
     flat = {"timestamp": row.get("timestamp"), "name": row.get("name")}
     flat.update({f"tag.{k}": v for k, v in tags.items()})
@@ -60,6 +59,7 @@ def flatten_row(row: pd.Series) -> pd.Series:
 # Discovery
 # ---------------------------------------------------------------------------
 
+
 def discover(df: pd.DataFrame) -> dict:
     """
     Returns a dict:
@@ -67,13 +67,13 @@ def discover(df: pd.DataFrame) -> dict:
     """
     schema = {}
     for name, group in df.groupby("name"):
-        tag_keys   = set()
+        tag_keys = set()
         field_keys = set()
         for _, row in group.iterrows():
-            tag_keys.update((row.get("tags")   or {}).keys())
+            tag_keys.update((row.get("tags") or {}).keys())
             field_keys.update((row.get("fields") or {}).keys())
         schema[name] = {
-            "tag_keys":   sorted(tag_keys),
+            "tag_keys": sorted(tag_keys),
             "field_keys": sorted(field_keys),
         }
     return schema
@@ -86,7 +86,7 @@ def print_schema(schema: dict) -> None:
         if info["tag_keys"]:
             print(f"    tags  : {info['tag_keys']}")
         else:
-            print(f"    tags  : (none)")
+            print("    tags  : (none)")
         print(f"    fields: {info['field_keys']}")
     print()
 
@@ -94,6 +94,7 @@ def print_schema(schema: dict) -> None:
 # ---------------------------------------------------------------------------
 # Extraction
 # ---------------------------------------------------------------------------
+
 
 def extract_and_save(df: pd.DataFrame, schema: dict, output_dir: str) -> None:
     os.makedirs(output_dir, exist_ok=True)
@@ -107,8 +108,8 @@ def extract_and_save(df: pd.DataFrame, schema: dict, output_dir: str) -> None:
     # 2. Per metric-name processing
     saved_files = []
     for name, group in df.groupby("name"):
-        info      = schema[name]
-        tag_keys  = info["tag_keys"]
+        info = schema[name]
+        tag_keys = info["tag_keys"]
 
         # Flatten every row into tag.* + field columns
         flat = group.apply(flatten_row, axis=1)
@@ -144,15 +145,12 @@ def extract_and_save(df: pd.DataFrame, schema: dict, output_dir: str) -> None:
                 if isinstance(tag_vals, str):
                     tag_vals = (tag_vals,)
                 suffix_parts = []
-                for col, val in zip(tag_cols, tag_vals):
+                for col, val in zip(tag_cols, tag_vals, strict=True):
                     key = col.replace("tag.", "")
                     suffix_parts.append(f"{safe_filename(key)}-{safe_filename(str(val))}")
                 suffix = "__".join(suffix_parts)
 
-                out_path = os.path.join(
-                    output_dir,
-                    f"{safe_filename(name)}__{suffix}.csv"
-                )
+                out_path = os.path.join(output_dir, f"{safe_filename(name)}__{suffix}.csv")
                 sub.drop(columns=["name"], errors="ignore").to_csv(out_path, index=False)
                 print(f"  [{name}]  -> {out_path}  ({len(sub)} rows)")
                 saved_files.append(out_path)
@@ -169,9 +167,10 @@ def extract_and_save(df: pd.DataFrame, schema: dict, output_dir: str) -> None:
 # Entry point
 # ---------------------------------------------------------------------------
 
+
 def main():
     parser = argparse.ArgumentParser(description="Extract Telegraf JSONL metrics into per-dimension CSV files.")
-    parser.add_argument("input",       help="Path to the .jsonl metrics file")
+    parser.add_argument("input", help="Path to the .jsonl metrics file")
     parser.add_argument("--output-dir", default="./extracted", help="Directory for output files (default: ./extracted)")
     args = parser.parse_args()
 

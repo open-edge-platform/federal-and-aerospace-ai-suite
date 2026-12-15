@@ -17,7 +17,8 @@ import asyncio
 import collections
 import logging
 import time
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import httpx
 
@@ -71,8 +72,9 @@ class Normalizer:
         self.now = now if now is not None else time.time()
         self.na: dict[str, str] = {}
 
-    def read(self, key: str, series: dict | None, scale: float = 1.0, digits: int = 1,
-             sentinel: bool = False) -> float | None:
+    def read(
+        self, key: str, series: dict | None, scale: float = 1.0, digits: int = 1, sentinel: bool = False
+    ) -> float | None:
         if series is None:
             self.na[key] = "not_reported"
             return None
@@ -135,8 +137,9 @@ def normalize(payload: dict | None, now: float | None = None) -> dict:
         "engines": engines,
         "overall": max(present) if present else None,
         "overall_method": "max_engine",
-        "freq_mhz": n.read("gpu.freq_mhz", idx.find("gpu_frequency_cur_freq_hz", type="cur_freq"), scale=1e-6,
-                           digits=0),
+        "freq_mhz": n.read(
+            "gpu.freq_mhz", idx.find("gpu_frequency_cur_freq_hz", type="cur_freq"), scale=1e-6, digits=0
+        ),
         "power_w": n.read("gpu.power_w", gpu_power),
     }
     if not present:
@@ -147,8 +150,9 @@ def normalize(payload: dict | None, now: float | None = None) -> dict:
         "freq_mhz": n.read("npu.freq_mhz", idx.find("npu_frequency_hz"), scale=1e-6, digits=0, sentinel=True),
         "power_w": n.read("npu.power_w", idx.find("npu_power_w"), digits=2, sentinel=True),
         "temp_c": n.read("npu.temp_c", idx.find("npu_temperature_c"), sentinel=True),
-        "bandwidth_gbps": n.read("npu.bandwidth_gbps", idx.find("npu_bandwidth_bytes_per_second"), scale=1e-9,
-                                 digits=2, sentinel=True),
+        "bandwidth_gbps": n.read(
+            "npu.bandwidth_gbps", idx.find("npu_bandwidth_bytes_per_second"), scale=1e-9, digits=2, sentinel=True
+        ),
         "memory_mb": n.read("npu.memory_mb", idx.find("npu_memory_bytes"), scale=1 / 2**20, digits=0, sentinel=True),
     }
 
@@ -186,7 +190,9 @@ def normalize(payload: dict | None, now: float | None = None) -> dict:
 
 def empty_snapshot(now: float) -> dict:
     return {
-        "ts": now, "source": "metrics-manager", "series": 0,
+        "ts": now,
+        "source": "metrics-manager",
+        "series": 0,
         "cpu": {k: None for k in ("user", "system", "idle", "overall", "freq_mhz", "temp_c", "power_w")},
         "gpu": {"engines": {}, "overall": None, "overall_method": "max_engine", "freq_mhz": None, "power_w": None},
         "npu": {k: None for k in ("utilization", "freq_mhz", "power_w", "temp_c", "bandwidth_gbps", "memory_mb")},
@@ -198,8 +204,14 @@ def empty_snapshot(now: float) -> dict:
 
 
 class MetricsService:
-    def __init__(self, base_url: str, host: str, poll_s: float, bus: Broadcaster,
-                 transport: httpx.AsyncBaseTransport | None = None):
+    def __init__(
+        self,
+        base_url: str,
+        host: str,
+        poll_s: float,
+        bus: Broadcaster,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
         self._client = httpx.AsyncClient(base_url=base_url, timeout=3.0, transport=transport, trust_env=False)
         self.host = host
         self.poll_s = poll_s
@@ -259,8 +271,11 @@ class MetricsService:
         """Pushes app KPIs (IDs and numbers only, never text) so they share the platform time base."""
         self.last_kpi = {"fields": fields, "tags": tags, "ts": time.time()}
         clean = {k: float(v) for k, v in fields.items() if isinstance(v, (int, float))}
-        body = {"metrics": [{"name": "docassist", "fields": clean, "tags": {**tags, "host": self.host},
-                             "timestamp": time.time_ns()}]}
+        body = {
+            "metrics": [
+                {"name": "docassist", "fields": clean, "tags": {**tags, "host": self.host}, "timestamp": time.time_ns()}
+            ]
+        }
         try:
             resp = await self._client.post("/api/v1/metrics", json=body)
             return resp.status_code in (200, 202)

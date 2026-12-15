@@ -54,17 +54,25 @@ class BenchCorpus:
     def __init__(self, config_dir: Path):
         self.meta = yaml.safe_load((config_dir / "benchmark" / "corpus.yaml").read_text(encoding="utf-8"))
         self.path = config_dir / "benchmark" / self.meta["file"]
-        self.questions = {preset: [(q["id"], q["question"]) for q in items]
-                          for preset, items in self.meta["questions"].items()}
+        self.questions = {
+            preset: [(q["id"], q["question"]) for q in items] for preset, items in self.meta["questions"].items()
+        }
 
     def verify(self) -> None:
         if not self.path.is_file() or sha256_file(self.path) != self.meta["sha256"]:
-            raise BenchmarkError("corpus_mismatch", "The benchmark corpus does not match config/benchmark/corpus.yaml", 500)
+            raise BenchmarkError(
+                "corpus_mismatch", "The benchmark corpus does not match config/benchmark/corpus.yaml", 500
+            )
 
     def info(self) -> dict:
-        return {"file": self.meta["file"], "sha256": self.meta["sha256"], "pages": self.meta["pages"],
-                "source": self.meta["source"]["title"], "source_pages": self.meta["source"]["pages"],
-                "license": self.meta["license"]}
+        return {
+            "file": self.meta["file"],
+            "sha256": self.meta["sha256"],
+            "pages": self.meta["pages"],
+            "source": self.meta["source"]["title"],
+            "source_pages": self.meta["source"]["pages"],
+            "license": self.meta["license"],
+        }
 
 
 def percentile(values: list[float], pct: float) -> float | None:
@@ -119,9 +127,21 @@ def platform_summary(snapshots: list[dict]) -> dict:
 
 
 class BenchmarkRunner:
-    def __init__(self, *, db: Database, bus: Broadcaster, settings: SettingsStore, catalog: Catalog,
-                 switcher: Switcher, chatqna: ChatqnaClient, gate: ChatqnaGate, metrics: MetricsService | None,
-                 tokens: TokenCounter, corpus: BenchCorpus, version: str):
+    def __init__(
+        self,
+        *,
+        db: Database,
+        bus: Broadcaster,
+        settings: SettingsStore,
+        catalog: Catalog,
+        switcher: Switcher,
+        chatqna: ChatqnaClient,
+        gate: ChatqnaGate,
+        metrics: MetricsService | None,
+        tokens: TokenCounter,
+        corpus: BenchCorpus,
+        version: str,
+    ):
         self.db = db
         self.bus = bus
         self.settings = settings
@@ -151,16 +171,39 @@ class BenchmarkRunner:
                     cell = self.catalog.placement(m["id"], device)
                     present = available is None or device in available
                     installed = self.catalog.installed(m["id"], device)
-                    devices.append({"device": device, "status": cell["status"], "reason": cell.get("reason"),
-                                    "present": present, "installed": installed,
-                                    "selectable": self.catalog.selectable(m["id"], device) and present and installed})
-                models.append({"id": m["id"], "params": m["params"], "installed": self.catalog.installed(m["id"]),
-                               "devices": devices})
-            stages.append({"stage": stage, "current": {"model": current["models"][stage],
-                                                       "device": current["devices"][stage]}, "models": models})
+                    devices.append(
+                        {
+                            "device": device,
+                            "status": cell["status"],
+                            "reason": cell.get("reason"),
+                            "present": present,
+                            "installed": installed,
+                            "selectable": self.catalog.selectable(m["id"], device) and present and installed,
+                        }
+                    )
+                models.append(
+                    {
+                        "id": m["id"],
+                        "params": m["params"],
+                        "installed": self.catalog.installed(m["id"]),
+                        "devices": devices,
+                    }
+                )
+            stages.append(
+                {
+                    "stage": stage,
+                    "current": {"model": current["models"][stage], "device": current["devices"][stage]},
+                    "models": models,
+                }
+            )
         presets = {name: {**p, "questions": len(self.corpus.questions[name])} for name, p in PRESETS.items()}
-        return {"stages": stages, "presets": presets, "corpus": self.corpus.info(), "active": self.active_id,
-                "max_jobs": MAX_JOBS}
+        return {
+            "stages": stages,
+            "presets": presets,
+            "corpus": self.corpus.info(),
+            "active": self.active_id,
+            "max_jobs": MAX_JOBS,
+        }
 
     def summary(self, run: dict, jobs: list[dict] | None = None, samples: bool = False) -> dict:
         jobs = self.db.benchmark_jobs(run["id"]) if jobs is None else jobs
@@ -181,8 +224,14 @@ class BenchmarkRunner:
             for j in jobs:
                 counts[j["status"]] = counts.get(j["status"], 0) + 1
             item = {k: run[k] for k in ("id", "created_at", "finished_at", "status", "preset", "error")}
-            item.update({"stages": sorted({j["stage"] for j in jobs}, key=STAGES.index), "jobs": len(jobs),
-                         "by_status": counts, "progress": run["data"].get("progress")})
+            item.update(
+                {
+                    "stages": sorted({j["stage"] for j in jobs}, key=STAGES.index),
+                    "jobs": len(jobs),
+                    "by_status": counts,
+                    "progress": run["data"].get("progress"),
+                }
+            )
             out.append(item)
         return out
 
@@ -203,8 +252,9 @@ class BenchmarkRunner:
                     if job["status"] in ("pending", "running"):
                         self.db.update_benchmark_job(run["id"], job["idx"], status="cancelled", error="interrupted")
                 data = run["data"] | {"progress": {**run["data"].get("progress", {}), "phase": "done", "current": None}}
-                self.db.update_benchmark_run(run["id"], status="failed", error="interrupted",
-                                             finished_at=time.time(), data=data)
+                self.db.update_benchmark_run(
+                    run["id"], status="failed", error="interrupted", finished_at=time.time(), data=data
+                )
 
     # planning ------------------------------------------------------------------------
     def _merged(self, baseline: dict, stage: str, model: str, device: str) -> dict:
@@ -239,8 +289,14 @@ class BenchmarkRunner:
                     raise BenchmarkError("unknown_device", f"Unknown device {device!r}")
             for model in dict.fromkeys(models):
                 for device in dict.fromkeys(devices):
-                    job = {"idx": len(jobs), "stage": stage, "model": model, "device": device,
-                           "status": "pending", "error": None}
+                    job = {
+                        "idx": len(jobs),
+                        "stage": stage,
+                        "model": model,
+                        "device": device,
+                        "status": "pending",
+                        "error": None,
+                    }
                     if available is not None and device not in available:
                         job.update(status="skipped", error=f"{device} is not available on this device")
                     else:
@@ -272,11 +328,18 @@ class BenchmarkRunner:
         run_id = uuid.uuid4().hex
         pending = sum(1 for j in jobs if j["status"] == "pending")
         run = {
-            "id": run_id, "created_at": time.time(), "status": "running", "preset": preset,
+            "id": run_id,
+            "created_at": time.time(),
+            "status": "running",
+            "preset": preset,
             "data": {
                 "selection": selection,
-                "baseline": {"models": current["models"], "devices": current["devices"], "language": current["language"],
-                             "max_tokens": current["max_tokens"]},
+                "baseline": {
+                    "models": current["models"],
+                    "devices": current["devices"],
+                    "language": current["language"],
+                    "max_tokens": current["max_tokens"],
+                },
                 "language": LANGUAGE,
                 "workload": {**PRESETS[preset], "questions": [qid for qid, _ in self.corpus.questions[preset]]},
                 "corpus": self.corpus.info(),
@@ -375,7 +438,9 @@ class BenchmarkRunner:
             load_s = await self.switcher.benchmark_load(merged)
         except Exception as exc:
             log.warning("benchmark job %d: chatqna did not start: %s", idx, exc)
-            self.db.update_benchmark_job(run_id, idx, status="failed", error=f"chatqna did not start: {public_error(exc)}")
+            self.db.update_benchmark_job(
+                run_id, idx, status="failed", error=f"chatqna did not start: {public_error(exc)}"
+            )
             return
         snapshots: list[dict] = []
         await self._take(snapshots)
@@ -395,8 +460,9 @@ class BenchmarkRunner:
                     for qid, question in questions:
                         if self._cancel.is_set():
                             break
-                        samples.append({"question": qid, "rep": rep,
-                                        **await self._ask(question, merged["models"]["llm"])})
+                        samples.append(
+                            {"question": qid, "rep": rep, **await self._ask(question, merged["models"]["llm"])}
+                        )
         except asyncio.CancelledError:
             raise
         except Exception as exc:

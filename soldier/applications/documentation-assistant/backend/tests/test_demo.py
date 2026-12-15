@@ -25,6 +25,7 @@ def test_demo_questions_prefer_the_requested_language(tmp_path):
 
 def test_eval_files_are_valid():
     files = [APP_DIR / "eval" / "questions.jsonl", APP_DIR / "eval" / "demo-questions.jsonl"]
-    result = subprocess.run([sys.executable, str(APP_DIR / "tools" / "validate_eval.py"), *map(str, files)],
-                            capture_output=True, text=True)
+    result = subprocess.run(
+        [sys.executable, str(APP_DIR / "tools" / "validate_eval.py"), *map(str, files)], capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stdout

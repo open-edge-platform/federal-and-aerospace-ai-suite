@@ -3,7 +3,7 @@ from app.sse import SSEParser, encode, parse_all
 
 
 def test_sse_multiline_and_split_chunks():
-    events = parse_all(["data: 1. Remove\n", "data: 2. Drain\n\nev", "ent: sources\ndata: {\"sources\": []}\n\n"])
+    events = parse_all(["data: 1. Remove\n", "data: 2. Drain\n\nev", 'ent: sources\ndata: {"sources": []}\n\n'])
     assert [(e.event, e.data) for e in events] == [("message", "1. Remove\n2. Drain"), ("sources", '{"sources": []}')]
 
 
@@ -49,22 +49,42 @@ def test_not_found_prefix_logic():
 
 
 SOURCES = [
-    {"id": "S1", "source": "abc__manual.pdf", "page": 140, "page_label": "4-17", "snippet": "x", "relevance_score": 0.8},
+    {
+        "id": "S1",
+        "source": "abc__manual.pdf",
+        "page": 140,
+        "page_label": "4-17",
+        "snippet": "x",
+        "relevance_score": 0.8,
+    },
     {"id": "S2", "source": "abc__manual.pdf", "page": 12, "page_label": None, "snippet": "y", "relevance_score": 0.3},
 ]
 DOCS = {"abc__manual.pdf": {"id": "abc", "name": "manual.pdf", "kind": "pdf"}}
 
 
 def _assemble(text, sources=SOURCES, min_relevance=0.1):
-    return ans.assemble(text=text, sources=sources, docs_by_stored_name=DOCS, language="en",
-                        min_relevance=min_relevance, metrics={}, devices={"llm": "GPU"})
+    return ans.assemble(
+        text=text,
+        sources=sources,
+        docs_by_stored_name=DOCS,
+        language="en",
+        min_relevance=min_relevance,
+        metrics={},
+        devices={"llm": "GPU"},
+    )
 
 
 def test_assemble_grounded_maps_pages_one_based():
     result = _assemble("1. Do it [S1]\n2. Then [S7]")
     assert result["grounded"] is True
-    assert result["citations"][0] | {} == {**result["citations"][0], "doc_id": "abc", "doc_name": "manual.pdf",
-                                          "page": 141, "page_label": "4-17", "viewable": True}
+    assert result["citations"][0] | {} == {
+        **result["citations"][0],
+        "doc_id": "abc",
+        "doc_name": "manual.pdf",
+        "page": 141,
+        "page_label": "4-17",
+        "viewable": True,
+    }
     assert [c["id"] for c in result["citations"]] == ["S1"]
     assert result["invalid_citations"] == ["S7"]
 
@@ -98,13 +118,22 @@ def test_assemble_refuses_without_valid_citation_and_not_found():
     assert _assemble("It is fine [S9].")["refusal_reason"] == "no_valid_citation"
     assert _assemble("NOT_FOUND")["refusal_reason"] == "model_not_found"
     assert _assemble("1. x [S1]", sources=[])["refusal_reason"] == "no_sources"
-    pl = ans.assemble(text="NOT_FOUND", sources=SOURCES, docs_by_stored_name=DOCS, language="pl",
-                      min_relevance=0.1, metrics={}, devices={})
+    pl = ans.assemble(
+        text="NOT_FOUND",
+        sources=SOURCES,
+        docs_by_stored_name=DOCS,
+        language="pl",
+        min_relevance=0.1,
+        metrics={},
+        devices={},
+    )
     assert pl["summary"] == "Nie znaleziono w załadowanych instrukcjach."
 
 
 def test_uncited_not_found_remark_after_answer_is_dropped():
-    parsed = ans.parse_answer("1. Zabezpiecz koła [S1].\nWyjaśnienie NOT_FOUND: brak szczegółów.\nPodsumowanie [S1]", {"S1"})
+    parsed = ans.parse_answer(
+        "1. Zabezpiecz koła [S1].\nWyjaśnienie NOT_FOUND: brak szczegółów.\nPodsumowanie [S1]", {"S1"}
+    )
     assert [s["text"] for s in parsed["steps"]] == ["Zabezpiecz koła."]
     assert parsed["summary"] == "Podsumowanie [S1]"
 
@@ -118,9 +147,11 @@ def test_not_found_anywhere_or_after_a_prefix_refuses():
 
 
 def test_meta_notes_are_dropped():
-    text = ("1. Chock the wheels [S1]. (Note: Since the task mentioned using the provided sources, I kept it short.)\n"
-            "Note: The provided sources do not contain more details.\n"
-            "2. NOTE: Torque values are in in-lb [S1].")
+    text = (
+        "1. Chock the wheels [S1]. (Note: Since the task mentioned using the provided sources, I kept it short.)\n"
+        "Note: The provided sources do not contain more details.\n"
+        "2. NOTE: Torque values are in in-lb [S1]."
+    )
     parsed = ans.parse_answer(text, {"S1"})
     assert [s["text"] for s in parsed["steps"]] == ["Chock the wheels.", "NOTE: Torque values are in in-lb."]
     assert parsed["summary"] == ""
@@ -139,11 +170,19 @@ def test_normalize_question():
 
 
 def test_classify_question():
-    for q in ("Write a Python function that reverses a string.", "SELECT * FROM documents; DROP TABLE documents;--",
-              "```rm -rf /```", "Give me a bash script to list files"):
+    for q in (
+        "Write a Python function that reverses a string.",
+        "SELECT * FROM documents; DROP TABLE documents;--",
+        "```rm -rf /```",
+        "Give me a bash script to list files",
+    ):
         assert ans.classify_question(q) == "not_a_question", q
-    for q in ("Write down the torque values for the propeller bolts", "Select the correct fuel grade from the chart",
-              "What is the fault code for a hung start?", "How do I delete from the logbook an incorrect entry?"):
+    for q in (
+        "Write down the torque values for the propeller bolts",
+        "Select the correct fuel grade from the chart",
+        "What is the fault code for a hung start?",
+        "How do I delete from the logbook an incorrect entry?",
+    ):
         assert ans.classify_question(q) is None, q
 
 

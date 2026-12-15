@@ -23,6 +23,7 @@ sys.path.insert(0, str(BACKEND))
 
 # --- documents ----------------------------------------------------------------
 
+
 def make_pdf(pages: int = 3, text: bool = True, words: str = "Remove the cowling and inspect the firewall") -> bytes:
     """Minimal valid PDF with one text line per page (or blank pages)."""
     objects: list[bytes] = []
@@ -32,8 +33,10 @@ def make_pdf(pages: int = 3, text: bool = True, words: str = "Remove the cowling
     objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
     for i in range(pages):
         content = f"BT /F1 12 Tf 72 720 Td ({words} page {i + 1}) Tj ET".encode() if text else b""
-        objects.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> "
-                       f"/Contents {5 + 2 * i} 0 R >>".encode())
+        objects.append(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> "
+            f"/Contents {5 + 2 * i} 0 R >>".encode()
+        )
         objects.append(b"<< /Length %d >>\nstream\n" % len(content) + content + b"\nendstream")
     out = io.BytesIO()
     out.write(b"%PDF-1.4\n")
@@ -53,13 +56,16 @@ def make_docx(text: str = "Torque the bolts to 25 in-lb.", pages: int | None = 2
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as zf:
         zf.writestr("[Content_Types].xml", "<Types/>")
-        zf.writestr("word/document.xml", f"<w:document><w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>")
+        zf.writestr(
+            "word/document.xml", f"<w:document><w:body><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:body></w:document>"
+        )
         if pages:
             zf.writestr("docProps/app.xml", f"<Properties><Pages>{pages}</Pages></Properties>")
     return buf.getvalue()
 
 
 # --- fakes ----------------------------------------------------------------------
+
 
 class FakeChatqna:
     def __init__(self, config_dir: Path):
@@ -70,7 +76,9 @@ class FakeChatqna:
         self.restarts = 0
         self.fail_start_if = None  # callable(config) -> bool
         self.status = "running"
-        self.answer = "1. Remove the cowling [S1].\n2. WARNING: Disconnect the battery first [S2].\n3. Inspect the firewall [S1]."
+        self.answer = (
+            "1. Remove the cowling [S1].\n2. WARNING: Disconnect the battery first [S2].\n3. Inspect the firewall [S1]."
+        )
         self.top_score = 0.9
         self.sources_first = False  # chatqna-core patch 0002 order
         self.chat_calls = 0
@@ -123,8 +131,16 @@ class FakeChatqna:
     def sources(self) -> list[dict]:
         out = []
         for n, name in enumerate(self.docs[:2], start=1):
-            out.append({"id": f"S{n}", "source": name, "page": 2 + n, "page_label": f"8-{n}",
-                        "snippet": "snippet text", "relevance_score": self.top_score / n})
+            out.append(
+                {
+                    "id": f"S{n}",
+                    "source": name,
+                    "page": 2 + n,
+                    "page_label": f"8-{n}",
+                    "snippet": "snippet text",
+                    "relevance_score": self.top_score / n,
+                }
+            )
         return out
 
     def handler(self, request: httpx.Request) -> httpx.Response:
@@ -168,7 +184,7 @@ class FakeChatqna:
         body = request.read()
         marker = b'filename="'
         start = body.index(marker) + len(marker)
-        name = body[start:body.index(b'"', start)].decode()
+        name = body[start : body.index(b'"', start)].decode()
         self.docs.append(name)
         self.uploads += 1
         self._save_index()
@@ -184,9 +200,19 @@ class FakeChatqna:
             self.restart()
             return httpx.Response(204)
         if request.url.path.endswith("/json"):
-            return httpx.Response(200, json={"State": {"Status": self.status, "Running": self.status == "running",
-                                                        "Restarting": False, "ExitCode": 0 if self.healthy else 1,
-                                                        "StartedAt": self.started_at, "OOMKilled": False}})
+            return httpx.Response(
+                200,
+                json={
+                    "State": {
+                        "Status": self.status,
+                        "Running": self.status == "running",
+                        "Restarting": False,
+                        "ExitCode": 0 if self.healthy else 1,
+                        "StartedAt": self.started_at,
+                        "OOMKilled": False,
+                    }
+                },
+            )
         return httpx.Response(403)
 
 
@@ -194,18 +220,33 @@ def metrics_payload(now: float | None = None, **overrides) -> dict:
     ts = int((now or time.time()) * 1e9)
 
     def s(name, value, **tags):
-        return {f"{name}{{{','.join(f'{k}={v}' for k, v in sorted(tags.items()))}}}":
-                {"name": name, "tags": {"host": "doc-assistant", **tags}, "fields": {"value": value}, "timestamp": ts}}
+        return {
+            f"{name}{{{','.join(f'{k}={v}' for k, v in sorted(tags.items()))}}}": {
+                "name": name,
+                "tags": {"host": "doc-assistant", **tags},
+                "fields": {"value": value},
+                "timestamp": ts,
+            }
+        }
 
     series = {}
     for item in (
-        s("cpu_usage_user", 12.5, cpu="cpu-total"), s("cpu_usage_system", 3.5, cpu="cpu-total"),
-        s("cpu_usage_idle", 84.0, cpu="cpu-total"), s("cpu_frequency_avg_frequency_hz", 3.1e9),
-        s("temp_temp", 55.0, sensor="coretemp_package_id_0"), s("mem_used", 8 * 2**30), s("mem_total", 32 * 2**30),
-        s("mem_used_percent", 25.0), s("gpu_engine_usage_usage", 40.0, engine="rcs"),
-        s("gpu_engine_usage_usage", 70.0, engine="ccs"), s("gpu_frequency_cur_freq_hz", 2.05e9, type="cur_freq"),
-        s("gpu_power_power_w", 9.5, type="gpu_cur_power"), s("gpu_power_power_w", 21.0, type="pkg_cur_power"),
-        s("npu_utilization", 0.0), s("npu_power_w", -1), s("npu_frequency_hz", 1.85e9),
+        s("cpu_usage_user", 12.5, cpu="cpu-total"),
+        s("cpu_usage_system", 3.5, cpu="cpu-total"),
+        s("cpu_usage_idle", 84.0, cpu="cpu-total"),
+        s("cpu_frequency_avg_frequency_hz", 3.1e9),
+        s("temp_temp", 55.0, sensor="coretemp_package_id_0"),
+        s("mem_used", 8 * 2**30),
+        s("mem_total", 32 * 2**30),
+        s("mem_used_percent", 25.0),
+        s("gpu_engine_usage_usage", 40.0, engine="rcs"),
+        s("gpu_engine_usage_usage", 70.0, engine="ccs"),
+        s("gpu_frequency_cur_freq_hz", 2.05e9, type="cur_freq"),
+        s("gpu_power_power_w", 9.5, type="gpu_cur_power"),
+        s("gpu_power_power_w", 21.0, type="pkg_cur_power"),
+        s("npu_utilization", 0.0),
+        s("npu_power_w", -1),
+        s("npu_frequency_hz", 1.85e9),
     ):
         series.update(item)
     series.update(overrides)
@@ -228,6 +269,7 @@ class FakeMetrics:
 
 # --- app fixtures -------------------------------------------------------------
 
+
 def seed_model(cache: Path, model_id: str, npu: bool = False) -> None:
     """Marks a model as installed the way `make prereq` leaves it (HF snapshot ref + OpenVINO IR).
 
@@ -237,12 +279,14 @@ def seed_model(cache: Path, model_id: str, npu: bool = False) -> None:
     (cache / model_id / "openvino_model.xml").write_text("<xml/>")
     if npu:
         from app.settings import NPU_EXPORT_DIR, NPU_EXPORT_FILES
+
         (cache / model_id / NPU_EXPORT_DIR).mkdir(exist_ok=True)
         for name in NPU_EXPORT_FILES:
             (cache / model_id / NPU_EXPORT_DIR / name).write_text("x")
     ref = cache / ("models--" + model_id.replace("/", "--")) / "refs" / "main"
     ref.parent.mkdir(parents=True, exist_ok=True)
     ref.write_text("0" * 40)
+
 
 @pytest.fixture
 def paths(tmp_path, monkeypatch):

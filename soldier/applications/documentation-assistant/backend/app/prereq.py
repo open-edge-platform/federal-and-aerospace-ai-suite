@@ -56,12 +56,14 @@ def render_nodes(sys_root: Path = Path("/sys"), dev_root: Path = Path("/dev")) -
     for node in sorted((sys_root / "class" / "drm").glob("renderD*")):
         device = node / "device"
         driver = device / "driver"
-        nodes.append({
-            "node": str(dev_root / "dri" / node.name),
-            "present": (dev_root / "dri" / node.name).exists(),
-            "vendor": _read(device / "vendor"),
-            "driver": os.path.basename(os.readlink(driver)) if driver.is_symlink() else None,
-        })
+        nodes.append(
+            {
+                "node": str(dev_root / "dri" / node.name),
+                "present": (dev_root / "dri" / node.name).exists(),
+                "vendor": _read(device / "vendor"),
+                "driver": os.path.basename(os.readlink(driver)) if driver.is_symlink() else None,
+            }
+        )
     return nodes
 
 
@@ -69,11 +71,13 @@ def accel_nodes(sys_root: Path = Path("/sys"), dev_root: Path = Path("/dev")) ->
     nodes = []
     for node in sorted((sys_root / "class" / "accel").glob("accel*")):
         driver = node / "device" / "driver"
-        nodes.append({
-            "node": str(dev_root / "accel" / node.name),
-            "present": (dev_root / "accel" / node.name).exists(),
-            "driver": os.path.basename(os.readlink(driver)) if driver.is_symlink() else None,
-        })
+        nodes.append(
+            {
+                "node": str(dev_root / "accel" / node.name),
+                "present": (dev_root / "accel" / node.name).exists(),
+                "driver": os.path.basename(os.readlink(driver)) if driver.is_symlink() else None,
+            }
+        )
     return nodes
 
 
@@ -82,28 +86,51 @@ def check_gpu(sys_root: Path = Path("/sys"), dev_root: Path = Path("/dev")) -> C
     intel = [n for n in nodes if n["vendor"] == INTEL_VENDOR and n["driver"] in ("xe", "i915")]
     if intel:
         n = intel[0]
-        return Check("gpu", "Intel GPU (render node, xe/i915 driver)", OK, f"{n['node']} driver={n['driver']}",
-                     blocking=False, data={"nodes": nodes})
-    detail = "no Intel render node" + (f" (found: {', '.join(n['node'] + ' ' + str(n['driver']) for n in nodes)})" if nodes else "")
-    return Check("gpu", "Intel GPU (render node, xe/i915 driver)", WARN, detail,
-                 "Install the Intel GPU driver (xe or i915). Without it only CPU placements are offered.",
-                 blocking=False, data={"nodes": nodes})
+        return Check(
+            "gpu",
+            "Intel GPU (render node, xe/i915 driver)",
+            OK,
+            f"{n['node']} driver={n['driver']}",
+            blocking=False,
+            data={"nodes": nodes},
+        )
+    detail = "no Intel render node" + (
+        f" (found: {', '.join(n['node'] + ' ' + str(n['driver']) for n in nodes)})" if nodes else ""
+    )
+    return Check(
+        "gpu",
+        "Intel GPU (render node, xe/i915 driver)",
+        WARN,
+        detail,
+        "Install the Intel GPU driver (xe or i915). Without it only CPU placements are offered.",
+        blocking=False,
+        data={"nodes": nodes},
+    )
 
 
 def check_npu(sys_root: Path = Path("/sys"), dev_root: Path = Path("/dev")) -> Check:
     nodes = accel_nodes(sys_root, dev_root)
     vpu = [n for n in nodes if n["driver"] == "intel_vpu"]
     if vpu:
-        return Check("npu", "Intel NPU (/dev/accel, intel_vpu driver)", OK, vpu[0]["node"], blocking=False,
-                     data={"nodes": nodes})
-    return Check("npu", "Intel NPU (/dev/accel, intel_vpu driver)", INFO,
-                 "not found; models run on GPU or CPU",
-                 "Use a kernel with the intel_vpu driver (Ubuntu 24.04 HWE) to offer NPU placements.", blocking=False,
-                 data={"nodes": nodes})
+        return Check(
+            "npu", "Intel NPU (/dev/accel, intel_vpu driver)", OK, vpu[0]["node"], blocking=False, data={"nodes": nodes}
+        )
+    return Check(
+        "npu",
+        "Intel NPU (/dev/accel, intel_vpu driver)",
+        INFO,
+        "not found; models run on GPU or CPU",
+        "Use a kernel with the intel_vpu driver (Ubuntu 24.04 HWE) to offer NPU placements.",
+        blocking=False,
+        data={"nodes": nodes},
+    )
 
 
-DEFAULT_DEVICE_KEYS = {"llm": "DEFAULT_LLM_DEVICE", "embedding": "DEFAULT_EMBEDDING_DEVICE",
-                       "reranker": "DEFAULT_RERANKER_DEVICE"}
+DEFAULT_DEVICE_KEYS = {
+    "llm": "DEFAULT_LLM_DEVICE",
+    "embedding": "DEFAULT_EMBEDDING_DEVICE",
+    "reranker": "DEFAULT_RERANKER_DEVICE",
+}
 
 
 def check_default_devices(env: dict, gpu: bool, npu: bool) -> Check:
@@ -113,12 +140,16 @@ def check_default_devices(env: dict, gpu: bool, npu: bool) -> Check:
     missing = {stage: d for stage, d in defaults.items() if d and d not in present}
     detail = ", ".join(f"{stage} {d or 'default'}" for stage, d in defaults.items())
     if missing:
-        return Check("default_devices", "Default model placement", WARN,
-                     f"{detail}; not present: {', '.join(sorted(set(missing.values())))}",
-                     "Remove the DEFAULT_*_DEVICE lines from .env and run `make prereq` to detect again",
-                     blocking=False, data={"defaults": defaults})
-    return Check("default_devices", "Default model placement", OK, detail, blocking=False,
-                 data={"defaults": defaults})
+        return Check(
+            "default_devices",
+            "Default model placement",
+            WARN,
+            f"{detail}; not present: {', '.join(sorted(set(missing.values())))}",
+            "Remove the DEFAULT_*_DEVICE lines from .env and run `make prereq` to detect again",
+            blocking=False,
+            data={"defaults": defaults},
+        )
+    return Check("default_devices", "Default model placement", OK, detail, blocking=False, data={"defaults": defaults})
 
 
 def check_render_gid(env: dict, dev_root: Path = Path("/dev")) -> Check:
@@ -129,17 +160,28 @@ def check_render_gid(env: dict, dev_root: Path = Path("/dev")) -> Check:
     configured = env.get("RENDER_GID")
     if configured == gid:
         return Check("render_gid", "Render group for containers", OK, f"gid {gid}", blocking=False)
-    return Check("render_gid", "Render group for containers", WARN,
-                 f".env RENDER_GID={configured!r}, {nodes[0]} group is {gid}",
-                 "Run `make prereq` to regenerate .env", blocking=False)
+    return Check(
+        "render_gid",
+        "Render group for containers",
+        WARN,
+        f".env RENDER_GID={configured!r}, {nodes[0]} group is {gid}",
+        "Run `make prereq` to regenerate .env",
+        blocking=False,
+    )
 
 
 def check_memory(min_gb: float = 12.0, ok_gb: float = 16.0) -> Check:
     gb = _mem_total_gb()
     status = OK if gb >= ok_gb else WARN if gb >= min_gb else FAIL
-    return Check("memory", "Memory", status, f"{gb:.1f} GB total",
-                 "" if status == OK else f"At least {ok_gb:.0f} GB recommended for Phi-3.5-mini INT8 + embedding",
-                 blocking=status == FAIL, data={"total_gb": round(gb, 1)})
+    return Check(
+        "memory",
+        "Memory",
+        status,
+        f"{gb:.1f} GB total",
+        "" if status == OK else f"At least {ok_gb:.0f} GB recommended for Phi-3.5-mini INT8 + embedding",
+        blocking=status == FAIL,
+        data={"total_gb": round(gb, 1)},
+    )
 
 
 def check_disk(path: Path, min_gb: float = 3.0, ok_gb: float = 10.0) -> Check:
@@ -148,9 +190,15 @@ def check_disk(path: Path, min_gb: float = 3.0, ok_gb: float = 10.0) -> Check:
         probe = probe.parent
     free = shutil.disk_usage(probe).free / 1024**3
     status = OK if free >= ok_gb else WARN if free >= min_gb else FAIL
-    return Check("disk", "Free disk space", status, f"{free:.1f} GB free at {path}",
-                 "" if status == OK else "Free disk space: uploads and indexes need room", blocking=status == FAIL,
-                 data={"free_gb": round(free, 1)})
+    return Check(
+        "disk",
+        "Free disk space",
+        status,
+        f"{free:.1f} GB free at {path}",
+        "" if status == OK else "Free disk space: uploads and indexes need room",
+        blocking=status == FAIL,
+        data={"free_gb": round(free, 1)},
+    )
 
 
 def _hf_dir(cache: Path, model_id: str) -> Path:
@@ -159,8 +207,11 @@ def _hf_dir(cache: Path, model_id: str) -> Path:
 
 def check_models(cache: Path, lock_path: Path) -> list[Check]:
     if not lock_path.is_file():
-        return [Check("models", "Model cache", FAIL, f"{lock_path.name} not found",
-                      "Run `make prereq` (needs network once)")]
+        return [
+            Check(
+                "models", "Model cache", FAIL, f"{lock_path.name} not found", "Run `make prereq` (needs network once)"
+            )
+        ]
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     checks = []
     for m in lock.get("models", []):
@@ -173,66 +224,132 @@ def check_models(cache: Path, lock_path: Path) -> list[Check]:
         if ref is None or not converted.is_file():
             checks.append(Check(cid, f"Model {m['id']}", FAIL, "not in the model cache", "Run `make prereq`"))
         elif m.get("npu_files") and not npu_export.is_file():
-            checks.append(Check(cid, f"Model {m['id']}", FAIL, "NPU export (npu/) missing from the model cache",
-                                "Run `make prereq`"))
+            checks.append(
+                Check(
+                    cid, f"Model {m['id']}", FAIL, "NPU export (npu/) missing from the model cache", "Run `make prereq`"
+                )
+            )
         elif ref != m["revision"]:
-            checks.append(Check(cid, f"Model {m['id']}", FAIL, f"revision {ref[:12]} differs from lock {m['revision'][:12]}",
-                                "Run `make clean` and `make prereq` to re-seed the approved revision"))
+            checks.append(
+                Check(
+                    cid,
+                    f"Model {m['id']}",
+                    FAIL,
+                    f"revision {ref[:12]} differs from lock {m['revision'][:12]}",
+                    "Run `make clean` and `make prereq` to re-seed the approved revision",
+                )
+            )
         else:
             bin_path = converted.with_suffix(".bin")
             size = bin_path.stat().st_size if bin_path.is_file() else 0
             expected = m.get("files", {}).get("openvino_model.bin", {}).get("bytes")
             if expected and expected != size:
-                checks.append(Check(cid, f"Model {m['id']}", FAIL, "converted model size differs from lock",
-                                    "Run `make clean` and `make prereq`"))
+                checks.append(
+                    Check(
+                        cid,
+                        f"Model {m['id']}",
+                        FAIL,
+                        "converted model size differs from lock",
+                        "Run `make clean` and `make prereq`",
+                    )
+                )
             else:
                 npu = ", NPU export" if m.get("npu_files") else ""
-                checks.append(Check(cid, f"Model {m['id']}", OK, f"revision {ref[:12]}, {size / 1024**3:.2f} GB{npu}",
-                                    data={"revision": ref}))
+                checks.append(
+                    Check(
+                        cid,
+                        f"Model {m['id']}",
+                        OK,
+                        f"revision {ref[:12]}, {size / 1024**3:.2f} GB{npu}",
+                        data={"revision": ref},
+                    )
+                )
     return checks
 
 
 def check_network() -> Check:
     lines = (_read(Path("/proc/net/route")) or "").splitlines()[1:]
     has_default = any(line.split()[1] == "00000000" for line in lines if len(line.split()) > 1)
-    return Check("network", "Network", INFO,
-                 "default route present (not needed at runtime)" if has_default else "offline (supported)",
-                 blocking=False, data={"default_route": has_default})
+    return Check(
+        "network",
+        "Network",
+        INFO,
+        "default route present (not needed at runtime)" if has_default else "offline (supported)",
+        blocking=False,
+        data={"default_route": has_default},
+    )
 
 
 def check_docker(images: list[str]) -> list[Check]:
     docker = shutil.which("docker")
     if not docker:
-        return [Check("docker", "Docker Engine", FAIL, "docker CLI not found", "Install Docker Engine and the compose plugin")]
+        return [
+            Check(
+                "docker", "Docker Engine", FAIL, "docker CLI not found", "Install Docker Engine and the compose plugin"
+            )
+        ]
     try:
-        out = subprocess.run([docker, "version", "--format", "{{.Server.Version}}"], capture_output=True, text=True,
-                             timeout=15, check=False)
+        out = subprocess.run(
+            [docker, "version", "--format", "{{.Server.Version}}"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
     except subprocess.TimeoutExpired:
         return [Check("docker", "Docker Engine", FAIL, "Docker did not respond", "Start the Docker daemon")]
     except OSError:
         return [Check("docker", "Docker Engine", FAIL, "docker CLI could not be run", "Start the Docker daemon")]
     if out.returncode != 0:
-        return [Check("docker", "Docker Engine", FAIL, out.stderr.strip()[:200],
-                      "Start Docker and add your user to the docker group")]
+        return [
+            Check(
+                "docker",
+                "Docker Engine",
+                FAIL,
+                out.stderr.strip()[:200],
+                "Start Docker and add your user to the docker group",
+            )
+        ]
     checks = [Check("docker", "Docker Engine", OK, f"server {out.stdout.strip()}")]
-    compose = subprocess.run([docker, "compose", "version", "--short"], capture_output=True, text=True, timeout=15, check=False)
-    checks.append(Check("compose", "Docker Compose plugin", OK if compose.returncode == 0 else FAIL,
-                        compose.stdout.strip() or compose.stderr.strip()[:200], "Install docker-compose-plugin"))
+    compose = subprocess.run(
+        [docker, "compose", "version", "--short"], capture_output=True, text=True, timeout=15, check=False
+    )
+    checks.append(
+        Check(
+            "compose",
+            "Docker Compose plugin",
+            OK if compose.returncode == 0 else FAIL,
+            compose.stdout.strip() or compose.stderr.strip()[:200],
+            "Install docker-compose-plugin",
+        )
+    )
     missing = []
     for image in images:
-        res = subprocess.run([docker, "image", "inspect", "--format", "{{.Id}}", image], capture_output=True, text=True,
-                             timeout=15, check=False)
+        res = subprocess.run(
+            [docker, "image", "inspect", "--format", "{{.Id}}", image],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
         if res.returncode != 0:
             missing.append(image)
-    checks.append(Check("images", "Container images", FAIL if missing else OK,
-                        f"missing: {', '.join(missing)}" if missing else f"{len(images)} present",
-                        "Run `make prereq`" if missing else "", data={"missing": missing}))
+    checks.append(
+        Check(
+            "images",
+            "Container images",
+            FAIL if missing else OK,
+            f"missing: {', '.join(missing)}" if missing else f"{len(images)} present",
+            "Run `make prereq`" if missing else "",
+            data={"missing": missing},
+        )
+    )
     return checks
 
 
 def parse_env(path: Path) -> dict:
     env = {}
-    for line in (path.read_text(encoding="utf-8").splitlines() if path.is_file() else []):
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             key, _, value = line.partition("=")
@@ -255,18 +372,34 @@ def host_checks(app_dir: Path, data_dir: Path) -> list[Check]:
     images = [v for k, v in images_env.items() if k.endswith("_IMAGE") and k not in BUILD_ONLY_IMAGES]
     checks: list[Check] = []
     checks += check_docker(images)
-    checks.append(Check("env", "Generated .env", OK if env else FAIL, ".env present" if env else ".env missing",
-                        "" if env else "Run `make prereq`"))
+    checks.append(
+        Check(
+            "env",
+            "Generated .env",
+            OK if env else FAIL,
+            ".env present" if env else ".env missing",
+            "" if env else "Run `make prereq`",
+        )
+    )
     gpu = check_gpu()
     npu = check_npu()
     checks.append(gpu)
     checks.append(check_render_gid(env))
     checks.append(npu)
     checks.append(check_default_devices(env, gpu.status == OK, npu.status == OK))
-    checks += check_models(data_dir / "chatqna" / "model_cache", data_dir / "chatqna" / "model_cache" / "models.lock.json")
+    checks += check_models(
+        data_dir / "chatqna" / "model_cache", data_dir / "chatqna" / "model_cache" / "models.lock.json"
+    )
     config = data_dir / "chatqna" / "config" / "config.yaml"
-    checks.append(Check("chatqna_config", "chatqna-core config", OK if config.is_file() else FAIL,
-                        str(config.relative_to(app_dir)) if config.is_file() else "not rendered", "Run `make prereq`"))
+    checks.append(
+        Check(
+            "chatqna_config",
+            "chatqna-core config",
+            OK if config.is_file() else FAIL,
+            str(config.relative_to(app_dir)) if config.is_file() else "not rendered",
+            "Run `make prereq`",
+        )
+    )
     checks.append(check_memory())
     checks.append(check_disk(data_dir))
     checks.append(check_network())
@@ -297,6 +430,9 @@ def format_human(rep: dict) -> str:
         if c["status"] in (FAIL, WARN) and c["fix"]:
             lines.append(f"       fix: {c['fix']}")
     lines.append("")
-    lines.append("All required prerequisites are met." if rep["ok"] else
-                 f"Missing prerequisites: {', '.join(rep['blocking_failures'])}")
+    lines.append(
+        "All required prerequisites are met."
+        if rep["ok"]
+        else f"Missing prerequisites: {', '.join(rep['blocking_failures'])}"
+    )
     return "\n".join(lines)

@@ -44,10 +44,23 @@ SCRATCH_DIR = Path("/tmp/export_scratch")  # nosec B108
 # Never needed by the optimum export path; skipping them keeps the cache small and avoids
 # pulling artefacts that were not part of the review (for example pre-converted ONNX/OV files).
 IGNORE_PATTERNS = [
-    "*.onnx", "*.onnx_data", "onnx/*", "openvino/*", "*.h5", "*.msgpack", "*.ot", "*.gguf",
-    "flax_model*", "tf_model*", "rust_model*", "coreml/*", "*.tflite", "*.mlmodel",
+    "*.onnx",
+    "*.onnx_data",
+    "onnx/*",
+    "openvino/*",
+    "*.h5",
+    "*.msgpack",
+    "*.ot",
+    "*.gguf",
+    "flax_model*",
+    "tf_model*",
+    "rust_model*",
+    "coreml/*",
+    "*.tflite",
+    "*.mlmodel",
     # mistral-inference duplicate of the sharded HF weights
-    "consolidated.safetensors", "params.json",
+    "consolidated.safetensors",
+    "params.json",
 ]
 STAGE_TO_TYPE = {"embedding": "embedding", "reranker": "reranker", "llm": "llm"}
 NPU_DIR = "npu"
@@ -89,8 +102,7 @@ def download(model: dict) -> None:
         ignore += ["*.bin", "*.pt", "*.pth"]
     kept = [f for f in files if not any(fnmatch.fnmatch(f, p) for p in ignore)]
     log(f"{model_id}@{revision[:12]}: downloading {len(kept)} of {len(files)} files")
-    path = snapshot_download(repo_id=model_id, revision=revision, cache_dir=str(CACHE_DIR),
-                             ignore_patterns=ignore)
+    path = snapshot_download(repo_id=model_id, revision=revision, cache_dir=str(CACHE_DIR), ignore_patterns=ignore)
     refs = repo_dir(model_id) / "refs"
     refs.mkdir(parents=True, exist_ok=True)
     (refs / "main").write_text(revision)
@@ -109,15 +121,26 @@ def export(m: dict, target: Path, wc: dict, npu: bool = False) -> None:
     if not (hf / "config.json").is_file():
         export_model.extract_text_model(snapshot, hf)
     manifest = {"model_id": m["id"], "revision": m["revision"], "source": {"snapshot": snapshot.name}}
-    export_model.export_ov(hf, target, wc["mode"], int(wc["group_size"]), float(wc["ratio"]), manifest,
-                           bool(m["export"].get("greedy")), detokenizer=npu)
+    export_model.export_ov(
+        hf,
+        target,
+        wc["mode"],
+        int(wc["group_size"]),
+        float(wc["ratio"]),
+        manifest,
+        bool(m["export"].get("greedy")),
+        detokenizer=npu,
+    )
 
 
 def npu_llms(models_file: Path) -> set[str]:
     """LLM IDs whose NPU placement is not `unsupported` in xpu-matrix.yaml (next to models.yaml)."""
     matrix = yaml.safe_load((models_file.parent / "xpu-matrix.yaml").read_text(encoding="utf-8"))
-    return {mid for mid, cells in matrix.get("models", {}).items()
-            if cells.get("NPU", {}).get("status", "unsupported") != "unsupported"}
+    return {
+        mid
+        for mid, cells in matrix.get("models", {}).items()
+        if cells.get("NPU", {}).get("status", "unsupported") != "unsupported"
+    }
 
 
 def convert(models: list[dict], npu_ids: set[str] = frozenset()) -> None:
@@ -221,10 +244,24 @@ def main() -> int:
         hf_home.mkdir(exist_ok=True)
         if not (hf_home / "hub").exists():
             (hf_home / "hub").symlink_to(CACHE_DIR)
-        env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
-               "HF_HUB_CACHE": str(CACHE_DIR), "HF_HOME": str(hf_home)}
-        cmd = [sys.executable, __file__, "--phase", "convert", "--models-file", str(args.models_file),
-               "--extra", ",".join(m["id"] for m in models), *(["--npu"] if args.npu else [])]
+        env = {
+            **os.environ,
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+            "HF_HUB_CACHE": str(CACHE_DIR),
+            "HF_HOME": str(hf_home),
+        }
+        cmd = [
+            sys.executable,
+            __file__,
+            "--phase",
+            "convert",
+            "--models-file",
+            str(args.models_file),
+            "--extra",
+            ",".join(m["id"] for m in models),
+            *(["--npu"] if args.npu else []),
+        ]
         subprocess.run(cmd, env=env, check=True)
     log("done")
     return 0

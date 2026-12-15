@@ -39,8 +39,10 @@ class Demo:
         docs = []
         for d in manifest["documents"]:
             present = (self.demo_dir / d["file"]).is_file()
-            docs.append({k: d.get(k) for k in ("id", "title", "file", "pages", "bytes", "license", "corpus")}
-                        | {"present": present, "loaded": d["file"] in loaded})
+            docs.append(
+                {k: d.get(k) for k in ("id", "title", "file", "pages", "bytes", "license", "corpus")}
+                | {"present": present, "loaded": d["file"] in loaded}
+            )
         return {
             "available": bool(marker) and all(d["present"] for d in docs if d["id"] in marker.get("documents", [])),
             "prepared_at": marker.get("prepared_at") if marker else None,
@@ -69,8 +71,13 @@ class Demo:
                 doc = await self.library.add_file(tmp, d["file"], demo=True)
                 results.append({"id": d["id"], "status": "queued", "doc_id": doc["id"]})
             except LimitError as exc:
-                results.append({"id": d["id"], "status": "already_loaded" if exc.code == "duplicate" else "rejected",
-                                "reason": exc.as_dict()})
+                results.append(
+                    {
+                        "id": d["id"],
+                        "status": "already_loaded" if exc.code == "duplicate" else "rejected",
+                        "reason": exc.as_dict(),
+                    }
+                )
         return results
 
     def questions(self, language: str | None = None) -> list[dict]:
@@ -82,8 +89,17 @@ class Demo:
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
         def pick(lang: str | None) -> list[dict]:
-            return [{"id": q.get("id"), "question": q.get("question"), "language": q.get("lang", "en"),
-                     "doc": q.get("gold_doc"), "expected_pages": q.get("gold_pages", []), "type": q.get("answer_type")}
-                    for q in rows if lang is None or q.get("lang", "en") == lang]
+            return [
+                {
+                    "id": q.get("id"),
+                    "question": q.get("question"),
+                    "language": q.get("lang", "en"),
+                    "doc": q.get("gold_doc"),
+                    "expected_pages": q.get("gold_pages", []),
+                    "type": q.get("answer_type"),
+                }
+                for q in rows
+                if lang is None or q.get("lang", "en") == lang
+            ]
 
         return pick(language) or (pick("en") if language else [])

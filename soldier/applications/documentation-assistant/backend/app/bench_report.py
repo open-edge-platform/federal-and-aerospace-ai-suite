@@ -32,13 +32,27 @@ METRICS = {
 }
 PLATFORM = ["cpu_util_pct", "gpu_util_pct", "npu_util_pct", "cpu_power_w", "gpu_power_w", "npu_power_w", "mem_peak_gb"]
 STAGE_VIEW = {
-    "llm": {"columns": ["load_s", "ttft_p50_ms", "ttft_p95_ms", "tpot_p50_ms", "tokens_per_s_mean", "e2e_p50_ms",
-                        "completion_tokens_mean", "samples"],
-            "charts": ["tokens_per_s_mean", "ttft_p50_ms"]},
-    "embedding": {"columns": ["load_s", "index_s", "pages_per_s", "ttft_p50_ms", "e2e_p50_ms", "samples"],
-                  "charts": ["pages_per_s", "index_s"]},
-    "reranker": {"columns": ["load_s", "ttft_p50_ms", "ttft_p95_ms", "e2e_p50_ms", "samples"],
-                 "charts": ["ttft_p50_ms", "load_s"]},
+    "llm": {
+        "columns": [
+            "load_s",
+            "ttft_p50_ms",
+            "ttft_p95_ms",
+            "tpot_p50_ms",
+            "tokens_per_s_mean",
+            "e2e_p50_ms",
+            "completion_tokens_mean",
+            "samples",
+        ],
+        "charts": ["tokens_per_s_mean", "ttft_p50_ms"],
+    },
+    "embedding": {
+        "columns": ["load_s", "index_s", "pages_per_s", "ttft_p50_ms", "e2e_p50_ms", "samples"],
+        "charts": ["pages_per_s", "index_s"],
+    },
+    "reranker": {
+        "columns": ["load_s", "ttft_p50_ms", "ttft_p95_ms", "e2e_p50_ms", "samples"],
+        "charts": ["ttft_p50_ms", "load_s"],
+    },
 }
 CSV_COLUMNS = ["run_id", "stage", "model", "device", "status", "error", *METRICS, "token_count_method"]
 NOTES = [
@@ -99,17 +113,27 @@ def summary_rows(run: dict) -> list[tuple[str, str]]:
         ("Started", _when(run["created_at"])),
         ("Duration", _duration(run)),
         ("Status", run["status"] + (f" ({run['error']})" if run.get("error") else "")),
-        ("Preset", f"{run['preset']}: {len(workload.get('questions', []))} question(s) x {workload.get('reps')} rep(s), "
-                   f"{workload.get('warmup')} warmup"),
+        (
+            "Preset",
+            f"{run['preset']}: {len(workload.get('questions', []))} question(s) x {workload.get('reps')} rep(s), "
+            f"{workload.get('warmup')} warmup",
+        ),
         ("Corpus", f"{corpus.get('file')} ({corpus.get('pages')} pages, sha256 {str(corpus.get('sha256', ''))[:12]})"),
-        ("Saved settings", ", ".join(f"{STAGE_TITLES[s]} {base.get('models', {}).get(s)} on {base.get('devices', {}).get(s)}"
-                                     for s in STAGE_TITLES if s in base.get("models", {}))),
+        (
+            "Saved settings",
+            ", ".join(
+                f"{STAGE_TITLES[s]} {base.get('models', {}).get(s)} on {base.get('devices', {}).get(s)}"
+                for s in STAGE_TITLES
+                if s in base.get("models", {})
+            ),
+        ),
         ("Devices found", ", ".join(run.get("devices_available") or []) or "-"),
         ("App version", str(run.get("version", "-"))),
     ]
 
 
 # --- CSV -----------------------------------------------------------------------------
+
 
 def _cell(value):
     # Spreadsheets run cells starting with these as formulas.
@@ -134,12 +158,14 @@ def to_csv(run: dict) -> str:
 
 CSS = """
 :root{--ink:#14202e;--muted:#5b6b7d;--line:#d7dee6;--bar:#0b7fab;--best:#0a7d4f;--bg:#fff;--soft:#f3f6f9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1120px;margin:0 auto;padding:40px 32px 64px}
 h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:650}h2{font-size:20px;margin:40px 0 12px;font-weight:650}
 h3{font-size:14px;margin:20px 0 8px;font-weight:600;color:var(--muted)}
 .lede{color:var(--muted);margin:0 0 24px}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 24px;margin:0;padding:16px 20px;background:var(--soft);border-radius:6px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 24px;margin:0;padding:16px 20px;
+background:var(--soft);border-radius:6px}
 dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -154,8 +180,11 @@ ul.notes{color:var(--muted);padding-left:18px}footer{margin-top:40px;color:var(-
 
 
 def _bar_svg(jobs: list[dict], key: str) -> str:
-    rows = [(f"{j['model'].split('/')[-1]} on {j['device']}", j["metrics"].get(key)) for j in jobs
-            if j["status"] == "ok" and j["metrics"].get(key) is not None]
+    rows = [
+        (f"{j['model'].split('/')[-1]} on {j['device']}", j["metrics"].get(key))
+        for j in jobs
+        if j["status"] == "ok" and j["metrics"].get(key) is not None
+    ]
     if not rows:
         return ""
     name, unit, _, higher = METRICS[key]
@@ -163,10 +192,12 @@ def _bar_svg(jobs: list[dict], key: str) -> str:
     best_v = best(jobs, key)
     row_h, label_w, bar_w, value_w = 26, 210, 220, 80
     height = 24 + row_h * len(rows)
-    parts = [f'<svg role="img" viewBox="0 0 {label_w + bar_w + value_w} {height}" width="100%" '
-             f'aria-label="{html.escape(name)}">',
-             f'<text x="0" y="14" font-weight="600">{html.escape(name)}'
-             f'{" (" + html.escape(unit) + ")" if unit else ""}, {"higher" if higher else "lower"} is better</text>']
+    parts = [
+        f'<svg role="img" viewBox="0 0 {label_w + bar_w + value_w} {height}" width="100%" '
+        f'aria-label="{html.escape(name)}">',
+        f'<text x="0" y="14" font-weight="600">{html.escape(name)}'
+        f"{' (' + html.escape(unit) + ')' if unit else ''}, {'higher' if higher else 'lower'} is better</text>",
+    ]
     for i, (text, value) in enumerate(rows):
         y = 24 + i * row_h
         w = max(2, value / top * bar_w)
@@ -180,12 +211,15 @@ def _bar_svg(jobs: list[dict], key: str) -> str:
 
 def to_html(run: dict) -> str:
     e = html.escape
-    out = ["<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">",
-           "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
-           f"<title>Benchmark {e(run['id'][:8])}, {e(_when(run['created_at']))}</title><style>{CSS}</style></head><body><main>",
-           "<h1>Documentation Assistant benchmark</h1>",
-           f"<p class=\"lede\">{e(_when(run['created_at']))}, {e(run['preset'])} preset, "
-           f"{sum(1 for j in run['jobs'] if j['status'] == 'ok')} of {len(run['jobs'])} combinations completed</p><dl>"]
+    out = [
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        f"<title>Benchmark {e(run['id'][:8])}, {e(_when(run['created_at']))}</title>"
+        f"<style>{CSS}</style></head><body><main>",
+        "<h1>Documentation Assistant benchmark</h1>",
+        f'<p class="lede">{e(_when(run["created_at"]))}, {e(run["preset"])} preset, '
+        f"{sum(1 for j in run['jobs'] if j['status'] == 'ok')} of {len(run['jobs'])} combinations completed</p><dl>",
+    ]
     out += [f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in summary_rows(run)]
     out.append("</dl>")
     for stage, jobs in stage_jobs(run).items():
@@ -193,9 +227,9 @@ def to_html(run: dict) -> str:
         out.append(f"<h2>{e(STAGE_TITLES[stage])}</h2>")
         charts = "".join(_bar_svg(jobs, k) for k in view["charts"])
         if charts:
-            out.append(f"<div class=\"charts\">{charts}</div>")
+            out.append(f'<div class="charts">{charts}</div>')
         for title, cols in (("Results", view["columns"]), ("Platform during the job", PLATFORM)):
-            out.append(f"<h3>{e(title)}</h3><div class=\"scroll\"><table><thead><tr><th>Model</th><th>Device</th>")
+            out.append(f'<h3>{e(title)}</h3><div class="scroll"><table><thead><tr><th>Model</th><th>Device</th>')
             out += [f"<th>{e(label(k))}</th>" for k in cols]
             out.append("<th>Status</th></tr></thead><tbody>")
             bests = {k: best(jobs, k) for k in cols}
@@ -211,8 +245,10 @@ def to_html(run: dict) -> str:
                 status = j["status"] + (f": {j['error']}" if j.get("error") else "")
                 out.append(f"<td>{e(status)}</td></tr>")
             out.append("</tbody></table></div>")
-    out.append("<h2>Method</h2><ul class=\"notes\">")
+    out.append('<h2>Method</h2><ul class="notes">')
     out += [f"<li>{e(n)}</li>" for n in NOTES]
-    out.append(f"</ul><footer>Generated {e(_when(dt.datetime.now(dt.timezone.utc).timestamp()))}. "
-               f"Best values per stage are highlighted.</footer></main></body></html>")
+    out.append(
+        f"</ul><footer>Generated {e(_when(dt.datetime.now(dt.timezone.utc).timestamp()))}. "
+        f"Best values per stage are highlighted.</footer></main></body></html>"
+    )
     return "".join(out)

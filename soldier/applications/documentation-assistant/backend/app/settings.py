@@ -187,4 +187,3 @@ class SettingsStore:
     def save(self, merged: dict) -> None:
         overrides = {k: v for k, v in merged.items() if v != self.defaults.get(k)}
         self.db.set_json("settings", overrides)
-
