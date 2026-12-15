@@ -166,6 +166,9 @@ with the reason.
 
 ## Security
 
+- The application has no user accounts or authentication and is designed for a single-user,
+  offline device. Exposing it on another interface (`BIND_ADDRESS`) without an additional access
+  control in front of it is outside the supported configuration.
 - Only nginx publishes a port, bound to `127.0.0.1` by default. All other services are on
   internal networks.
 - The API accepts only IP addresses, `localhost` and the host names in `ALLOWED_HOSTS`, which
@@ -181,4 +184,4 @@ with the reason.
   is stored.
 
 See [Privacy and Data Handling](./privacy.md) for data handling and
-[SECURITY.md](../../SECURITY.md) for vulnerability reporting.
+[SECURITY.md](../../../../../SECURITY.md) for vulnerability reporting.

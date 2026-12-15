@@ -49,7 +49,7 @@ To reach the application over the network without a tunnel, set `BIND_ADDRESS=0.
 
 > [!WARNING]
 > The application has no login. Bind to an external address only on a trusted network or
-> behind an access control, and see [SECURITY.md](../../SECURITY.md).
+> behind an access control, and see [SECURITY.md](../../../../../SECURITY.md).
 
 ## Secure Configuration
 

@@ -12,7 +12,7 @@ terms govern your use of the third party programs as set forth in this
 This file must accompany every distribution of the software (source, container
 images and release archives). Generated 2026-12-14 from `backend/requirements.txt`,
 `ui/package-lock.json`, `config/images.env`, `config/models.yaml` and the Dockerfiles
-under `docker/`. The software itself is licensed under Apache-2.0 (see `LICENSE`).
+under `docker/`. The software itself is licensed under Apache-2.0 (see the repository `LICENSE`).
 
 Copyright and attribution notices of each component are retained in the
 component's own package (`*.dist-info/`, `node_modules/<pkg>/LICENSE`) inside

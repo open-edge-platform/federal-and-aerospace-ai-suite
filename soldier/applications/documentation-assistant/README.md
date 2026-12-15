@@ -144,8 +144,8 @@ make test-ui-layout  UI layout checks (Playwright)
 Demo handbooks: FAA maintenance handbooks, U.S. Government works (public domain), downloaded by
 `make demo-prereq` and not part of this repository.
 
-The application is licensed under [Apache 2.0](LICENSE); models are downloaded from their
+The application is licensed under [Apache 2.0](../../../LICENSE); models are downloaded from their
 publishers under their own licenses (see [Models](docs/user-guide/models.md)). See
-[CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) to report a
+[CONTRIBUTING.md](../../../CONTRIBUTING.md) for contributions and [SECURITY.md](../../../SECURITY.md) to report a
 vulnerability. The application is intended for reference and demonstration on a single-user,
 offline device, not for production environments.
