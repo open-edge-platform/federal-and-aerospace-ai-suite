@@ -64,7 +64,5 @@ See [scenescape-integration.md](docs/developer-guide/scenescape-integration.md) 
   deployment boundaries, security limitations, and verification.
 - [AprilTag alignment](docs/user-guide/apriltag-alignment.md): shared scene coordinates.
 - [Voice commands](docs/user-guide/voice-commands.md): command availability and limitations.
-- [Engineering handoff memory](docs/developer-guide/engineering-handoff-memory.md): code map,
-  implementation constraints, tests, and productization analysis.
 - [Map and scene architecture](docs/developer-guide/map-scene-architecture.md): current frame
   contract and floor one-shot lock.
