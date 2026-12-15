@@ -22,6 +22,10 @@ from handheld.ui.api_support import HeadlessBridge
 
 log = logging.getLogger(__name__)
 
+BIND_HOST = "127.0.0.1"  # change to "0.0.0.0" to listen on all interfaces
+HTTP_PORT = 0  # change to a specific port if needed (currently random)
+WEBSOCKET_PORT = 0  # change to a specific port if needed (currently random)
+
 
 class _WebSocketTransport(QWebChannelAbstractTransport):
     def __init__(self, websocket):
@@ -79,14 +83,12 @@ def main():
     manager = get_manager()
     bridge = _ApiBridge(manager)
 
-    bind_host = "0.0.0.0"
-    display_host = "localhost"
     websocket_server = QWebSocketServer(
         "Scenescape Handheld API",
         QWebSocketServer.SslMode.NonSecureMode,
     )
-    if not websocket_server.listen(QHostAddress(bind_host), 0):
-        raise RuntimeError(f"Cannot listen for API WebSockets on {bind_host}")
+    if not websocket_server.listen(QHostAddress(BIND_HOST), WEBSOCKET_PORT):
+        raise RuntimeError(f"Cannot listen for API WebSockets on {BIND_HOST}")
 
     def connect_websocket_clients():
         while websocket_server.hasPendingConnections():
@@ -108,8 +110,8 @@ def main():
 
     websocket_server.newConnection.connect(connect_websocket_clients)
     http_server = _create_file_server(
-        host=bind_host,
-        port=0,
+        host=BIND_HOST,
+        port=HTTP_PORT,
         rosbridge_enabled=False,
         webchannel_port=websocket_server.serverPort(),
     )
@@ -120,7 +122,7 @@ def main():
     websocket_server.originAuthenticationRequired.connect(authenticate_origin)
     http_thread = threading.Thread(target=http_server.serve_forever, daemon=True)
     http_thread.start()
-    url = f"http://{display_host}:{http_server.server_port}/index.html"
+    url = f"http://{BIND_HOST}:{http_server.server_port}/index.html"
     print(f"Open in a web browser: {url}", flush=True)
 
     try:

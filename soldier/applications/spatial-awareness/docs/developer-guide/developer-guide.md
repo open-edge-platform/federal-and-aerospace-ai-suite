@@ -15,6 +15,8 @@ operations use the existing backend and normal
 
 This local development server does not support ROS, SLAM, live mapping, detection, or voice control.
 
+By default API listens only on localhost on a random port. Edit `BIND_HOST`, `HTTP_PORT` in [api_server.py](../../handheld/ui/api_server.py) to set desired values.
+
 ## Quality Tool Make Targets
 
 Use following targets for source code formatting, linting, Software Composition Analysis (SCA) and Static Application Security Testing (SAST)
