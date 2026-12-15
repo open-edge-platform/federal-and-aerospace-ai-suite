@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Install Documentation Assistant
+# Install the Application
 
 This guide provides instructions on how to deploy the Handheld User Documentation Assistant on
 a local machine. Installation needs network access once. After that, the application runs
@@ -44,7 +44,10 @@ make run           # prints the URL, by default http://127.0.0.1:8090
 1. **Host setup** (`scripts/host-setup.sh`) — installs `ca-certificates curl gnupg make python3`,
    Docker Engine with the Compose plugin, and adds your user to the `docker` group and to the
    groups that own `/dev/dri/renderD*` and `/dev/accel/accel*`. With `https_proxy` set, a Docker
-   daemon proxy drop-in is written on a fresh install.
+   daemon proxy drop-in is written on a fresh install. Membership of the `docker` group is
+   equivalent to root access on the host: any process of that user can start privileged
+   containers. Use a dedicated device account, and remove the user from the group
+   (`sudo gpasswd -d $USER docker`) if the application is uninstalled.
 2. **Images** — pulls the pinned base images and builds the application images.
 3. **Models** — downloads the approved models at pinned revisions (`config/models.yaml`) and
    converts them to OpenVINO IR:
@@ -64,7 +67,7 @@ make run           # prints the URL, by default http://127.0.0.1:8090
 5. **Warm-up** — starts Chat Q&A Core once with these devices and stops it when it is ready.
    The compiled models are kept in `data/chatqna/model_cache/`, so the first `make run` does not
    compile them again. This matters most on the NPU.
-6. **Launcher** — installs the **Documentation Assistant** desktop entry
+6. **Launcher** — installs the **Handheld User Documentation Assistant** desktop entry
    (`scripts/launch.sh`).
 
 > [!NOTE]

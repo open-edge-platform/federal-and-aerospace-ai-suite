@@ -171,7 +171,7 @@ if [[ $EUID -ne 0 ]]; then
   cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Documentation Assistant
+Name=Handheld User Documentation Assistant
 Comment=Offline repair-manual assistant (kiosk)
 Exec="$APP_DIR/scripts/launch.sh"
 Icon=$APP_DIR/ui/public/icon.svg
@@ -180,4 +180,4 @@ Categories=Utility;Documentation;
 EOF
   log "desktop launcher: $DESKTOP_FILE"
 fi
-log "done. Start with: make run (or the Documentation Assistant launcher)"
+log "done. Start with: make run (or the Handheld User Documentation Assistant launcher)"

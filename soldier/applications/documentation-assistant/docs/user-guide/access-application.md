@@ -20,7 +20,7 @@ does not provide authentication or authorization.
 
 ## Kiosk Launcher
 
-`make prereq` installs a **Documentation Assistant** entry in the desktop app menu. The
+`make prereq` installs a **Handheld User Documentation Assistant** entry in the desktop app menu. The
 launcher (`scripts/launch.sh`) starts the application if needed and opens the UI full screen in
 kiosk mode, in Chromium, Chrome, or Edge, else Firefox. Leave kiosk mode with Alt+F4.
 

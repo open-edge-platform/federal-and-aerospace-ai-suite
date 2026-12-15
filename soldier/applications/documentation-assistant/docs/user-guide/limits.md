@@ -35,7 +35,7 @@ Every size or count rejection names the limit and its current value.
 
 - **Text only.** Figures and diagrams are not extracted or returned. Citations are page-level;
   the page viewer shows the figures on the cited page.
-- **Answers wait for indexing.** chatqna-core indexes and answers in one process. While a large
+- **Answers wait for indexing.** Chat Q&A Core indexes and answers in one process. While a large
   manual is being indexed, questions wait; the Ask page shows the document and an estimate.
 - **Indexing time.** Indexing 677 pages takes about 2 minutes with the embedding on the NPU of an
   Intel Core Ultra 7 356H, and about 7.5 minutes on its CPU. The index is kept on disk. The
@@ -45,7 +45,7 @@ Every size or count rejection names the limit and its current value.
   at most three passages.
 - **Not every line has a page reference.** Small models leave about 1 step in 10 without a
   citation. The Ask page then says "Some lines have no page reference; check the sources". The
-  backend never invents a citation.
+  Backend never invents a citation.
 - **Out-of-corpus refusals take as long as an answer.** The relevance score is available only
   after generation.
 - **Token counts** in the metrics panel come from running the model tokenizer on the streamed
@@ -63,7 +63,7 @@ Every size or count rejection names the limit and its current value.
     Phi-3.5-mini also garbles spans in long prompts. Check the cited pages.
   - The 7B models (`Intel/neural-chat-7b-v3-3`, `mistralai/Mistral-7B-Instruct-v0.3`) need more
     memory on the NPU; use them on devices with 32 GB.
-- **One NPU job at a time.** chatqna-core runs NPU jobs one after the other. With the LLM on the
+- **One NPU job at a time.** Chat Q&A Core runs NPU jobs one after the other. With the LLM on the
   NPU, retrieval for another question waits until the current answer is finished.
 - **Placements.** Every model and device placement has the status `expected`. Validation on a
   target device promotes it to `validated` (see [Models](./models.md)).

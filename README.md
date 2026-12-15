@@ -16,6 +16,16 @@ acceleration capabilities. See [Infrastructure Setup](handheld-multi-modal/docs/
 
 See [`handheld-multi-modal/`](handheld-multi-modal/README.md).
 
+### Handheld User Documentation Assistant
+
+The Handheld User Documentation Assistant is an offline assistant for maintenance manuals on
+Intel® Core™ Ultra handheld devices. A field technician uploads repair manuals and asks
+questions in plain language; the answers are numbered procedure steps with page citations. It is
+built on the Open Edge Platform Chat Q&A Core and Metrics Manager microservices, and every model
+runs on the device, on the CPU, GPU or NPU.
+
+See [`soldier/applications/documentation-assistant/`](soldier/applications/documentation-assistant/README.md).
+
 ### Deterministic Threat Detection (Preview)
 
 [Deterministic Threat Detection](deterministic-threat-detection) : A sample application that showcases Time-Sensitive Networking (TSN) to enable deterministic, low-latency transmission of AI-processed video and sensor data alongside best-effort traffic on a shared network. This application is currently in preview. [User Docs](deterministic-threat-detection/docs/user-guide/index.md)
@@ -34,6 +44,7 @@ See [`/uav-vision-analytics/docs/user-guide`](./uav-vision-analytics/docs/user-g
 | Directory                               | Description                                |
 |-----------------------------------------|--------------------------------------------|
 | `handheld-multi-modal/`            | Handheld multi-modal operator console application |
+| `soldier/applications/documentation-assistant/` | Handheld User Documentation Assistant application |
 | `deterministic-threat-detection/`  | Deterministic threat detection application (Preview) |
 | `uav-vision-analytics/`            | UAV vision analytics application           |
 | `docs/`                                 | Documentation                              |

@@ -9,10 +9,10 @@ The assistant provides two ways to measure performance and answer quality:
 
 | Tool | Where | Measures |
 |---|---|---|
-| **Benchmark page** | In the app | Model × device sweeps. Each job restarts chatqna-core with one placement, indexes a fixed 12-page corpus and replays fixed questions. The results can be exported as CSV or HTML. |
+| **Benchmark page** | In the app | Model × device sweeps. Each job restarts Chat Q&A Core with one placement, indexes a fixed 12-page corpus and replays fixed questions. The results can be exported as CSV or HTML. |
 | **`make benchmark`** | On the device | Platform metrics windows, `docker stats` samples, a hardware report, and an answer-quality evaluation on the ground-truth questions against the loaded library. |
 
-Both tools use the single metrics-manager instance as their only collector. Numbers measured on
+Both tools use the single Metrics Manager instance as their only collector. Numbers measured on
 one device apply only to that device. Every report records the hardware, the models and the
 devices used.
 
@@ -52,7 +52,7 @@ make benchmark SCENARIOS=ask BENCH_LIMIT=10 BENCH_INTERVAL=10
 | `BENCH_LIMIT` | all | Maximum number of questions |
 | `BENCH_INTERVAL` | `0` | Pause between questions in seconds |
 
-For each scenario, the script empties the metrics-manager JSONL, runs the load and copies the
+For each scenario, the script empties the Metrics Manager JSONL, runs the load and copies the
 JSONL into the run directory, sampling `docker stats` meanwhile. The output goes to
 `reports/<UTC timestamp>/`:
 

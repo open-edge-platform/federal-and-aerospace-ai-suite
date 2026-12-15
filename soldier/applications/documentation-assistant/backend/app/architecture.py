@@ -18,14 +18,14 @@ from .settings import Catalog
 
 SERVICES = {
     "nginx": {
-        "name": "nginx + UI (Lit web components)",
+        "name": "NGINX + UI (Lit web components)",
         "kind": "business",
         "role": "Only published port. Serves the touch UI (Ask, Library, Settings, Prerequisites, "
         "Architecture, Demo; pdf.js viewer, bundled offline) and proxies /api to the backend (SSE unbuffered).",
         "apis": [{"interface": "HTTP (container :8080)", "standard": "yes", "spec": "HTTP/1.1"}],
     },
     "backend": {
-        "name": "Documentation Assistant backend",
+        "name": "Backend",
         "kind": "business",
         "role": "Upload limits, library + re-ingest, SOP answer assembly and citations, grounding rule, "
         "settings + pipeline switch, metrics normalizer, prerequisites.",
@@ -38,7 +38,7 @@ SERVICES = {
         ],
     },
     "chatqna": {
-        "name": "chatqna-core (OEP sample application)",
+        "name": "Chat Q&A Core (OEP sample application)",
         "kind": "oep",
         "role": "Ingestion (PyPDF, chunking), embedding, FAISS (saved to data/chatqna/index), reranking and "
         "LLM generation, in one process "
@@ -53,7 +53,7 @@ SERVICES = {
         ],
     },
     "metrics-manager": {
-        "name": "metrics-manager (OEP, with Telegraf)",
+        "name": "Metrics Manager (OEP, with Telegraf)",
         "kind": "support",
         "role": "Collects CPU/GPU/NPU/memory/power series (Telegraf + metrics-manager CPU, GPU and NPU plugins) "
         "and app KPIs; "
@@ -90,7 +90,7 @@ EDGES = [
 
 STORES = [
     {
-        "name": "FAISS (chatqna-core, data/chatqna/index)",
+        "name": "FAISS (Chat Q&A Core, data/chatqna/index)",
         "holds": "Chunk vectors + chunk text + source/page metadata",
         "persistence": "disk, saved on every change (memory only in ephemeral mode); dropped and rebuilt from "
         "originals when the embedding model or its settings change",

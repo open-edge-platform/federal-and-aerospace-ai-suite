@@ -157,7 +157,7 @@ def create_app(cfg: AppConfig | None = None, transports: dict | None = None, bac
             s.db.close()
 
     app = FastAPI(
-        title="Documentation Assistant",
+        title="Handheld User Documentation Assistant",
         version=VERSION,
         lifespan=lifespan,
         docs_url="/api/docs",

@@ -219,7 +219,7 @@ def to_html(run: dict) -> str:
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
         f"<title>Benchmark {e(run['id'][:8])}, {e(_when(run['created_at']))}</title>"
         f"<style>{CSS}</style></head><body><main>",
-        "<h1>Documentation Assistant benchmark</h1>",
+        "<h1>Handheld User Documentation Assistant benchmark</h1>",
         f'<p class="lede">{e(_when(run["created_at"]))}, {e(run["preset"])} preset, '
         f"{sum(1 for j in run['jobs'] if j['status'] == 'ok')} of {len(run['jobs'])} combinations completed</p><dl>",
     ]

@@ -17,8 +17,8 @@ Hugging Face revision. `make prereq` downloads them once, converts them to OpenV
 3. **License.** The license must allow demonstration use and reuse.
 
 `scripts/provenance-check.sh` runs in `make prereq` and `make check`. It fails if a model that
-is not in the allowlist appears in the model cache or the rendered chatqna-core configuration,
-or if the chatqna-core image contains model files.
+is not in the allowlist appears in the model cache or the rendered Chat Q&A Core configuration,
+or if the Chat Q&A Core image contains model files.
 
 ## Models Used
 
@@ -40,9 +40,9 @@ in Settings.
 | Model | Export (CPU, GPU) | NPU export |
 |---|---|---|
 | Gemma 4 E2B | `scripts/export_model.py`: text-only OpenVINO IR, NNCF INT4_ASYM, group size 128, greedy decoding | INT4_SYM channel-wise in `<model>/npu` |
-| Phi-3.5-mini, neural-chat-7b, Mistral-7B | chatqna-core's optimum-intel export, INT8 | INT4 channel-wise in `<model>/npu`, created through chatqna-core |
+| Phi-3.5-mini, neural-chat-7b, Mistral-7B | Chat Q&A Core's optimum-intel export, INT8 | INT4 channel-wise in `<model>/npu`, created through Chat Q&A Core |
 | embeddinggemma-2 | Model-export image (`docker/model-export.Dockerfile`, no network): text-only FP32 IR. The export fails unless it matches sentence-transformers (cosine ≥ 0.999). | The same IR, compiled at [1, 512] |
-| granite-embedding-125m, ms-marco-electra-base | chatqna-core's optimum-intel export, FP32 | The same IR, compiled at static shapes |
+| granite-embedding-125m, ms-marco-electra-base | Chat Q&A Core's optimum-intel export, FP32 | The same IR, compiled at static shapes |
 
 NPU exports are created only when `make prereq` finds an NPU.
 
@@ -63,5 +63,5 @@ CPU f32 results (worst cosine 0.99999). The values come from the `embedding:` bl
 | embeddinggemma-2 at batch 1 | The NPU compiler gives wrong output at batch > 1 for this model. About 33 ms per chunk. |
 | First compile | `make prereq` compiles the models for the configured devices. A model moved to the NPU later compiles on its first start there (about 65 s with every stage on the NPU, about 20 s on later starts). |
 
-The chatqna image includes the NPU user-space driver (linux-npu-driver v1.39.1, level-zero
+The Chat Q&A Core image includes the NPU user-space driver (linux-npu-driver v1.39.1, level-zero
 loader) and OpenVINO 2026.5.0.

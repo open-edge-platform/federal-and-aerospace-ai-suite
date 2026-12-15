@@ -15,6 +15,10 @@ retrieval-augmented generation and **Metrics Manager** for platform telemetry, p
 application Backend and touch UI. Models are downloaded once by `make prereq`; after that, all
 inference runs locally, the application works offline, and data does not leave the device.
 
+The source directory is `documentation-assistant`. Code identifiers use the short form
+`doc-assistant`: the Compose project, the image and container names, and the UI package. The
+app header shows the short title "Documentation Assistant".
+
 ![Ask page: a cited, step-by-step answer from an FAA handbook, with the device metrics panel showing CPU, GPU, NPU, memory and power](docs/user-guide/_assets/assistant-ui.jpg)
 
 ## Features
@@ -63,7 +67,7 @@ third-party-programs.md  Third-party software and model notices
 | Metrics Manager | `intel/metrics-manager:2026.3.0` | Hardware telemetry (CPU, GPU and NPU plugins) and app KPIs |
 | Backend | `doc-assistant/backend` (built from `backend/`) | Application logic; calls the microservice APIs only |
 | NGINX + UI | `doc-assistant/ui` (built from `ui/`) | The only published port; serves the UI and proxies `/api` |
-| Socket proxy | `nginxinc/nginx-unprivileged:1.30.6-alpine` | Allows only inspect and restart of the Chat Q&A container |
+| Socket proxy | `nginxinc/nginx-unprivileged:1.30.6-alpine` | Allows only inspect and restart of the Chat Q&A Core container |
 
 All images are pinned by digest in [`config/images.env`](config/images.env).
 
@@ -94,7 +98,7 @@ make run           # prints the URL, by default http://127.0.0.1:8090
 make               # list all commands
 ```
 
-See [Install Documentation Assistant](docs/user-guide/install.md) for proxies, optional models
+See [Install the Application](docs/user-guide/install.md) for proxies, optional models
 and uninstalling.
 
 ## Endpoints
@@ -130,7 +134,7 @@ make test-ui-layout  UI layout checks (Playwright)
 ## Documentation
 
 - [User Guide](docs/user-guide/index.md)
-- [Install Documentation Assistant](docs/user-guide/install.md)
+- [Install the Application](docs/user-guide/install.md)
 - [Access Application User Interface](docs/user-guide/access-application.md)
 - [Operator Guide](docs/user-guide/operator-guide.md)
 - [Application Operations](docs/user-guide/application-operations.md)

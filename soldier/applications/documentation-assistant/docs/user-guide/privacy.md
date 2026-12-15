@@ -29,7 +29,7 @@ header shows the mode. Models and metrics stay on disk.
 
 - Only the web server port is published (`127.0.0.1:8090` by default). All
   other services are on internal Docker networks without internet access. Only the web server
-  and backend network can route out, and nothing there initiates outbound connections.
+  and Backend network can route out, and nothing there initiates outbound connections.
 - At runtime the models load in offline mode (`HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`); no
   token is stored.
 - `make prereq` and `make demo-prereq` are the only commands that use the network.
@@ -41,7 +41,7 @@ header shows the mode. Models and metrics stay on disk.
 
 Strict Content-Security-Policy (no inline or remote scripts), HSTS, `X-Frame-Options: DENY`,
 no referrer. The PDF viewer uses the pdf.js core only: no scripting, no XFA forms, read-only.
-Settings can restart chatqna-core through a socket proxy that allows exactly two Docker API
+Settings can restart Chat Q&A Core through a socket proxy that allows exactly two Docker API
 calls (inspect and restart of that one container) and rejects everything else.
 
 ## Models
