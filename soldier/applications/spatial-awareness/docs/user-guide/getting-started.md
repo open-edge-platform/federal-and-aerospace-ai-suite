@@ -144,7 +144,7 @@ Phrases are fixed — see [voice-commands.md](voice-commands.md).
 Connect the Intel RealSense camera, then run:
 
 ```bash
-lsusb | rg -i realsense
+lsusb | grep -i realsense
 v4l2-ctl --list-devices
 ```
 
@@ -170,7 +170,7 @@ ideal for precise or reliable time synchronization.
 If preview is blank or stale:
 
 ```bash
-ss -ltnp | rg '11314|9090'
+ss -ltnp | grep -E '11314|9090'
 tail -n 200 ~/.local/share/scenescape-handheld/handheld.log
 ```
 
@@ -184,7 +184,7 @@ Expected listeners, both bound to loopback (`127.0.0.1`) only:
 If the app closed unexpectedly and ports are still occupied:
 
 ```bash
-ps -ef | rg -i 'rosbridge_websocket|camera.launch.py' | rg -v rg
+ps -ef | grep -Ei 'rosbridge_websocket|camera.launch.py' | grep -v grep
 ```
 
 Terminate stale processes, then relaunch.
