@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 ### Bandit config file generated from:
 # './bandit/bandit/cli/config_generator.py --out ipas_default.config'
 

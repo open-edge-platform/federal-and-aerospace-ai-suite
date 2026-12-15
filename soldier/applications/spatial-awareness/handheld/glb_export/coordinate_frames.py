@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 """!Coordinate-frame helpers for map GLB export and Scenescape upload.
 

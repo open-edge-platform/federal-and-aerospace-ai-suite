@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
 # Python tools for `make sast`, `make sca`, formatting, and local Node.js bootstrap.
 # Installed into .venv-dev, separate from the runtime .venv.
 # nodeenv installs the pinned Node.js runtime under .tools without requiring system Node.js.

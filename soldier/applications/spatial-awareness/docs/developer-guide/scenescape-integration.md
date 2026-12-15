@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Scenescape integration (handheld PoC)
 
 The handheld connects to a **Scenescape edge node (EN)** running the

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Scenescape Handheld
 
 Scenescape Handheld showcases moving-camera support through a Scenescape scene controller.

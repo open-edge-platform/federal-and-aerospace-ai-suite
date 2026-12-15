@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Developer documentation
 
 - [Developer guide](developer-guide.md): UI development without ROS and code quality tools.
