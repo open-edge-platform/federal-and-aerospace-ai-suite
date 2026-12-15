@@ -134,7 +134,7 @@ def test_no_question_or_answer_text_is_stored(client, fakes, paths):
     assert '"question": "b-001"' in dump
 
 
-def test_reports_csv_html_pdf(client):
+def test_reports_csv_html(client):
     run_id = start(client, {"embedding": {"models": [EMBED], "devices": ["CPU", "GPU"]}}).json()["id"]
     wait_done(client, run_id)
 
@@ -149,13 +149,9 @@ def test_reports_csv_html_pdf(client):
     assert resp.status_code == 200 and resp.headers["x-content-type-options"] == "nosniff"
     assert "<svg" in resp.text and EMBED in resp.text and "<script" not in resp.text
 
-    resp = client.get(f"/api/v1/benchmarks/{run_id}/report.pdf")
-    assert resp.status_code == 200 and resp.content.startswith(b"%PDF")
-    text = "".join(p.extract_text() for p in PdfReader(io.BytesIO(resp.content)).pages)
-    assert "Embedding" in text and "embeddinggemma-2" in text
-
+    assert client.get(f"/api/v1/benchmarks/{run_id}/report.pdf").status_code == 404
     assert client.get(f"/api/v1/benchmarks/{run_id}/report.exe").status_code == 404
-    assert client.get(f"/api/v1/benchmarks/{'0' * 32}/report.pdf").status_code == 404
+    assert client.get(f"/api/v1/benchmarks/{'0' * 32}/report.csv").status_code == 404
 
 
 def test_running_benchmark_blocks_ask_settings_and_second_run_then_cancels(client, fakes):

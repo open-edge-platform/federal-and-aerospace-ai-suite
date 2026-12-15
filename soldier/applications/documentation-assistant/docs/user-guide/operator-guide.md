@@ -137,7 +137,7 @@ questions. Settings are locked while the run is in progress, and your settings a
 restored at the end.
 
 The results show the load time, indexing rate, time to first token, decode rate, latency,
-utilization, power, and memory, and can be downloaded as CSV, HTML, or PDF. See
+utilization, power, and memory, and can be downloaded as CSV or HTML. See
 [Benchmarks and Evaluation](./benchmarks.md).
 
 ## Prerequisites

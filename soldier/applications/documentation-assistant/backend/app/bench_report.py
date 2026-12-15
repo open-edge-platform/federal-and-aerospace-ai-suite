@@ -1,4 +1,4 @@
-"""Benchmark reports: CSV, self-contained HTML (inline SVG charts, no scripts) and PDF (fpdf2)."""
+"""Benchmark reports: CSV and self-contained HTML (inline SVG charts, no scripts)."""
 
 from __future__ import annotations
 
@@ -6,9 +6,6 @@ import csv
 import datetime as dt
 import html
 import io
-
-from fpdf import FPDF
-from fpdf.fonts import FontFace
 
 STAGE_TITLES = {"llm": "LLM", "embedding": "Embedding", "reranker": "Reranker"}
 
@@ -219,122 +216,3 @@ def to_html(run: dict) -> str:
     out.append(f"</ul><footer>Generated {e(_when(dt.datetime.now(dt.timezone.utc).timestamp()))}. "
                f"Best values per stage are highlighted.</footer></main></body></html>")
     return "".join(out)
-
-
-# --- PDF -----------------------------------------------------------------------------
-
-def _latin1(text: str) -> str:
-    text = str(text).replace("\u2013", "-").replace("\u2014", "-").replace("\u2019", "'")
-    return text.encode("latin-1", "replace").decode("latin-1")
-
-
-class _Report(FPDF):
-    def footer(self) -> None:
-        self.set_y(-12)
-        self.set_font("Helvetica", size=8)
-        self.set_text_color(91, 107, 125)
-        self.cell(0, 6, f"Documentation Assistant benchmark, page {self.page_no()}/{{nb}}", align="R")
-
-
-def _pdf_chart(pdf: FPDF, jobs: list[dict], key: str, x: float, w: float) -> float:
-    rows = [(f"{j['model'].split('/')[-1]} on {j['device']}", j["metrics"].get(key)) for j in jobs
-            if j["status"] == "ok" and j["metrics"].get(key) is not None]
-    y = pdf.get_y()
-    if not rows:
-        return y
-    name, unit, _, higher = METRICS[key]
-    top = max(v for _, v in rows) or 1
-    best_v = best(jobs, key)
-    pdf.set_font("Helvetica", "B", 9)
-    pdf.set_text_color(20, 32, 46)
-    pdf.set_xy(x, y)
-    pdf.cell(w, 5, _latin1(f"{name}{f' ({unit})' if unit else ''}, {'higher' if higher else 'lower'} is better"))
-    y += 6
-    label_w, value_w = 62, 22
-    bar_w = w - label_w - value_w
-    pdf.set_font("Helvetica", size=8)
-    for text, value in rows:
-        pdf.set_xy(x, y)
-        pdf.cell(label_w, 5, _latin1(text))
-        pdf.set_fill_color(*((10, 125, 79) if value == best_v else (11, 127, 171)))
-        bw = max(0.5, value / top * bar_w)
-        pdf.rect(x + label_w, y + 0.8, bw, 3.4, style="F")
-        pdf.set_xy(x + label_w + bw + 1.5, y)
-        pdf.cell(value_w, 5, fmt(key, value))
-        y += 5.5
-    return y + 2
-
-
-def _pdf_table(pdf: FPDF, jobs: list[dict], cols: list[str]) -> None:
-    bests = {k: best(jobs, k) for k in cols}
-    best_style = FontFace(emphasis="BOLD", color=(10, 125, 79))
-    muted = FontFace(color=(91, 107, 125))
-    pdf.set_font("Helvetica", size=7.5)
-    pdf.set_draw_color(215, 222, 230)
-    pdf.set_fill_color(255, 255, 255)
-    pdf.set_text_color(20, 32, 46)
-    widths = [58, 14] + [max(16, (pdf.epw - 72 - 40) / len(cols))] * len(cols) + [40]
-    with pdf.table(col_widths=widths, text_align="LEFT", line_height=4.5, borders_layout="HORIZONTAL_LINES",
-                   headings_style=FontFace(emphasis="BOLD", color=(91, 107, 125), fill_color=(243, 246, 249)),
-                   first_row_as_headings=True) as table:
-        head = table.row()
-        for text in ["Model", "Device", *[label(k) for k in cols], "Status"]:
-            head.cell(_latin1(text))
-        for j in jobs:
-            m = j.get("metrics") or {}
-            off = j["status"] != "ok"
-            row = table.row()
-            row.cell(_latin1(j["model"]), style=muted if off else None)
-            row.cell(j["device"], style=muted if off else None)
-            for k in cols:
-                is_best = not off and m.get(k) is not None and m.get(k) == bests[k]
-                row.cell(fmt(k, m.get(k)), style=best_style if is_best else (muted if off else None))
-            row.cell(_latin1(j["status"] + (f": {j['error']}" if j.get("error") else ""))[:80],
-                     style=muted if off else None)
-
-
-def to_pdf(run: dict) -> bytes:
-    pdf = _Report(orientation="landscape", format="A4")
-    pdf.set_title(_latin1(f"Benchmark {run['id']}"))
-    pdf.set_creation_date(dt.datetime.fromtimestamp(run["created_at"], dt.timezone.utc))
-    pdf.alias_nb_pages()
-    pdf.set_auto_page_break(True, margin=16)
-    pdf.add_page()
-    pdf.set_text_color(20, 32, 46)
-    pdf.set_font("Helvetica", "B", 18)
-    pdf.cell(0, 10, "Documentation Assistant benchmark", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", size=9)
-    for key, value in summary_rows(run):
-        pdf.set_text_color(91, 107, 125)
-        pdf.cell(32, 5, _latin1(key))
-        pdf.set_text_color(20, 32, 46)
-        pdf.multi_cell(0, 5, _latin1(value), new_x="LMARGIN", new_y="NEXT")
-    for stage, jobs in stage_jobs(run).items():
-        view = STAGE_VIEW[stage]
-        rows_ok = sum(1 for j in jobs if j["status"] == "ok")
-        if pdf.get_y() + 30 + 6 * rows_ok > pdf.h - 16:
-            pdf.add_page()
-        pdf.ln(4)
-        pdf.set_font("Helvetica", "B", 13)
-        pdf.cell(0, 8, STAGE_TITLES[stage], new_x="LMARGIN", new_y="NEXT")
-        top = pdf.get_y()
-        half = (pdf.epw - 10) / 2
-        ends = []
-        for i, key in enumerate(view["charts"]):
-            pdf.set_y(top)
-            ends.append(_pdf_chart(pdf, jobs, key, pdf.l_margin + i * (half + 10), half))
-        pdf.set_y(max(ends + [top]))
-        _pdf_table(pdf, jobs, view["columns"])
-        pdf.ln(2)
-        pdf.set_font("Helvetica", "B", 8.5)
-        pdf.set_text_color(91, 107, 125)
-        pdf.cell(0, 6, "Platform during the job", new_x="LMARGIN", new_y="NEXT")
-        _pdf_table(pdf, jobs, PLATFORM)
-        pdf.set_text_color(20, 32, 46)
-    pdf.ln(4)
-    pdf.set_font("Helvetica", "B", 11)
-    pdf.cell(0, 7, "Method", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", size=8.5)
-    for note in NOTES:
-        pdf.multi_cell(0, 4.5, _latin1("- " + note), new_x="LMARGIN", new_y="NEXT")
-    return bytes(pdf.output())

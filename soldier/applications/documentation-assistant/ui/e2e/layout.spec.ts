@@ -293,8 +293,8 @@ test("benchmark results, full page", async ({ page }, info) => {
   await page.locator("page-benchmark section.stage").first().scrollIntoViewIfNeeded();
   await shot(page, info, "benchmark-results-llm");
 
-  const href = await page.locator("page-benchmark .downloads a", { hasText: "pdf" }).getAttribute("href");
-  expect(href).toBe("/api/v1/benchmarks/3f2a9c1e5b7d4a608e1f2c3d4b5a6978/report.pdf");
+  const href = await page.locator("page-benchmark .downloads a", { hasText: "html" }).getAttribute("href");
+  expect(href).toBe("/api/v1/benchmarks/3f2a9c1e5b7d4a608e1f2c3d4b5a6978/report.html");
   await page.locator("page-benchmark table.runs button", { hasText: "Delete" }).first().click();
   await expect(page.locator("page-benchmark table.runs button.danger")).toHaveText("Delete for good");
 });

@@ -204,7 +204,6 @@ DOC_ID = Path(pattern=r"^[0-9a-f]{12}$")
 REPORTS = {
     "csv": ("text/csv; charset=utf-8", lambda run: bench_report.to_csv(run).encode()),
     "html": ("text/html; charset=utf-8", lambda run: bench_report.to_html(run).encode()),
-    "pdf": ("application/pdf", bench_report.to_pdf),
 }
 
 
@@ -436,7 +435,7 @@ def register_routes(app: FastAPI) -> None:
     @app.get("/api/v1/benchmarks/{run_id}/report.{fmt}")
     async def benchmark_report(run_id: str, fmt: str, request: Request):
         if fmt not in REPORTS:
-            return error(404, "not_found", "Reports are csv, html or pdf")
+            return error(404, "not_found", "Reports are csv or html")
         run = run_or_404(svc(request), run_id, samples=True)
         if not run:
             return error(404, "not_found", "No such benchmark run")

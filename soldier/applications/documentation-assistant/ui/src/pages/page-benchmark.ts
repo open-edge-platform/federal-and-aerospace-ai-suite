@@ -12,7 +12,7 @@ import { formatDuration } from "../lib/format";
 import { icon } from "../lib/icons";
 import { store, type AppState } from "../lib/store";
 
-const REPORTS = ["pdf", "html", "csv"] as const;
+const REPORTS = ["html", "csv"] as const;
 const STATUS_BADGE: Record<string, string> = { done: "ok", ok: "ok", failed: "fail", cancelled: "warn", skipped: "",
   running: "info", restoring: "info", queued: "info", pending: "" };
 

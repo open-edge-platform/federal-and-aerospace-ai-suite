@@ -9,7 +9,7 @@ The assistant provides two ways to measure performance and answer quality:
 
 | Tool | Where | Measures |
 |---|---|---|
-| **Benchmark page** | In the app | Model × device sweeps. Each job restarts chatqna-core with one placement, indexes a fixed 12-page corpus and replays fixed questions. The results can be exported as CSV, HTML or PDF. |
+| **Benchmark page** | In the app | Model × device sweeps. Each job restarts chatqna-core with one placement, indexes a fixed 12-page corpus and replays fixed questions. The results can be exported as CSV or HTML. |
 | **`make benchmark`** | On the device | Platform metrics windows, `docker stats` samples, a hardware report, and an answer-quality evaluation on the ground-truth questions against the loaded library. |
 
 Both tools use the single metrics-manager instance as their only collector. Numbers measured on
