@@ -50,10 +50,10 @@ This section provides the hardware, software, and platform requirements to help 
 
 ## Accelerator Requirements
 
-The shipped `configs/cameras-pymavlink.yaml` runs object detection on the NPU for every camera and scene captions on the GPU for the front and bottom cameras. A system without these accelerators cannot run the cameras as shipped. To run on other hardware, choose the CPU or GPU for each camera, see [Configure the Cameras](../uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md).
+The shipped `configs/cameras-pymavlink.yaml` runs object detection on the NPU for every camera and scene captions on the GPU for the front and bottom cameras. A system without these accelerators cannot run the cameras as shipped. To run on other hardware, choose the CPU or GPU for each camera, see [Configure the Cameras](../../uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md).
 
 ## Validation
 
 - Ensure all dependencies are installed and configured before proceeding to
-  [Deploy in Standalone Mode](../uav-vision-analytics/deploy/deploy-standalone.md) or
-  [Deploy in UAV Mission Compute SDK Mode](../uav-vision-analytics/deploy/deploy-uavsdk.md).
+  [Deploy in Standalone Mode](../../uav-vision-analytics/deploy/deploy-standalone.md) or
+  [Deploy in UAV Mission Compute SDK Mode](../../uav-vision-analytics/deploy/deploy-uavsdk.md).

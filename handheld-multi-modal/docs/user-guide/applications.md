@@ -16,7 +16,7 @@ one or more of the following applications:
 :::{toctree}
 :hidden:
 
-Handheld Multi-Modal Application <multi-modal/index.md>
+Handheld Multi-Modal <multi-modal/index.md>
 AI Playground <ai-playground.md>
 
 :::

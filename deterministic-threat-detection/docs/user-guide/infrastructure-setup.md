@@ -1,32 +1,17 @@
 # Infrastructure Setup
 
-Use the OEP CLI Installer to install or remove Deterministic Threat Detection on an existing
-Ubuntu 24.04 system. Run the install, remove and start steps on machine-1 only: `make up`
-copies what the other machines need. For the full installer documentation, see the
-[OEP CLI Installer guide](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html).
+To set up the infrastructure for Deterministic Threat Detection, first, prepare
+the target system and install the software, as described in the steps below:
 
-See [Installation on Ubuntu](./infrastructure/installation-on-ubuntu.md) for the prerequisites,
-the Edge Pack components, and the install and remove steps. In short:
+1. Ensure the the host, TSN, and switch meet the
+   [minimum requirements](./get-started/system-requirements.md).
+2. Deploy a clean Ubuntu 24.04 OS instance.
+3. Install curl.
+4. [Install infrastructure software](./infrastructure/installation-on-ubuntu.md).
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/release-2026.3.0/frameworks/oep-installer-cli/rendered/openedge-cli-federal-aerospace | bash -s -- install deterministic_threat_detection
-```
-
-## Start the Application
-
-The installer places the application in
-`$HOME/.local/open-edge-platform/federal-and-aerospace-ai-suite/deterministic-threat-detection`. Go to that
-directory and follow the steps in the regular documentation:
-
-```bash
-cd $HOME/.local/open-edge-platform/federal-and-aerospace-ai-suite/deterministic-threat-detection
-```
-
-- [System Requirements](./get-started/system-requirements.md) for the host, TSN and switch preparation.
-- [Get Started](./deterministic-threat-detection/get-started.md) to start and stop the application.
-
-
-
+Finally, after the software is installed, use
+[Get Started](./deterministic-threat-detection/get-started.md) to learn how to
+deploy Deterministic Threat Detection application.
 
 <!--hide_directive
 :::{toctree}

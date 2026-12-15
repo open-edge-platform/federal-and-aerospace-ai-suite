@@ -6,12 +6,17 @@ SPDX-License-Identifier: Apache-2.0
 # Installation on Ubuntu
 
 This guide installs the UAV Ground Station on an Ubuntu 24.04 machine using the
-[Open Edge Platform (OEP) CLI Installer](https://github.com/open-edge-platform/edge-ai-libraries/tree/release-2026.3.0/frameworks/oep-installer-cli)
-(`openedge-cli`). It is a single self-contained shell script that installs the required system
+[Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/2026.3/OEP-articles/oep-cli-installer/index.html)
+(`openedge-cli`), without the need for a manual OS image build. It is a single self-contained shell script that installs the required system
 packages, downloads the application, and builds the images, including the optional VSS search overlay.
 
-For the manual `make` and Docker Compose path instead, see [Get Started](./get-started.md).
-To build a customized OS image first, see [Customized Image](../infrastructure/customized-image.md).
+For the manual `make` and Docker Compose path instead, see [Get Started](../../uav-ground-station/get-started.md).
+To build a customized OS image first, see [Customized Image](./customized-image.md).
+For the hardware and software requirements, see [System Requirements](./system-requirements.md).
+
+For more detailed information on Edge Pack, and its support for different Ubuntu versions
+and hardware requirements, refer to the
+[Edge Pack documentation](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/index.html).
 
 ## Prerequisites
 
@@ -63,7 +68,7 @@ prints the dashboard address, for example `http://<HOST_IP>:8080`.
 3. The live video, captions, and utilization charts appear. Live indexing starts for the cameras, so
    **Search Videos** and **Flight Summary** become available as footage is indexed.
 
-See [Get Started](./get-started.md) for search, multiple UAVs, and Flight Summary.
+See [Get Started](../../uav-ground-station/get-started.md) for search, multiple UAVs, and Flight Summary.
 
 > [!NOTE]
 > When both applications run on the same machine, connect the dashboard to the machine's LAN address
@@ -91,5 +96,7 @@ openedge-cli remove uncrewed_aerial_vehicle_ground_station
 ## Related Guides
 
 - [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md): full command reference, options, and credentials handling.
-- [Get Started](./get-started.md): manual deployment, VSS search, multiple UAVs, and Flight Summary.
-- [Configuration](./configuration.md): every `.env` variable and the backend route reference.
+- [Get Started](../../uav-ground-station/get-started.md): manual deployment, VSS search, multiple UAVs, and Flight Summary.
+- [Configuration](../../uav-ground-station/configuration.md): every `.env` variable and the backend route reference.
+- [Customized Image](./customized-image.md): build a customized Ubuntu image and install it from a bootable USB stick.
+- [System Requirements](./system-requirements.md): hardware and software requirements.
