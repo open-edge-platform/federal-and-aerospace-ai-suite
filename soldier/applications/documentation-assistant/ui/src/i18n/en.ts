@@ -294,7 +294,8 @@ export const en = {
   "arch.kind.business": "Business logic",
   "arch.kind.oep": "OEP service",
   "arch.kind.support": "Supporting service",
-  "arch.static_note": "Static view generated from the compose file and the current settings.",
+  "arch.static_note": "Reference diagram. The tables come from the compose file and the current settings.",
+  "arch.diagram_alt": "Architecture diagram: NGINX, Backend, Chat Q&A Core, Metrics Manager and the socket proxy with their connections",
 
   "demo.title": "Demo",
   "demo.not_prepared": "The demo manuals are not on this device. Run `make demo-prereq` (needs network once).",

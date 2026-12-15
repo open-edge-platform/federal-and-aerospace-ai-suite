@@ -8,7 +8,7 @@ const READY: Record<(typeof ROUTES)[number], string> = {
   settings: "page-settings .footer",
   benchmark: "page-benchmark section.stage bench-chart li",
   prereq: "page-prereq li",
-  architecture: "page-architecture .diagram svg",
+  architecture: "page-architecture .diagram img",
   demo: "page-demo .q",
 };
 

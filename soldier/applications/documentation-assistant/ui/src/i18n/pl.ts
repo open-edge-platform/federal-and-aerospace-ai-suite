@@ -296,7 +296,8 @@ export const pl: Record<MessageKey, string> = {
   "arch.kind.business": "Logika biznesowa",
   "arch.kind.oep": "Usługa OEP",
   "arch.kind.support": "Usługa pomocnicza",
-  "arch.static_note": "Widok statyczny wygenerowany z pliku compose i bieżących ustawień.",
+  "arch.static_note": "Diagram poglądowy. Tabele pochodzą z pliku compose i bieżących ustawień.",
+  "arch.diagram_alt": "Diagram architektury: NGINX, Backend, Chat Q&A Core, Metrics Manager i socket proxy wraz z połączeniami",
 
   "demo.title": "Demo",
   "demo.not_prepared": "Instrukcji demonstracyjnych nie ma na urządzeniu. Uruchom `make demo-prereq` (jednorazowo wymaga sieci).",

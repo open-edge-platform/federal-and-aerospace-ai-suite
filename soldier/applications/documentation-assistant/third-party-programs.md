@@ -109,136 +109,18 @@ Development dependencies (typescript, vite, vitest, playwright, happy-dom) are n
 
 | Package | Version | License-Identifier |
 |---|---|---|
-| @antfu/install-pkg | 2.1.0 | MIT |
-| @braintree/sanitize-url | 7.1.2 | MIT |
-| @chevrotain/cst-dts-gen | 13.2.0 | Apache-2.0 |
-| @chevrotain/gast | 13.2.0 | Apache-2.0 |
-| @chevrotain/regexp-to-ast | 13.2.0 | Apache-2.0 |
-| @chevrotain/types | 13.2.0 | Apache-2.0 |
-| @chevrotain/utils | 13.2.0 | Apache-2.0 |
 | @fontsource/geist-sans | 5.3.0 | OFL-1.1 |
 | @fontsource/intel-one-mono | 5.3.0 | OFL-1.1 |
-| @iconify/types | 2.0.0 | MIT |
-| @iconify/utils | 3.1.7 | MIT |
 | @lit-labs/ssr-dom-shim | 1.6.0 | BSD-3-Clause |
 | @lit/reactive-element | 2.1.2 | BSD-3-Clause |
-| @mermaid-js/parser | 2.0.1 | MIT |
-| @types/d3 | 7.4.3 | MIT |
-| @types/d3-array | 3.2.2 | MIT |
-| @types/d3-axis | 3.0.6 | MIT |
-| @types/d3-brush | 3.0.6 | MIT |
-| @types/d3-chord | 3.0.6 | MIT |
-| @types/d3-color | 3.1.3 | MIT |
-| @types/d3-contour | 3.0.6 | MIT |
-| @types/d3-delaunay | 6.0.4 | MIT |
-| @types/d3-dispatch | 3.0.7 | MIT |
-| @types/d3-drag | 3.0.7 | MIT |
-| @types/d3-dsv | 3.0.7 | MIT |
-| @types/d3-ease | 3.0.2 | MIT |
-| @types/d3-fetch | 3.0.7 | MIT |
-| @types/d3-force | 3.0.10 | MIT |
-| @types/d3-format | 3.0.4 | MIT |
-| @types/d3-geo | 3.1.1 | MIT |
-| @types/d3-hierarchy | 3.1.7 | MIT |
-| @types/d3-interpolate | 3.0.4 | MIT |
-| @types/d3-path | 3.1.1 | MIT |
-| @types/d3-polygon | 3.0.2 | MIT |
-| @types/d3-quadtree | 3.0.6 | MIT |
-| @types/d3-random | 3.0.4 | MIT |
-| @types/d3-scale | 4.0.9 | MIT |
-| @types/d3-scale-chromatic | 3.1.0 | MIT |
-| @types/d3-selection | 3.0.12 | MIT |
-| @types/d3-shape | 3.2.0 | MIT |
-| @types/d3-time | 3.0.4 | MIT |
-| @types/d3-time-format | 4.0.3 | MIT |
-| @types/d3-timer | 3.0.2 | MIT |
-| @types/d3-transition | 3.0.9 | MIT |
-| @types/d3-zoom | 3.0.8 | MIT |
-| @types/geojson | 7946.0.16 | MIT |
 | @types/trusted-types | 2.0.7 | MIT |
-| @upsetjs/venn.js | 2.0.0 | MIT |
-| chevrotain | 13.2.0 | Apache-2.0 |
-| commander | 7.2.0 | MIT |
-| cose-base | 1.0.3 | MIT |
-| cytoscape | 3.34.3 | MIT |
-| cytoscape-cose-bilkent | 4.1.0 | MIT |
-| cytoscape-fcose | 2.2.0 | MIT |
-| cose-base | 2.2.0 | MIT |
-| layout-base | 2.0.1 | MIT |
-| d3 | 7.9.0 | ISC |
-| d3-array | 3.2.4 | ISC |
-| d3-axis | 3.0.0 | ISC |
-| d3-brush | 3.0.0 | ISC |
-| d3-chord | 3.0.1 | ISC |
-| d3-color | 3.1.0 | ISC |
-| d3-contour | 4.0.2 | ISC |
-| d3-delaunay | 6.0.4 | ISC |
-| d3-dispatch | 3.0.1 | ISC |
-| d3-drag | 3.0.0 | ISC |
-| d3-dsv | 3.0.1 | ISC |
-| d3-ease | 3.0.1 | BSD-3-Clause |
-| d3-fetch | 3.0.1 | ISC |
-| d3-force | 3.0.0 | ISC |
-| d3-format | 3.1.2 | ISC |
-| d3-geo | 3.1.1 | ISC |
-| d3-hierarchy | 3.1.2 | ISC |
-| d3-interpolate | 3.0.1 | ISC |
-| d3-path | 3.1.0 | ISC |
-| d3-polygon | 3.0.1 | ISC |
-| d3-quadtree | 3.0.1 | ISC |
-| d3-random | 3.0.1 | ISC |
-| d3-sankey | 0.12.3 | BSD-3-Clause |
-| d3-array | 2.12.1 | BSD-3-Clause |
-| d3-path | 1.0.9 | BSD-3-Clause |
-| d3-shape | 1.3.7 | BSD-3-Clause |
-| internmap | 1.0.1 | ISC |
-| d3-scale | 4.0.2 | ISC |
-| d3-scale-chromatic | 3.1.0 | ISC |
-| d3-selection | 3.0.0 | ISC |
-| d3-shape | 3.2.0 | ISC |
-| d3-time | 3.1.0 | ISC |
-| d3-time-format | 4.1.0 | ISC |
-| d3-timer | 3.0.1 | ISC |
-| d3-transition | 3.0.1 | ISC |
-| d3-zoom | 3.0.0 | ISC |
-| dagre-d3-es | 7.0.14 | MIT |
-| dayjs | 1.11.23 | MIT |
-| delaunator | 5.1.0 | ISC |
-| dompurify | 3.5.1 | (MPL-2.0 OR Apache-2.0) |
-| elkjs | 0.12.1 | EPL-2.0 OR GPL-3.0-or-later |
-| es-toolkit | 1.52.0 | MIT |
-| hachure-fill | 0.5.2 | MIT |
-| iconv-lite | 0.6.3 | MIT |
-| import-meta-resolve | 4.2.0 | MIT |
-| internmap | 2.0.3 | ISC |
-| katex | 0.18.10 | MIT |
-| commander | 15.1.0 | MIT |
-| khroma | 2.1.0 | MIT |
-| layout-base | 1.0.2 | MIT |
 | lit | 3.3.3 | BSD-3-Clause |
 | lit-element | 4.2.2 | BSD-3-Clause |
 | lit-html | 3.3.3 | BSD-3-Clause |
-| lodash-es | 4.18.1 | MIT |
-| marked | 16.4.2 | MIT |
-| mermaid | 12.4.1 | MIT |
-| package-manager-detector | 1.8.0 | MIT |
-| path-data-parser | 0.1.0 | MIT |
 | pdfjs-dist | 6.3.289 | Apache-2.0 |
-| points-on-curve | 0.2.0 | MIT |
-| points-on-path | 0.2.1 | MIT |
-| robust-predicates | 3.0.3 | Unlicense |
-| roughjs | 4.6.6 | MIT |
-| rw | 1.3.3 | BSD-3-Clause |
-| safer-buffer | 2.1.2 | MIT |
-| stylis | 4.4.0 | MIT |
-| tinyexec | 1.3.1 | MIT |
-| ts-dedent | 2.3.0 | MIT |
 
 Notes:
-- elkjs is dual-licensed (EPL-2.0 OR GPL-3.0-or-later); EPL-2.0 is elected. Unmodified; source https://github.com/kieler/elkjs ; license text https://www.eclipse.org/legal/epl-2.0/
-- dompurify is dual-licensed (MPL-2.0 OR Apache-2.0); Apache-2.0 is elected.
 - @fontsource/geist-sans and @fontsource/intel-one-mono are distributed under SIL OFL-1.1 (https://openfontlicense.org/); unmodified, license files ship with the fonts.
-- khroma is MIT (package.json declares no license field in the lock file; verified upstream).
 
 ## 6. Models (`config/models.yaml`, downloaded by the user, not redistributed in this repository)
 
@@ -254,11 +136,11 @@ Notes:
 
 ## 7. Standard license notices
 
-### MIT, ISC, BSD-2-Clause, BSD-3-Clause, MIT-CMU, PSF-2.0, Unlicense, OFL-1.1
+### MIT, BSD-2-Clause, BSD-3-Clause, MIT-CMU, PSF-2.0, OFL-1.1
 
 These licenses require that the copyright notice and permission notice of each package be
 retained. Those notices are in the license files shipped inside each package listed above
-(`*.dist-info/licenses/`, `node_modules/<pkg>/LICENSE`). Permission notice (MIT / ISC form):
+(`*.dist-info/licenses/`, `node_modules/<pkg>/LICENSE`). Permission notice (MIT form):
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
 associated documentation files (the "Software"), to deal in the Software without restriction,

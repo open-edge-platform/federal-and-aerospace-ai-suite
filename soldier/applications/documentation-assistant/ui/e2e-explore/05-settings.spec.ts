@@ -172,7 +172,7 @@ test("prereq, architecture, demo", async ({ page }) => {
 
   await page.goto("/#/architecture");
   await page.waitForTimeout(3000);
-  note("arch", `svg=${await page.locator("page-architecture svg").count()} err=${await page.locator("page-architecture .error").allInnerTexts()}`);
+  note("arch", `img=${await page.locator("page-architecture .diagram img").count()} err=${await page.locator("page-architecture .error").allInnerTexts()}`);
   await page.locator("page-architecture").screenshot({ path: `${process.env.DA_OUT}/shots/arch-full.png` });
 
   await page.goto("/#/demo");

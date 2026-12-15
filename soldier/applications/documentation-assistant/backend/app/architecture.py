@@ -134,31 +134,4 @@ def build(compose: dict, catalog: Catalog, settings: dict, env: dict[str, str] |
         "edges": edges,
         "models": models,
         "stores": STORES,
-        "mermaid": mermaid(components, edges, models),
     }
-
-
-def mermaid(components: list[dict], edges: list[dict], models: list[dict]) -> str:
-    lines = ["flowchart LR", "  user([Technician]) -->|HTTP| nginx"]
-    for c in components:
-        label = c["name"].replace('"', "'")
-        if c["id"] == "chatqna":
-            placement = "<br/>".join(f"{m['stage']}: {m['id'].split('/')[-1]} · {m['device']}" for m in models)
-            label = f"{label}<br/><small>{placement}</small>"
-        lines.append(f'  {_node(c["id"])}["{label}"]:::{c["kind"]}')
-    for e in edges:
-        label = e["label"].replace('"', "'")
-        lines.append(f'  {_node(e["from"])} -->|"{label}"| {_node(e["to"])}')
-    lines.append('  chatqna --- faiss[("FAISS index")]:::store')
-    lines.append('  backend --- sqlite[("SQLite + originals")]:::store')
-    lines += [
-        "  classDef business fill:#dbeafe,stroke:#1d4ed8,stroke-width:2px,color:#0f172a",
-        "  classDef oep fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#0f172a",
-        "  classDef support fill:#e5e7eb,stroke:#374151,stroke-width:2px,color:#0f172a",
-        "  classDef store fill:#fef3c7,stroke:#b45309,stroke-width:2px,color:#0f172a",
-    ]
-    return "\n".join(lines)
-
-
-def _node(sid: str) -> str:
-    return sid.replace("-", "_")

@@ -30,7 +30,7 @@ function pdfjsAssets(): Plugin {
   };
 }
 
-// Everything is bundled (pdf.js worker, Mermaid): the device runs offline and the CSP
+// Everything is bundled (pdf.js worker, fonts): the device runs offline and the CSP
 // only allows 'self'. The dev server proxies /api to a running backend.
 export default defineConfig({
   plugins: [pdfjsAssets()],

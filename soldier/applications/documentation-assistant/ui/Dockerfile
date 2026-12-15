@@ -8,6 +8,8 @@ WORKDIR /ui
 COPY ui/package.json ui/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY ui/ ./
+# The Architecture page bundles the docs diagram (imported as ../docs/... from /ui).
+COPY docs/user-guide/_assets/architecture.svg /docs/user-guide/_assets/architecture.svg
 RUN npm test --silent && npm run build
 
 FROM ${NGINX_IMAGE}
