@@ -18,7 +18,7 @@ The installer will:
 1. Install Python dependencies and CPU PyTorch.
 1. Download models:
    - `yolov8s-worldv2.pt` to `~/.local/share/scenescape-handheld/models`
-   - `ViT-B-32.pt` to `WEIGHTS_DIR/clip` (Ultralytics-configured, defaults to `./weighs/clip`)
+   - `ViT-B-32.pt` to `WEIGHTS_DIR/clip` (Ultralytics-configured, defaults to `./weights/clip`)
    - `whisper-tiny.en-int8-ov` to `~/.local/share/scenescape-handheld/models`
 1. Check rosbridge port availability.
 
