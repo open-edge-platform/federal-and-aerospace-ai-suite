@@ -3,24 +3,33 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Open the Handheld Multi-Modal operator console at a local host, trust the TLS certificate, reach the console through an SSH tunnel, and add network or local cameras.
+   :keywords: Handheld Multi-Modal, operator console, NGINX, TLS certificate, SSH tunnel, TURN, cameras, RTSP, localhost
+```
+hide_directive-->
+
 # Access Application User Interface
 
 The operator console is served by the NGINX TLS reverse proxy at
 <https://localhost:8443/>. Every published port of the application binds to `127.0.0.1` only
 and is not exposed on any external IP address. Since the intended use is on handheld
-devices, the console does not provide authentication or authorization.
+devices, the console does not provide separate authentication or authorization.
 
 > [!NOTE]
 > The "self-signed certificate" browser warning is expected until the certificate is trusted.
-> Modern browsers require HTTPS to enable the microphone used for voice questions, therefore
+> Modern browsers require HTTPS to enable the microphone used for voice questions; therefore,
 > the NGINX reverse proxy uses a certificate generated on the device for `localhost` and
 > `127.0.0.1`.
 
-To add the certificate to the trust pool, open a browser of your choice and navigate to
-`Settings->Certificates->Manage certificates` page. Next, select the `Authorities` tab and
-click `Import`. In file explorer, navigate to the folder that contains the Handheld Multi-Modal
-application and select the `config/tls/server.crt` file. Finally, select the
-`Trust this CA to identify websites` checkbox and click `Ok`.
+To add the certificate to the trust pool:
+
+- open a browser of your choice and navigate to `Settings->Certificates->Manage certificates` page.
+- select the `Authorities` tab and click `Import`. In file explorer, navigate to the folder
+  that contains the Handheld Multi-Modal application and select the `config/tls/server.crt` file.
+- select the `Trust this CA to identify websites` checkbox and click `Ok`.
 
 Do not copy another device's TLS keys. If a certificate from an older version names a LAN
 address, delete `config/tls/server.*` and run `make demo-up` (or `make up`) again.
@@ -77,6 +86,6 @@ ffmpeg -re -stream_loop -1 -i video.mp4 -an -c:v libx264 -preset veryfast -tune 
 The console shows the same command, with the right address, after a publisher camera is added.
 
 The [`examples/realsense-rtsp.sh`](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/handheld-multi-modal/examples/realsense-rtsp.sh)
-script publishes an Intel® RealSense™ camera the same way.
+script publishes a RealSense™ camera the same way.
 
 See the [Operator Guide](operator-guide.md) for a description of every part of the console.

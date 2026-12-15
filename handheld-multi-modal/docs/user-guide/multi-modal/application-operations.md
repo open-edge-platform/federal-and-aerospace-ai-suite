@@ -3,11 +3,19 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Operate the Handheld Multi-Modal application with Make: lifecycle commands, startup timing reports, readiness checks, offline copies, model and pipeline changes, troubleshooting, and tests.
+   :keywords: Handheld Multi-Modal, Make, lifecycle commands, startup timing, readiness check, offline bundle, model changes, troubleshooting, tests
+```
+hide_directive-->
+
 # Application Operations
 
 Run the commands from the `handheld-multi-modal` directory. The Makefile owns setup and the
-application lifecycle; the Backend starts and stops the DL Streamer pipelines through the
-Pipeline Server REST API, so no manual pipeline launcher is needed. Run `make` on its own for
+application lifecycle; the Backend starts and stops the DL Streamer Pipeline Server pipelines
+through its REST API, so no manual pipeline launcher is needed. Run `make` on its own for
 the command list.
 
 ## Lifecycle Commands
@@ -34,11 +42,13 @@ make clean-history CONFIRM=yes  # tracks, evidence images, rules, alerts, missio
 make clean-all CONFIRM=yes      # everything above + models, caches, TLS keys
 ```
 
-`clean-history` and `clean-all` refuse to run without `CONFIRM=yes`. Container images are downloaded on first start or imported from bundle and are never deleted on the machine. Camera crops are owned by a container user; if no application image is
-left to delete them, the command finishes and prints the `sudo rm -rf` command to run.
+`clean-history` and `clean-all` refuse to run without `CONFIRM=yes`. Container images are
+downloaded on the first start or imported from the bundle and are never deleted on the machine.
+Camera crops are owned by a container user; if no application image is left to delete them,
+the command finishes and prints the `sudo rm -rf` command to run.
 
 | Option | Default | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `CAMERAS` | `2` | Demo cameras for `demo-up`: `1` or `2`; add more in the console |
 | `TTS_DEVICE` | `CPU` | SpeechT5 device, `CPU` or `GPU` |
 | `ASSET_ROOT` | application directory | Root for `data/` and generated `config/` |
@@ -63,15 +73,15 @@ Pass the same overrides to later Make commands, for example
 ## First Start and Offline Starts
 
 On the first start, Make starts the stock Model Download microservice, exports YOLO26s INT8
-OpenVINO™ IR, and verifies it against the approved digests in
+OpenVINO™ Intermediate Representation (IR), and verifies it against the approved digests in
 `config/dlsps/detector-profile.json`. `make demo-prereq` also downloads checksum-pinned demo
 videos: the intel-iot-devkit `person-bicycle-car-detection.mp4` sample (CC BY 4.0) and the
-Xiph.org `pedestrian_area` test sequence from Wikimedia Commons (CC0). Chat Q&A, Audio Analyzer, and Text To Speech download and
-convert their own models through their unmodified stock services.
+Xiph.org `pedestrian_area` test sequence from Wikimedia Commons (CC0). Chat Q&A, Audio Analyzer,
+and Text To Speech download and convert their own models through their unmodified stock services.
 
-`make up` and `make demo-up` pull all images first, then start Chat Q&A, Audio Analyzer and
+`make up` and `make demo-up` pull all images first, then start Chat Q&A, Audio Analyzer, and
 Text To Speech before preparing YOLO26s and the demo videos, so their model downloads overlap.
-On a first start this shortens startup but raises peak RAM, CPU and network use. Run
+On a first start this shortens startup but raises peak RAM, CPU, and network use. Run
 `make prereq` or `make demo-prereq` first to prepare the detector and videos on their own.
 
 Later starts need no Internet access: caches are verified and loaded, and Chat Q&A starts in
@@ -109,8 +119,9 @@ Compare two starts:
 tools/startup-timing/timing.sh compare startup-timings/<older run dir> startup-timings/latest
 ```
 
-Everything else (more detail with `--explain`, adding timing to other apps, how to read
-"unavailable") is in [`tools/startup-timing/README.md`](../../../tools/startup-timing/README.md).
+Everything else (more detail with `--explain`, adding timing to other applications, how to
+read "unavailable") is in
+[`tools/startup-timing/README.md`](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/handheld-multi-modal/tools/startup-timing/README.md).
 
 ## Readiness Check
 
@@ -144,7 +155,7 @@ make demo-up                                   # no Internet access needed
 ```
 
 | File | Contents |
-|---|---|
+| --- | --- |
 | `images.tar` | `docker save` of every image in `images.txt`, including the built Backend |
 | `images.txt` | The tagged images Compose uses |
 | `source.tar` | The application source (committed files when run from a Git checkout) |
@@ -156,10 +167,10 @@ make demo-up                                   # no Internet access needed
 alert rules, TLS keys, and detected device settings are not copied; each device creates its own
 on the first start.
 
-## Changing Models and Pipelines
+## Change Models and Pipelines
 
 | Change | Edit |
-|---|---|
+| --- | --- |
 | Detector device (CPU, GPU, or NPU) | `DLSPS_CONFIG_VARIANT` (default `npu`) |
 | Chat prompt template | `config/chatqna/config.yaml` |
 | Evidence priority classes | `evidence_priority_classes` in `config/backend/backend.yaml` |
@@ -182,14 +193,15 @@ To swap the detector model:
 - **Camera shows Starting, No frames received, or Signal lost** — check that the publisher or
   network camera sends H.264 RTSP to the address shown in **Cameras**, then run `make status`.
 - **Annotated video stops or a pipeline is stuck** — run `make pipelines-restart`. It restarts
-  the Backend and DLSPS together without reloading the language models. Do not restart the
-  Backend container alone with `docker restart`.
+  the Backend and Deep Learning Streamer Pipeline Server (DL Streamer Pipeline Server)
+  together without reloading the language models. Do not restart the Backend container alone
+  with `docker restart`.
 - **Video is unplayable** — the annotated video is H.264 over WebRTC; the browser must support
   H.264. For remote access, see [Remote Access Through an SSH Tunnel](access-application.md#remote-access-through-an-ssh-tunnel).
 - **A model card shows Starting** — the service has not answered yet; on the first start it may
   still be downloading or converting its model (up to 90 minutes).
 - **Startup fails behind a proxy** — include `localhost,127.0.0.1` in `no_proxy` and `NO_PROXY`;
-  see [Configuring the Proxy](install-multimodal.md#optional-configuring-the-proxy).
+  see [Verify Existing Proxy](../ai-playground.md#verify-existing-proxy).
 
 ## Tests
 
@@ -214,7 +226,7 @@ make -k test-live   # running application: test-history, test-crops-live
 - Every test runs in a container; the host needs only Docker and Make. The offline tests use
   `handheld/backend:test`, built from the Backend Dockerfile's `test` stage (Python
   dependencies, coverage, Make, headless Firefox ESR, and a pinned geckodriver). Building it
-  the first time needs internet access.
+  the first time needs Internet access.
 - `test-all` does not need the started application, models, or network access.
 - `test-live` needs `make up` or `make demo-up` first; `test-history` expects the demo cameras.
 - Each test target prints one `PASS` or `FAIL` line. Its full output, including the

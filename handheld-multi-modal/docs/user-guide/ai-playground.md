@@ -6,7 +6,7 @@ powered by your PC’s Intel® Core™ Ultra with built-in Intel® Arc™ GPU or
 GPU Series A or B with 8GB+ of vRAM.
 
 **Open Edge Platform Infrastructure software** images ship with GPU, NPU, and compute-runtime
-drivers pre-installed. This guide covers how to install and run AI Playground on an 
+drivers pre-installed. This guide covers how to install and run AI Playground on a
 system that is configured according to [infrastructure setup](./infrastructure-setup.md).
 
 For more information about AI Playground features, see
