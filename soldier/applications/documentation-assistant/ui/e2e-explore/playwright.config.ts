@@ -12,6 +12,6 @@ export default defineConfig({
   fullyParallel: false,
   timeout: 60 * 60 * 1000,
   reporter: [["list"]],
-  use: { baseURL: process.env.DA_URL ?? "http://127.0.0.1:8080", viewport: { width: 1280, height: 720 }, hasTouch: true, actionTimeout: 15_000,
+  use: { baseURL: process.env.DA_URL ?? "http://127.0.0.1:8090", viewport: { width: 1280, height: 720 }, hasTouch: true, actionTimeout: 15_000,
     screenshot: "only-on-failure", trace: "retain-on-failure" },
 });

@@ -112,13 +112,13 @@ test.describe.serial("library", () => {
     note("library", `usage line: ${await page.locator("page-library .toolbar").innerText()}`);
   });
 
-  test("api-level upload validation", async ({ page }) => {
+  test("api-level upload validation", async ({ page, baseURL }) => {
     const multi = readdirSync(`${E}/batch11`).sort().map((f) => ({ name: f, mimeType: "application/pdf", buffer: readFileSync(`${E}/batch11/${f}`) }));
     let r = await page.request.post("/api/v1/documents", { multipart: Object.fromEntries(multi.map((m, i) => [`files`, m])) as any });
     note("api", `single multipart files=... status ${r.status()}`);
     const form = new FormData();
     for (const m of multi) form.append("files", new Blob([m.buffer], { type: "application/pdf" }), m.name);
-    const resp = await fetch("http://127.0.0.1:8080/api/v1/documents", { method: "POST", body: form });
+    const resp = await fetch(`${baseURL}/api/v1/documents`, { method: "POST", body: form });
     note("api", `11 files one request -> ${resp.status}`, { body: (await resp.text()).slice(0, 500) });
     for (const [m, p] of [["GET", "/api/v1/documents/doesnotexist/file"], ["DELETE", "/api/v1/documents/doesnotexist"], ["POST", "/api/v1/documents/doesnotexist/retry"],
       ["DELETE", "/api/v1/documents"], ["GET", "/api/v1/documents/..%2F..%2Fetc%2Fpasswd/file"], ["POST", "/api/v1/demo/load"], ["GET", "/api/v1/nope"]]) {
