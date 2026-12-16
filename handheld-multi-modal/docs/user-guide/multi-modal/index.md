@@ -74,7 +74,7 @@ Open Edge Platform services use unmodified published container images. Exact ima
 [`compose/handheld-multi-modal.yaml`](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/release-2026.3.0/handheld-multi-modal/compose/handheld-multi-modal.yaml).
 
 Model sources and licenses are listed in
-[third-party-components.spdx](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/release-2026.3.0/handheld-multi-modal/third-party-components.spdx).
+[third-party-components.spdx](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/handheld-multi-modal/third-party-components.spdx).
 
 <!--hide_directive
 :::{toctree}

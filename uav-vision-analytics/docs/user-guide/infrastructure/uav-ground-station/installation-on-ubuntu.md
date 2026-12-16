@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Installation on Ubuntu
 
 This guide installs the UAV Ground Station on an Ubuntu 24.04 machine using the
-[Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/2026.3/OEP-articles/oep-cli-installer/index.html)
+[Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html)
 (`openedge-cli`), without the need for a manual OS image build. It is a single self-contained shell script that installs the required system
 packages, downloads the application, and builds the images, including the optional VSS search overlay.
 
@@ -16,7 +16,7 @@ For the hardware and software requirements, see [System Requirements](./system-r
 
 For more detailed information on Edge Pack, and its support for different Ubuntu versions
 and hardware requirements, refer to the
-[Edge Pack documentation](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/index.html).
+[Edge Pack documentation](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/index.html).
 
 ## Prerequisites
 
@@ -95,7 +95,7 @@ openedge-cli remove uncrewed_aerial_vehicle_ground_station
 
 ## Related Guides
 
-- [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md): full command reference, options, and credentials handling.
+- [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/main/frameworks/oep-installer-cli/README.md): full command reference, options, and credentials handling.
 - [Get Started](../../uav-ground-station/get-started.md): manual deployment, VSS search, multiple UAVs, and Flight Summary.
 - [Configuration](../../uav-ground-station/configuration.md): every `.env` variable and the backend route reference.
 - [Customized Image](./customized-image.md): build a customized Ubuntu image and install it from a bootable USB stick.

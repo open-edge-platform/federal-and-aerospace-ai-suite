@@ -1,7 +1,7 @@
 # Installation on Ubuntu
 
 This guide installs the Handheld (Soldier System) Blueprint on an Ubuntu 24.04 target using
-the [Open Edge Platform (OEP) CLI Installer](https://github.com/open-edge-platform/edge-ai-libraries/tree/release-2026.3.0/frameworks/oep-installer-cli)
+the [Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html)
 (`openedge-cli`). It is a single self-contained shell script that installs the Intel Edge Pack
 components and the Federal and Aerospace Handheld (Soldier System) Blueprint without the need
 for manual OS image build.
@@ -11,7 +11,7 @@ For the image-build and bootable-USB provisioning path instead, see
 
 For more detailed information on Edge Pack, and its support for different Ubuntu versions
 and hardware requirements, refer to
-[Edge Pack documentation](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/index.html).
+[Edge Pack documentation](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/index.html).
 
 ## Prerequisites
 
@@ -47,5 +47,5 @@ openedge-cli remove federal_and_aerospace_ai_suite_handheld --remove-all
 
 ## Related Guides
 
-- [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md) — full command reference, options, and credentials handling.
+- [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/main/frameworks/oep-installer-cli/README.md) — full command reference, options, and credentials handling.
 - [Customized Image](./customized-image.md) — OS image build and bootable-USB provisioning path.

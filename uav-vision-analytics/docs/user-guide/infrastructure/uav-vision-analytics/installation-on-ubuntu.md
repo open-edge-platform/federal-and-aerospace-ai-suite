@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Installation on Ubuntu
 
 This guide installs the UAV Vision Analytics application on an Ubuntu 24.04 target using the
-[Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/2026.3/OEP-articles/oep-cli-installer/index.html)
+[Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html)
 (`openedge-cli`), without the need for a manual OS image build. It is a single self-contained shell
 script that installs the required system packages, downloads the application, fetches the models,
 and builds the images. It deploys the
@@ -19,7 +19,7 @@ For the hardware and software requirements, see [System Requirements](./system-r
 
 For more detailed information on Edge Pack, and its support for different Ubuntu versions
 and hardware requirements, refer to the
-[Edge Pack documentation](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/index.html).
+[Edge Pack documentation](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/index.html).
 
 ## Prerequisites
 
@@ -113,7 +113,7 @@ openedge-cli remove uncrewed_aerial_vehicle_vision_analytics
 
 ## Related Guides
 
-- [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md): full command reference, options, and credentials handling.
+- [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/main/frameworks/oep-installer-cli/README.md): full command reference, options, and credentials handling.
 - [Install UAV Vision Analytics Application](../../uav-vision-analytics/install-uav-app.md): manual deployment of the Standalone and UAV Mission Compute SDK modes.
 - [Customized Image](./customized-image.md): build a customized Ubuntu image and install it from a bootable USB stick.
 - [System Requirements](./system-requirements.md): hardware and software requirements.
