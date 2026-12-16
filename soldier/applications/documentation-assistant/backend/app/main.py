@@ -206,7 +206,7 @@ async def bus_stream(
                 return
             try:
                 event, data = await asyncio.wait_for(queue.get(), KEEPALIVE_S)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 yield ": keepalive\n\n"
                 continue
             if event in events:

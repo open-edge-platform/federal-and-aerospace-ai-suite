@@ -4,7 +4,7 @@
 # Model allowlist for the Handheld User Documentation Assistant.
 #
 # Only models listed here can be selected or seeded. Every entry must be
-# approved in the model review described in docs/user-guide/models.md.
+# approved against the Selection Rules in docs/user-guide/models.md.
 # `revision` is the Hugging Face commit that was reviewed; `make prereq`
 # refuses a cache whose downloaded snapshot differs.
 #
@@ -25,7 +25,7 @@ models:
     license: Apache-2.0
     publisher: Google DeepMind
     revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     prompt_format: gemma4
     seed: default
     default: true
@@ -43,7 +43,7 @@ models:
     license: MIT
     publisher: Microsoft
     revision: 2fe192450127e6a83f7441aef6e3ca586c338b77
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     prompt_format: phi3
     seed: optional
   - id: Intel/neural-chat-7b-v3-3
@@ -54,7 +54,7 @@ models:
     license: Apache-2.0
     publisher: Intel (Mistral-7B-v0.1 base)
     revision: 7506dfc5fb325a8a8e0c4f9a6a001671833e5b8e
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     prompt_format: neural_chat
     seed: optional
     languages: [en]
@@ -66,7 +66,7 @@ models:
     license: Apache-2.0
     publisher: Mistral AI
     revision: c170c708c41dac9275d15a8fff4eca08d52bab71
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     prompt_format: mistral
     seed: optional
     languages: [en]
@@ -78,7 +78,7 @@ models:
     license: Apache-2.0
     publisher: Google DeepMind
     revision: 914f7f89142e33e77833254d9c9b90c3cef7303b
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     seed: default
     default: true
     export:
@@ -101,7 +101,7 @@ models:
     license: Apache-2.0
     publisher: IBM
     revision: 4ab61ffd423be45cd932b21a7c696063d82bf45f
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     seed: optional
   - id: cross-encoder/ms-marco-electra-base
     stage: reranker
@@ -111,6 +111,6 @@ models:
     license: Apache-2.0
     publisher: Google ELECTRA base, UKPLab/SBERT fine-tune
     revision: 8b9301757513f8a695920c334c3a9f365ebeb357
-    provenance: Approved (docs/user-guide/models.md)
+    provenance: Approved (docs/user-guide/models.md#selection-rules)
     seed: default
     default: true

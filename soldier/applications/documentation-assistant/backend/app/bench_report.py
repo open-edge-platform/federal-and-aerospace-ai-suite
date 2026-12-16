@@ -82,7 +82,7 @@ def label(key: str) -> str:
 
 
 def _when(ts: float | None) -> str:
-    return dt.datetime.fromtimestamp(ts, dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if ts else "-"
+    return dt.datetime.fromtimestamp(ts, dt.UTC).strftime("%Y-%m-%d %H:%M UTC") if ts else "-"
 
 
 def _duration(run: dict) -> str:
@@ -251,7 +251,7 @@ def to_html(run: dict) -> str:
     out.append('<h2>Method</h2><ul class="notes">')
     out += [f"<li>{e(n)}</li>" for n in NOTES]
     out.append(
-        f"</ul><footer>Generated {e(_when(dt.datetime.now(dt.timezone.utc).timestamp()))}. "
+        f"</ul><footer>Generated {e(_when(dt.datetime.now(dt.UTC).timestamp()))}. "
         f"Best values per stage are highlighted.</footer></main></body></html>"
     )
     return "".join(out)
