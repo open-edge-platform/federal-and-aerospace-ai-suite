@@ -6,8 +6,10 @@
 import json
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication
-from PySide6.QtQml import QJSEngine
+import pytest
+
+QCoreApplication = pytest.importorskip("PySide6.QtCore").QCoreApplication
+QJSEngine = pytest.importorskip("PySide6.QtQml").QJSEngine
 
 from handheld.voice.phrases import utterance_payload
 

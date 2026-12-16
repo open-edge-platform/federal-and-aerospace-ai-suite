@@ -267,6 +267,8 @@ def test_gravity_composition_with_identity_odom():
 
 def test_synth_process_floor_cal_sample_end_to_end():
   """!MapManager.process_floor_cal_sample() fires floor_cal_confirmed on ready."""
+  pytest.importorskip("open3d")
+  pytest.importorskip("trimesh")
   # Build a minimal MapManager state without touching open3d or disk.
   from unittest.mock import MagicMock, patch
   import threading
@@ -336,6 +338,8 @@ def test_cloud_worker_does_not_self_deadlock():
   must release it after publish so other threads (including the GUI thread's
   ``setLocState``) are not blocked forever.
   """
+  pytest.importorskip("open3d")
+  pytest.importorskip("trimesh")
   import queue
   import threading
   from unittest.mock import MagicMock

@@ -5,7 +5,6 @@
 
 import importlib.util
 import sys
-import types
 from pathlib import Path
 
 import pytest
@@ -14,17 +13,16 @@ _ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_worker():
+  pytest.importorskip("numpy")
+  pytest.importorskip("open3d")
+  pytest.importorskip("trimesh")
   existing = sys.modules.get("handheld.detection.worker")
   if existing is not None and getattr(existing, "__file__", None):
     return existing
-  pytest.importorskip("numpy")
   spec = importlib.util.spec_from_file_location(
     "handheld.detection.worker", _ROOT / "handheld" / "detection" / "worker.py")
   mod = importlib.util.module_from_spec(spec)
-  try:
-    spec.loader.exec_module(mod)
-  except Exception as exc:  # heavy optional deps (cv2 / ros) missing
-    pytest.skip(f"detection worker not importable here: {exc}")
+  spec.loader.exec_module(mod)
   sys.modules[spec.name] = mod
   return mod
 

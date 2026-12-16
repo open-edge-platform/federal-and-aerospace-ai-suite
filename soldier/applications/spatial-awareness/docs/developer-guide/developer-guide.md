@@ -22,6 +22,29 @@ This local development server does not support ROS, SLAM, live mapping, detectio
 
 By default API listens only on localhost on a random port. Edit `BIND_HOST`, `HTTP_PORT` in [api_server.py](../../handheld/ui/api_server.py) to set desired values.
 
+
+## Tests
+
+**Unit tests** cover application logic, Qt components, native-library behavior
+  such as mesh processing and AprilTag detection, and Linux process and
+  installer-script behavior. The installer tests do not perform an actual
+  installation. ROS and external services are mocked where needed.
+
+```bash
+make test-unit
+make test-unit-light
+```
+
+The `test-unit` target checks and installs the dependencies from
+`requirements-test.txt` on each run and uses `QT_QPA_PLATFORM=offscreen`.
+
+The ``test-unitlight` target runs the same tests using a separate `.venv-test-light`
+environment with only pytest, NumPy and requests, from
+`requirements-test-light.txt`. Tests needing optional libraries are skipped;
+the target displays the reasons.
+
+Use `make test-unit` for full coverage.
+
 ## Quality Tool Make Targets
 
 Use following targets for source code formatting, linting, Software Composition Analysis (SCA) and Static Application Security Testing (SAST)

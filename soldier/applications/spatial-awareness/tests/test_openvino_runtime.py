@@ -85,6 +85,8 @@ def test_ensure_openvino_export_requests_fp16(tmp_path, monkeypatch):
 
 
 def test_letterbox_u8_pads_480p_to_square():
+  import pytest
+  pytest.importorskip("cv2")
   import numpy as np
 
   img = np.full((480, 640, 3), 20, dtype=np.uint8)

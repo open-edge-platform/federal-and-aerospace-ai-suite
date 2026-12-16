@@ -9,6 +9,8 @@ import zipfile
 import numpy as np
 import pytest
 
+pytest.importorskip("trimesh")
+
 from handheld.map_manager import keyframes_bundle
 
 

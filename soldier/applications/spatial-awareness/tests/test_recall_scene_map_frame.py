@@ -7,7 +7,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
-import trimesh
+import pytest
+
+trimesh = pytest.importorskip("trimesh")
 
 from handheld.map_manager import config, scenescape_sync
 
@@ -70,6 +72,7 @@ def test_recall_with_identity_alignment_stores_mesh_unchanged(monkeypatch, tmp_p
 
 
 def test_repeated_shared_mesh_downloads_preserve_device_contribution(monkeypatch, tmp_path):
+  pytest.importorskip("open3d")
   from handheld.map_manager import apriltag_align
 
   baseline = tmp_path / "baseline.glb"
