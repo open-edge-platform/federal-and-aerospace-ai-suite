@@ -3,6 +3,14 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Use the Handheld User Documentation Assistant to ask questions, open cited pages, manage the library, choose models and devices, and run benchmarks.
+   :keywords: operator guide, ask, page viewer, library, settings, benchmark, device metrics, citations
+```
+hide_directive-->
+
 # Operator Guide
 
 This guide describes how to use the Handheld User Documentation Assistant. To open the UI,
@@ -71,7 +79,7 @@ page. Sources that are not PDFs (DOCX, TXT) show the passage only.
 
 The **Metrics** panel shows live values from Metrics Manager, updated once per second:
 
-- **CPU** — overall, user and system use, frequency, temperature, and package power;
+- **CPU** — overall, user, and system use, frequency, temperature, and package power;
 - **GPU** — compute and copy engine use, frequency, and power;
 - **NPU** — utilization, frequency, memory, temperature, and power;
 - **Memory** — used and available;
@@ -163,7 +171,7 @@ their devices; and the data stores.
 
 ![Demo page](./_assets/guide-demo.jpg)
 
-The Demo page is shown after `make demo-prereq`. **Load C-S** loads one FAA handbook (677
-pages, a few minutes on the CPU); **Load C-M** loads three (about 2,200 pages). The scripted
-questions open the Ask page with the question filled in. The handbooks are U.S. Government works
-(public domain).
+The Demo page is shown after `make demo-prereq`. **Load C-S** loads one Federal Aviation
+Administration (FAA) handbook (677 pages, a few minutes on the CPU); **Load C-M** loads three
+(about 2,200 pages). The scripted questions open the Ask page with the question filled in. The
+handbooks are U.S. Government works (public domain).

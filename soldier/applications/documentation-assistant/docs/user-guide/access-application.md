@@ -3,6 +3,14 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Access the Handheld User Documentation Assistant touch UI locally, in kiosk mode, through an SSH tunnel, or from another device, and review the secure configuration settings.
+   :keywords: access, touch UI, kiosk launcher, SSH tunnel, BIND_ADDRESS, ALLOWED_HOSTS, secure configuration
+```
+hide_directive-->
+
 # Access Application User Interface
 
 The touch UI is served by NGINX at <http://127.0.0.1:8090/>. It is the only published port of
@@ -20,7 +28,7 @@ does not provide authentication or authorization.
 
 ## Kiosk Launcher
 
-`make prereq` installs a **Handheld User Documentation Assistant** entry in the desktop app menu. The
+`make prereq` installs a **Handheld User Documentation Assistant** entry in the desktop application menu. The
 launcher (`scripts/launch.sh`) starts the application if needed and opens the UI full screen in
 kiosk mode, in Chromium, Chrome, or Edge, else Firefox. Leave kiosk mode with Alt+F4.
 
@@ -49,17 +57,17 @@ To reach the application over the network without a tunnel, set `BIND_ADDRESS=0.
 
 > [!WARNING]
 > The application has no login and serves plain HTTP, so anyone who can reach the port can read
-> the library and ask questions, and traffic is not encrypted. Exposing it without an access
-> control in front of it is outside the supported configuration. Bind to an external address
-> only on a trusted network or behind an authenticating TLS proxy. See
-> [Architecture: Security](./architecture.md#security) and [SECURITY.md](../../../../../SECURITY.md).
+> the library and ask questions, and traffic is not encrypted. Exposing the port without
+> an access control in front of it is outside the supported configuration. Bind to an external
+> address only on a trusted network or behind an authenticating TLS proxy. See
+> [Architecture: Security](./architecture.md#security) and [SECURITY.md](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/SECURITY.md).
 
 ## Secure Configuration
 
 The defaults are the secure configuration. These settings in `.env` change the exposure:
 
 | Setting | Default | Guidance |
-|---|---|---|
+| ------- | ------- | -------- |
 | `BIND_ADDRESS` | `127.0.0.1` | Use `0.0.0.0` only on a trusted network or behind an access control. |
 | `ALLOWED_HOSTS` | this device's host names | Host names, besides IP addresses and `localhost`, that the API accepts. Keep it to names you control. |
 | `EPHEMERAL` | `0` | `1` keeps the library and database in RAM only; they are wiped on `make stop`. |

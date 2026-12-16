@@ -3,10 +3,29 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Get an overview of the Handheld User Documentation Assistant, an offline assistant that answers questions from maintenance manuals with page citations.
+   :keywords: documentation assistant, handheld, maintenance manuals, retrieval-augmented generation, Chat Q&A Core, Metrics Manager, offline, citations
+```
+hide_directive-->
+
 # Handheld User Documentation Assistant
 
+<!--hide_directive
+<div class="component_card_widget">
+  <a class="icon_github" href="https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/tree/main/soldier/applications/documentation-assistant">
+     GitHub
+  </a>
+  <a class="icon_document" href="https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/soldier/applications/documentation-assistant/README.md">
+     Readme
+  </a>
+</div>
+hide_directive-->
+
 The Handheld User Documentation Assistant is an offline assistant for maintenance manuals on
-Intel® Core™ Ultra handheld devices. A field technician uploads repair manuals (PDF, DOCX or
+Intel® Core™ Ultra handheld devices. A field technician uploads repair manuals (PDF, DOCX, or
 TXT) and asks questions in plain language. The answers are numbered procedure steps with page
 citations, and a citation opens the manual at the cited page with its diagrams.
 
@@ -17,7 +36,7 @@ and reranker models run on the NPU. Models are downloaded once by `make prereq`.
 inference runs locally, the application works without a network, and data does not leave the
 device.
 
-![Ask page: a question about tying down a small aircraft answered as numbered steps with page citations, and the device metrics panel with CPU, GPU, NPU, memory and answer speed](./_assets/assistant-ui.jpg)
+![Ask page: a question about tying down a small aircraft answered as numbered steps with page citations, and the device metrics panel with CPU, GPU, NPU, memory, and answer speed](./_assets/assistant-ui.jpg)
 
 ## Deployment and Usage
 
@@ -41,20 +60,20 @@ Follow these steps to deploy and use the application:
   viewer, so the diagrams are shown next to the answer.
 - **Library** — multi-file upload with per-file progress, enforced limits, and clear rejection
   reasons. The search index is kept on disk.
-- **Per-stage model and device choice** — for the LLM, the embedding and the reranker, choose
+- **Per-stage model and device choice** — for the LLM, the embedding, and the reranker, choose
   the model and the device (CPU, GPU, or NPU). A failed change restores the previous
   configuration.
-- **Device metrics** — live CPU, GPU, NPU, memory and power, plus the time to first token and
+- **Device metrics** — live CPU, GPU, NPU, memory, and power, plus the time to first token and
   tokens per second of the last answer.
-- **Benchmark, Prerequisites, Architecture and Demo pages** — the Demo page uses public-domain
-  FAA maintenance handbooks.
+- **Benchmark, Prerequisites, Architecture, and Demo pages** — the Demo page uses public-domain
+  Federal Aviation Administration (FAA) maintenance handbooks.
 - **Privacy** — no outbound connections at runtime, no chat history, and no question or
   document text in logs or metrics. An optional ephemeral mode keeps the library in RAM.
 - **Languages** — English and Polish UI and answers.
 
 ## Architecture
 
-[![Handheld User Documentation Assistant architecture](./_assets/architecture.svg)](./_assets/architecture.svg)
+![Handheld User Documentation Assistant architecture](./_assets/architecture.svg)
 
 The Backend calls only the stock APIs of the Open Edge Platform services. Chat Q&A Core
 ingests the documents, keeps the FAISS index, reranks the retrieved passages, and streams the
@@ -67,7 +86,7 @@ and telemetry.
 ## Components
 
 | Service | Image | Role |
-|---------|-------|------|
+| ------- | ----- | ---- |
 | Chat Q&A Core | `intel/chatqna:core_2026.3.0` base with a pinned `app/` source, built as `doc-assistant/chatqna` | Ingestion, embedding, FAISS index, reranking, and LLM generation |
 | Metrics Manager | `intel/metrics-manager:2026.3.0` | Hardware telemetry and application KPIs |
 | Backend | `doc-assistant/backend` (built locally) | Application logic; calls stock microservice APIs only |
@@ -75,8 +94,8 @@ and telemetry.
 | Socket proxy | `nginxinc/nginx-unprivileged:1.30.6-alpine` | Allows only inspect and restart of the Chat Q&A Core container |
 
 All images are pinned by digest in
-[`config/images.env`](../../config/images.env). Model sources and licenses are listed in
-[Models](./models.md) and [third-party-programs.md](../../third-party-programs.md).
+[`config/images.env`](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/soldier/applications/documentation-assistant/config/images.env). Model sources and licenses are listed in
+[Models](./models.md) and [third-party-programs.md](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/soldier/applications/documentation-assistant/third-party-programs.md).
 
 ## Reference
 
@@ -90,6 +109,11 @@ All images are pinned by digest in
 - [Privacy and Data Handling](./privacy.md) — What is stored where, ephemeral mode, and network
   use.
 - [Release Notes](./release-notes.md) — Changes in each release.
+
+## Further Reading
+
+- [Chat Q&A Core documentation](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/chat-question-and-answer-core/index.html)
+- [Metrics Manager documentation](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/metrics-manager/index.html)
 
 <!--hide_directive
 :::{toctree}

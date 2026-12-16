@@ -3,17 +3,25 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Measure the performance and answer quality of the Handheld User Documentation Assistant with the Benchmark page and the make benchmark command, and review the metrics, targets, and ground-truth questions.
+   :keywords: benchmark, make benchmark, Metrics Manager, TTFT, TPOT, latency, answer quality, ground-truth questions, MIN_RELEVANCE, offline check
+```
+hide_directive-->
+
 # Benchmarks and Evaluation
 
 The assistant provides two ways to measure performance and answer quality:
 
 | Tool | Where | Measures |
-|---|---|---|
-| **Benchmark page** | In the app | Model × device sweeps. Each job restarts Chat Q&A Core with one placement, indexes a fixed 12-page corpus and replays fixed questions. The results can be exported as CSV or HTML. |
+| --- | --- | --- |
+| **Benchmark page** | In the application | Model × device sweeps. Each job restarts Chat Q&A Core with one placement, indexes a fixed 12-page corpus, and replays fixed questions. The results can be exported as CSV or HTML. |
 | **`make benchmark`** | On the device | Platform metrics windows, `docker stats` samples, a hardware report, and an answer-quality evaluation on the ground-truth questions against the loaded library. |
 
 Both tools use the single Metrics Manager instance as their only collector. Numbers measured on
-one device apply only to that device. Every report records the hardware, the models and the
+one device apply only to that device. Every report records the hardware, the models, and the
 devices used.
 
 ## Benchmark Page
@@ -32,9 +40,9 @@ Each row of the result reports:
 - time to first token (TTFT) and end-to-end latency at p50 and p95;
 - time per output token (TPOT) and decode rate;
 - answer length;
-- average CPU, GPU and NPU utilization, power and peak memory, sampled at 1 Hz.
+- average CPU, GPU, and NPU utilization, power, and peak memory, sampled at 1 Hz.
 
-TTFT includes query embedding, retrieval, reranking and LLM prefill.
+TTFT includes query embedding, retrieval, reranking, and LLM prefill.
 
 ## `make benchmark`
 
@@ -45,8 +53,8 @@ make benchmark SCENARIOS=ask BENCH_LIMIT=10 BENCH_INTERVAL=10
 ```
 
 | Variable | Default | Meaning |
-|---|---|---|
-| `SCENARIOS` | `idle ask` | `idle`: app running, models loaded, no requests. `ask`: ground-truth questions through `/api/v1/ask` |
+| --- | --- | --- |
+| `SCENARIOS` | `idle ask` | `idle`: application running, models loaded, no requests. `ask`: ground-truth questions through `/api/v1/ask` |
 | `BENCH_IDLE_S` | `60` | Length of the idle window in seconds |
 | `BENCH_LANG` | `en` | Question languages; `en,pl` adds the cross-lingual set |
 | `BENCH_LIMIT` | all | Maximum number of questions |
@@ -57,10 +65,10 @@ JSONL into the run directory, sampling `docker stats` meanwhile. The output goes
 `reports/<UTC timestamp>/`:
 
 | File | Content |
-|---|---|
+| --- | --- |
 | `report.md` | Setup, answer-quality and latency metrics, `MIN_RELEVANCE` calibration, per-question results, platform metrics per scenario, per-container CPU and memory |
 | `ask/answers.jsonl` | One record per question: IDs, gold pages, retrieved and cited pages, timings. No question or answer text |
-| `<scenario>/metrics.jsonl` | Platform series and app KPIs for the window |
+| `<scenario>/metrics.jsonl` | Platform series and application KPIs for the window |
 | `<scenario>/docker-stats.jsonl` | Container CPU and memory, 5 s samples |
 | `hardware_report.log` | Output of `tools/hardware_report.sh`: CPU, memory, kernel, BIOS, drivers, NPU firmware, power profile |
 
@@ -70,7 +78,7 @@ password.
 ### Metrics and Targets
 
 | Metric | Definition | Target |
-|---|---|---|
+| --- | --- | --- |
 | Page hit@k | Share of in-corpus questions with at least one gold page among the reranked sources | ≥ 0.85 (English) |
 | MRR@k | Mean of 1 / rank of the first gold page among the reranked sources; 0 if absent | ≥ 0.70 |
 | Time to first token | From the `/ask` request to the first answer token, including retrieval and reranking; p50 and p95 | GPU, INT4 3–4B: p50 ≤ 2 s; NPU: p50 ≤ 4 s |
@@ -106,7 +114,7 @@ The question sets are `eval/questions.jsonl` (benchmark and `make benchmark`) an
 per line, with questions and page numbers only, never document text.
 
 | Field | Type | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `id` | string | Unique ID |
 | `question` | string | Question text |
 | `lang` | `en` \| `pl` | Question language |
@@ -129,6 +137,6 @@ the check without it.
 
 ## Offline Check
 
-`scripts/offline-capture.sh [seconds]` records every connection from the app containers to
+`scripts/offline-capture.sh [seconds]` records every connection from the application containers to
 anything outside the compose networks. Run it during `make run` and a demo session with the
 network disconnected. The expected result is 0 connections.

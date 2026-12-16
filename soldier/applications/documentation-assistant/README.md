@@ -62,7 +62,7 @@ third-party-programs.md  Third-party software and model notices
 ## Stack
 
 | Service | Image | Role |
-|---------|-------|------|
+| ------- | ----- | ---- |
 | Chat Q&A Core | `intel/chatqna:core_2026.3.0` base + pinned `app/` source, built as `doc-assistant/chatqna` | Ingestion, embedding, FAISS index, reranking and LLM generation |
 | Metrics Manager | `intel/metrics-manager:2026.3.0` | Hardware telemetry (CPU, GPU and NPU plugins) and app KPIs |
 | Backend | `doc-assistant/backend` (built from `backend/`) | Application logic; calls the microservice APIs only |
@@ -80,7 +80,7 @@ Architecture page. See [Architecture](docs/user-guide/architecture.md) for detai
 ## Prerequisites
 
 | Requirement | Notes |
-|-------------|-------|
+| ----------- | ----- |
 | Ubuntu 24.04 or later | `make prereq` installs the host packages on Ubuntu. |
 | Intel® Core™ Ultra with 16 GB RAM or more | The Intel GPU (`xe`/`i915`) and NPU (`intel_vpu`) are optional and are used by default when present. |
 | 35 GB free disk space | Images, converted models and the search index. |
@@ -109,7 +109,7 @@ tunnel, and read
 change `BIND_ADDRESS`.
 
 | Service | URL | Notes |
-|---------|-----|-------|
+| ------- | --- | ----- |
 | Touch UI | http://127.0.0.1:8090 | Served by NGINX, the only published port |
 | REST API | http://127.0.0.1:8090/api/v1 | Proxied to the Backend |
 | OpenAPI schema | http://127.0.0.1:8090/api/openapi.json | API reference |

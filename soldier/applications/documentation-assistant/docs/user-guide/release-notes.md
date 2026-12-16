@@ -3,6 +3,14 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Review the new features and known issues of the Handheld User Documentation Assistant.
+   :keywords: release notes, new features, known issues, limitations
+```
+hide_directive-->
+
 # Release Notes: Handheld User Documentation Assistant
 
 ## Version 2027.0.0
@@ -16,19 +24,21 @@ Make lifecycle.
 
 **New**:
 
-- Ask page with numbered procedure steps, page citations and a grounding rule: answers that
+- Ask page with numbered procedure steps, page citations, and a grounding rule: answers that
   the loaded manuals do not support are refused, and the closest pages are listed instead.
 - Read-only page viewer (pdf.js) that opens a citation at the cited page.
-- Library with multi-file upload of PDF, DOCX and TXT files, enforced limits and coded
+- Library with multi-file upload of PDF, DOCX, and TXT files, enforced limits, and coded
   rejection reasons. The search index is kept on disk; an optional ephemeral mode keeps the
   library in RAM.
-- Model and device (CPU, GPU or NPU) per stage (LLM, embedding and reranker) on the Settings
+- Model and device (CPU, GPU, or NPU) per stage (LLM, embedding, and reranker) on the Settings
   page, with automatic rollback when a change fails. Default LLM: Gemma 4 E2B (INT4).
-- Live device metrics (CPU, GPU, NPU, memory and power) and answer speed from Metrics Manager.
+- Live device metrics (CPU, GPU, NPU, memory, and power) and answer speed from
+  Metrics Manager.
 - Benchmark page with model and device sweeps and CSV or HTML reports, plus `make benchmark`
   for scripted load and evaluation runs.
-- Prerequisites, Architecture and Demo pages. The Demo page uses public-domain FAA maintenance
-  handbooks downloaded by `make demo-prereq`.
+- Prerequisites, Architecture, and Demo pages. The Demo page uses public-domain
+  Federal Aviation Administration (FAA) maintenance handbooks downloaded by
+  `make demo-prereq`.
 - English and Polish UI and answers.
 - One-time online setup (`make prereq`) with an approved model allowlist and a provenance
   check; no outbound connections at runtime.

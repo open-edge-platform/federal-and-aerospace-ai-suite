@@ -3,6 +3,14 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Run and maintain the Handheld User Documentation Assistant, including lifecycle commands, offline starts, the readiness check, model and device changes, troubleshooting, and tests.
+   :keywords: operations, make prereq, make run, make check, troubleshooting, models, devices, tests
+```
+hide_directive-->
+
 # Application Operations
 
 Run the commands from the `documentation-assistant` directory. The Makefile owns setup and the
@@ -26,7 +34,7 @@ make clean           # remove data, models, .env, .venv, launcher and the locall
 ```
 
 | Option | Default | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `EPHEMERAL` | `0` | `make run EPHEMERAL=1` keeps the library and database in RAM only |
 | `EXTRA_MODELS` | empty | Comma-separated optional models for `make prereq` (see [Models](./models.md)) |
 | `SKIP_WARMUP` | `0` | `1` skips the model warm-up in `make prereq` |
@@ -74,7 +82,7 @@ Chat Q&A Core is restarted through the socket proxy, and the previous configurat
 if the new one fails.
 
 | Change | Edit |
-|---|---|
+| --- | --- |
 | Default device of a stage | `DEFAULT_LLM_DEVICE`, `DEFAULT_EMBEDDING_DEVICE`, `DEFAULT_RERANKER_DEVICE` in `.env` |
 | Placements offered for each model | `config/xpu-matrix.yaml` |
 | Approved models, revisions, and export settings | `config/models.yaml` (see [Models](./models.md)) |
@@ -91,7 +99,7 @@ Start with `make check` (host) and the **Prerequisites** page (live checks). Eac
 has a fix hint.
 
 | Symptom | Cause | Fix |
-|---|---|---|
+| --- | --- | --- |
 | `make run`: "prerequisites not met" | A blocking check fails | `make check` shows which one and how to fix it |
 | Header shows "Starting" for minutes | Chat Q&A Core loads and compiles the models | Wait; `make prereq` compiles the models for the configured devices, but a model moved to another device compiles on its first start there. `make logs` shows progress |
 | Questions wait with "indexing <manual>" | A manual is being indexed; Chat Q&A Core answers after it | Wait for the estimate; index large manuals before a session |
@@ -104,7 +112,7 @@ has a fix hint.
 | NPU shows "not installed" for an LLM in Settings | The NPU export (`<model>/npu/`) is missing from the model cache | Run `make prereq` on a machine with the NPU |
 | `make check` or Prerequisites warns "Default model placement": not present | A `DEFAULT_*_DEVICE` value in `.env` names a device this machine does not have, for example `.env` copied from another machine | Delete the `DEFAULT_*_DEVICE` lines from `.env` and run `make prereq` again |
 | Prerequisites warns "selected but not seen" under "OpenVINO devices seen by chatqna-core" | The device node or driver is missing inside the container | Check the GPU/NPU driver with `make check`, or pick another device for that stage in Settings |
-| Answers or indexing fail with `ZE_RESULT_ERROR_UNKNOWN`, then `ZE_RESULT_ERROR_DEVICE_LOST` | NPU MMU translation fault (Panther Lake). The NPU stays unusable for Chat Q&A Core until it restarts | `journalctl -k \| grep intel_vpu` shows `MMU EVTQ 0x10 Translation fault`. Run `make restart`, or **Apply** in Settings. If it happens again, select GPU or CPU for that stage |
+| Answers or indexing fail with `ZE_RESULT_ERROR_UNKNOWN`, then `ZE_RESULT_ERROR_DEVICE_LOST` | NPU MMU translation fault (Intel® Core™ Ultra Series 3). The NPU stays unusable for Chat Q&A Core until it restarts | `journalctl -k \| grep intel_vpu` shows `MMU EVTQ 0x10 Translation fault`. Run `make restart`, or **Apply** in Settings. If it happens again, select GPU or CPU for that stage |
 | Metrics panel shows "n/a" for power, frequency, or temperature | No RAPL or hwmon access (VMs, some kernels) | Expected in VMs |
 | "Connection to the backend lost" | The Backend restarted, or the network changed | The UI reconnects on its own; see `make logs` |
 | `make prereq` fails at the model download | No network, or the proxy is not set | Set `https_proxy` and run it again; completed models are kept |
@@ -129,5 +137,5 @@ make test-ui-layout  # UI layout checks at 1280x720, 1920x1080 and phone sizes (
 - `make test` needs neither the running application nor a GPU or NPU.
 - `make test-ui-layout` runs against mocked API responses and writes screenshots to
   `ui/test-results/`.
-- See [AGENTS.md](../../AGENTS.md) for the architecture boundaries, pins, and rules that every
+- See [AGENTS.md](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/soldier/applications/documentation-assistant/AGENTS.md) for the architecture boundaries, pins, and rules that every
   change must keep.

@@ -3,6 +3,14 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Install the Handheld User Documentation Assistant on a local machine, review the prerequisites and deployment options, verify the installation, and stop or remove the application.
+   :keywords: install, prerequisites, make prereq, make check, make run, Docker Compose, Intel GPU, Intel NPU, OpenVINO, models, warm-up
+```
+hide_directive-->
+
 # Install the Application
 
 This guide provides instructions on how to deploy the Handheld User Documentation Assistant on
@@ -12,13 +20,13 @@ without a network.
 ## Prerequisites
 
 | Requirement | Notes |
-|-------------|-------|
+| ----------- | ----- |
 | Intel® Core™ Ultra processor, 16 GB RAM or more | 12 GB works with small libraries. `make check` reports the memory. |
 | Ubuntu 24.04 or later | `make prereq` installs the host packages on Ubuntu only. Other Linux distributions work if the items below are installed by hand. |
 | Docker Engine 24 or later with the Compose v2 plugin | Installed by `make prereq` from download.docker.com when missing. Your user is added to the `docker` group. Membership of the `docker` group is equivalent to root access on the host (see step 1 below). |
 | GNU Make, Bash, Python 3.12 or later with `venv`, curl | `make` must be present; `make prereq` installs the rest. |
 | `sudo`, once | Only for the host steps that are still missing (apt, Docker, `usermod`). |
-| 35 GB free disk space | Images about 4 GB; models about 14 GB (Gemma 4 E2B snapshot about 10 GB plus its INT4 IR about 4 GB); about 10 GB more while the LLM is exported; demo handbooks about 0.4 GB. With an NPU, each seeded NPU-capable LLM also gets an NPU export (Gemma 4 E2B about 4.1 GB, Phi-3.5-mini about 1.9 GB). |
+| 35 GB free disk space | Images about 4 GB; models about 14 GB (Gemma 4 E2B snapshot about 10 GB plus its INT4 OpenVINO™ Intermediate Representation (IR) about 4 GB); about 10 GB more while the LLM is exported; demo handbooks about 0.4 GB. With an NPU, each seeded NPU-capable LLM also gets an NPU export (Gemma 4 E2B about 4.1 GB, Phi-3.5-mini about 1.9 GB). |
 | Intel GPU (optional) | `xe` or `i915` driver. Default device for the LLM. Without it, GPU placements are not offered. |
 | Intel NPU (optional) | `intel_vpu` driver (`/dev/accel/accel*`). Default device for the embedding and reranker. Without it, NPU placements are not offered. |
 
@@ -26,7 +34,7 @@ GPU and NPU kernel drivers are not installed by `make prereq`: Ubuntu ships `xe`
 `intel_vpu`, and the compute runtime is inside the containers. The Chat Q&A Core image includes
 the NPU user-space driver (linux-npu-driver v1.39.1 with the Level Zero loader) and OpenVINO™
 2026.5.0. The NPU firmware comes from the host (`linux-firmware`); the stock Ubuntu 24.04
-firmware works on Panther Lake.
+firmware works on Intel® Core™ Ultra Series 3 chips.
 
 ## Installing the Application
 
@@ -39,7 +47,7 @@ make check         # prerequisites report, no network
 make run           # prints the URL, by default http://127.0.0.1:8090
 ```
 
-`make prereq` runs these steps. Each step is skipped when it is already done.
+`make prereq` runs these steps. Each step is skipped when it is already done:
 
 1. **Host setup** (`scripts/host-setup.sh`) — installs `ca-certificates curl gnupg make python3`,
    Docker Engine with the Compose plugin, and adds your user to the `docker` group and to the
@@ -50,9 +58,10 @@ make run           # prints the URL, by default http://127.0.0.1:8090
    (`sudo gpasswd -d $USER docker`) if the application is uninstalled.
 2. **Images** — pulls the pinned base images and builds the application images.
 3. **Models** — downloads the approved models at pinned revisions (`config/models.yaml`) and
-   converts them to OpenVINO IR:
+   converts them to OpenVINO™ IR:
    - the default LLM, `google/gemma-4-E2B-it`, is exported by `scripts/export_model.py` as a
-     text-only IR with NNCF INT4_ASYM weights (about a minute);
+     text-only IR with Neural Network Compression Framework (NNCF) INT4_ASYM weights (about a
+     minute);
    - the default embedding, `google/embeddinggemma-2`, is exported in a separate model-export
      image run without network (`docker/model-export.Dockerfile`) and checked against
      sentence-transformers;
@@ -75,7 +84,7 @@ make run           # prints the URL, by default http://127.0.0.1:8090
 > out and back in (or run `newgrp docker`), then run `make prereq` again.
 
 | Variable in `.env` | Default |
-|---|---|
+| --- | --- |
 | `DEFAULT_LLM_DEVICE` | GPU, else CPU |
 | `DEFAULT_EMBEDDING_DEVICE` | NPU, else GPU, else CPU |
 | `DEFAULT_RERANKER_DEVICE` | NPU, else GPU, else CPU |
@@ -95,7 +104,7 @@ Values already in `.env` are kept. To detect the devices again, delete these lin
 
 ## Verifying the Installation
 
-Run the read-only prerequisites report. It checks the devices, drivers, Docker, images, models
+Run the read-only prerequisites report. It checks the devices, drivers, Docker, images, models,
 and their revisions, and runs the provenance check. It makes no network calls, and each problem
 names the fix:
 

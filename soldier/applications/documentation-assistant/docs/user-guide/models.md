@@ -3,16 +3,24 @@ SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 SPDX-License-Identifier: Apache-2.0
 -->
 
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Review the approved models, selection rules, export methods, and NPU constraints of the Handheld User Documentation Assistant.
+   :keywords: models, LLM, embedding, reranker, Gemma 4, Phi-3.5-mini, OpenVINO, NPU, models.yaml, provenance check
+```
+hide_directive-->
+
 # Models
 
 The assistant uses only the models listed in `config/models.yaml`, each pinned to a reviewed
-Hugging Face revision. `make prereq` downloads them once, converts them to OpenVINO and writes
+Hugging Face revision. `make prereq` downloads them once, converts them to OpenVINO™ and writes
 `data/chatqna/model_cache/models.lock.json`. At runtime the models load offline.
 
 ## Selection Rules
 
-1. **OpenVINO support.** The model runs through optimum-intel or OpenVINO GenAI on the CPU, GPU
-   or NPU.
+1. **OpenVINO™ support.** The model runs through optimum-intel or OpenVINO™ GenAI on the
+   CPU, GPU, or NPU.
 2. **Fits on a handheld.** At most about 8B parameters. The default LLM uses INT4 weights.
 3. **License.** The license must allow demonstration use and reuse.
 
@@ -39,19 +47,18 @@ in Settings.
 
 | Model | Export (CPU, GPU) | NPU export |
 |---|---|---|
-| Gemma 4 E2B | `scripts/export_model.py`: text-only OpenVINO IR, NNCF INT4_ASYM, group size 128, greedy decoding | INT4_SYM channel-wise in `<model>/npu` |
+| Gemma 4 E2B | `scripts/export_model.py`: text-only OpenVINO™ Intermediate Representation (IR), Neural Network Compression Framework (NNCF) INT4_ASYM, group size 128, greedy decoding | INT4_SYM channel-wise in `<model>/npu` |
 | Phi-3.5-mini, neural-chat-7b, Mistral-7B | Chat Q&A Core's optimum-intel export, INT8 | INT4 channel-wise in `<model>/npu`, created through Chat Q&A Core |
 | embeddinggemma-2 | Model-export image (`docker/model-export.Dockerfile`, no network): text-only FP32 IR. The export fails unless it matches sentence-transformers (cosine ≥ 0.999). | The same IR, compiled at [1, 512] |
 | granite-embedding-125m, ms-marco-electra-base | Chat Q&A Core's optimum-intel export, FP32 | The same IR, compiled at static shapes |
 
 NPU exports are created only when `make prereq` finds an NPU.
 
-embeddinggemma-2 runs with mean pooling, L2 normalization and the model's own prompts
-(`task: search result | query: ` for questions, `title: none | text: ` for chunks). It runs at f32
+embeddinggemma-2 runs with mean pooling, L2 normalization, and the model's own prompts
+(`task: search result | query:` for questions, `title: none | text:` for chunks). It runs at f32
 on the CPU and GPU, because fp16 activations overflow. On the NPU it runs in fp16 and matches the
 CPU f32 results (worst cosine 0.99999). The values come from the `embedding:` block in
 `config/models.yaml`.
-
 
 ## NPU Constraints
 
@@ -64,4 +71,4 @@ CPU f32 results (worst cosine 0.99999). The values come from the `embedding:` bl
 | First compile | `make prereq` compiles the models for the configured devices. A model moved to the NPU later compiles on its first start there (about 65 s with every stage on the NPU, about 20 s on later starts). |
 
 The Chat Q&A Core image includes the NPU user-space driver (linux-npu-driver v1.39.1, level-zero
-loader) and OpenVINO 2026.5.0.
+loader) and OpenVINO™ 2026.5.0.
