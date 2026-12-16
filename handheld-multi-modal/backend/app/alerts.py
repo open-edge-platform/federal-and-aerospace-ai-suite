@@ -171,6 +171,8 @@ class Alerts:
         self.confirmed: dict[str, str] = {}
         # match_id -> wall-clock stage times, process-local, for the latency readout.
         self.latency: dict[str, dict] = {}
+        # Performance collector for time to alert; optional.
+        self.performance = None
         # Bumped when an operator-visible alert fact changes, so the live
         # stream pushes it at once instead of on the next 1 s data tick.
         self.version = 0
@@ -538,6 +540,17 @@ class Alerts:
         x, y, w, h = rect
         return ((x + w / 2.0) / width, (y + h) / height)
 
+    def _first_sighting_matches(self, rule: dict, entry: dict) -> bool:
+        """Whether the first sighting alone met the rule's confidence and zone."""
+        first = entry.get("first_seen") or {}
+        if rule["min_confidence"] is not None and (
+                first.get("peak_confidence") or 0.0) < rule["min_confidence"]:
+            return False
+        if rule.get("zone") is None:
+            return True
+        point = self._foot(first)
+        return point is not None and _point_in_polygon(point, rule["zone"]["points"])
+
     def _in_zone(self, rule: dict, track_id: int, entry: dict) -> bool:
         zone = rule.get("zone")
         if zone is None:
@@ -612,8 +625,10 @@ class Alerts:
                 (match_id, rule["rule_id"], track_id, _utc())).rowcount
             if not inserted:
                 continue  # already matched in an earlier process: never replayed
-            self.latency[match_id] = {"detected_at": entry.get("first_at"),
-                                      "qualified_at": entry.get("last_at"), "matched_at": time.time()}
+            matched_at = time.time()
+            detected_at = entry.get("first_at")
+            self.latency[match_id] = {"detected_at": detected_at,
+                                      "qualified_at": entry.get("last_at"), "matched_at": matched_at}
             while len(self.latency) > 500:
                 self.latency.pop(next(iter(self.latency)))
             incident_id, notify, reopened = self._attach(conn, rule, entry, track_id, match_id)
@@ -639,6 +654,18 @@ class Alerts:
                      entry["stream_id"], incident_id, "" if notify else ", grouped")
             if not notify:
                 continue
+            # Time to alert: the first sighting's published detection to this alert.
+            # Only alerts the operator gets (not grouped) and raised on appearance
+            # count; a dwell, or a zone or confidence reached after the first
+            # sighting, waits on purpose and is not latency.
+            latency = (matched_at - detected_at if isinstance(detected_at, (int, float))
+                       and not isinstance(detected_at, bool) else math.nan)
+            if (entry.get("admitted_now") and rule.get("dwell_seconds") is None
+                    and math.isfinite(latency) and 0 <= latency < 3600
+                    and self._first_sighting_matches(rule, entry)):
+                self.latency[match_id]["time_to_alert"] = latency
+                if self.performance is not None:
+                    self.performance.alert_raised(latency)
             self.wake.set()
             if rule["speak"] and self.arbiter is not None:
                 # The incident decided this sighting is announced, so speech adds

@@ -198,6 +198,14 @@ def wav_seconds(data: bytes) -> float:
         return clip.getnframes() / float(clip.getframerate() or 1)
 
 
+def wav_duration(data: bytes) -> float | None:
+    """Seconds of audio in a WAV, or None when it cannot be read (nothing is raised)."""
+    try:
+        return wav_seconds(data)
+    except (wave.Error, EOFError):
+        return None
+
+
 class AudioCache:
     """Tiny byte-bounded LRU for successful TTS WAVs."""
 
@@ -320,7 +328,10 @@ class Arbiter:
             if generation is not None and generation != self.answer_generation:
                 self._event("ack_stale", None)
                 return None
-            return self.say("answer", text, group="answer")
+            item = self.say("answer", text, group="answer")
+            # Marked so the browser times the spoken answer, not this cue.
+            item["ack"] = True
+            return item
 
     def warm(self, text: str, idle_seconds: float = 0.0) -> bool:
         """Wake the TTS device and keep the cue cached; never queued or played.
@@ -345,7 +356,8 @@ class Arbiter:
         self.cond.release()
         try:
             try:
-                wav = self.synthesize(text)
+                # A warm-up is not an operator request; it is never timed for the KPIs.
+                wav = getattr(self.synthesize, "unmeasured", self.synthesize)(text)
             except Exception as exc:
                 wav = None
                 log.info("TTS warm-up failed: %s", type(exc).__name__)
@@ -480,7 +492,7 @@ class Arbiter:
                 "current": None if current is None else {
                     key: current.get(key) for key in
                     ("id", "kind", "priority", "text", "ref", "mode", "duration_s", "cancelled")
-                } | {"cached": current.get("cached", False),
+                } | {"cached": current.get("cached", False), "ack": bool(current.get("ack")),
                      "audio_base64": (current.get("audio_base64")
                                       if current.get("mode") == "audio" else None)},
                 "next": self._ready_next(current),

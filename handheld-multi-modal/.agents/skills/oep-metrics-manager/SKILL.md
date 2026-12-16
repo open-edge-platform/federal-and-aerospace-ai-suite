@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 name: oep-metrics-manager
-description: Use when reading or extending handheld resource telemetry from the stock Open Edge Platform Metrics Manager (CPU, memory, GPU, NPU, power and per-service container metrics).
+description: Use when reading Handheld hardware telemetry or troubleshooting optional Prometheus inference metrics from Chat Q&A, Audio Analyzer and Text To Speech.
 ---
 
 # Metrics Manager
@@ -59,6 +59,70 @@ source `edge-ai-libraries/microservices/metrics-manager/`. Compose service
   GPU, package and NPU power domains.
 - Keep missing, stale, unsupported, sentinel and real-zero values distinct;
   never synthesize a value.
+
+## Per-service series (not served by the pinned images yet)
+
+Metrics-enabled builds expose these series directly. The current pinned images
+do not export them, so the Handheld reports them as `missing`. Metrics Manager
+pulls from the service endpoints; none of the inference services call it or
+wait for it. Check service health and inference separately from a scrape failure.
+The name mapping is `SERVICE_METRICS` in `backend/app/telemetry.py`.
+
+To check the exporters from the Handheld host, run a successful request against
+the relevant service first (stream Chat Q&A for token timings), then scrape its
+loopback port directly:
+
+```sh
+curl --noproxy '*' -fsS http://127.0.0.1:8888/metrics  # Chat Q&A, no gateway prefix
+curl --noproxy '*' -fsS http://127.0.0.1:8011/metrics  # Audio Analyzer
+curl --noproxy '*' -fsS http://127.0.0.1:8012/metrics  # Text To Speech
+```
+
+Look for the families below, not just HTTP 200. If a direct scrape works but
+the Handheld shows `missing`, check the collector's `/api/v1/metrics/latest`
+and then the Backend's `/api/metrics` (`data.services`). Do not treat missing
+series as zero.
+
+- Chat: `chatqna_ttft_seconds`, `chatqna_queue_wait_seconds`,
+  `chatqna_decode_tokens_per_second`, `chatqna_request_seconds` (histograms),
+  `chatqna_requests_total{outcome}`, `chatqna_requests_in_flight`.
+- ASR: `audio_analyzer_inference_seconds` (key `model_seconds`),
+  `audio_analyzer_audio_duration_seconds` (histograms; `rtfx` is derived from
+  the two), `audio_analyzer_requests_total{outcome}`,
+  `audio_analyzer_requests_in_flight`.
+- TTS: `tts_time_to_first_audio_seconds`, `tts_rtf`, `tts_generate_seconds`
+  (histograms), `tts_requests_total{outcome}`, `tts_requests_in_flight`.
+
+Shape seen by the Backend: every series is `{name, tags{host,...}, fields{value},
+timestamp}`; types are lost. A Prometheus-scraped histogram arrives as flat
+`<name>_bucket{le}`, `_sum` and `_count` series, so percentile bucket bounds
+can be read from the cumulative counts, with p95 withheld below 20 samples.
+The Panel uses means, not bucket bounds. An OTLP push
+keeps only `_count`, `_sum`, `_avg`, `_min`, `_max` (no buckets), so p50/p95 stay
+null. Series stay on `:9273` up to 60 s after the last write with their original
+timestamp, which is how stale is told from fresh.
+
+The `[[inputs.prometheus]]` example in `config/metrics/telegraf.conf` is
+disabled for stock images. To test metrics-enabled development images, use a
+local Compose override to mount a Telegraf config with the block enabled at
+`/etc/telegraf/telegraf.conf`; leave the stock config unchanged. The block uses
+the internal addresses `chatqna:8888`, `audio-analyzer:8010`, and `tts:8011`,
+with a `namepass` allowlist. It must keep
+`metric_version = 1`: version 2 makes a scraped histogram emit a duplicate `le`
+label, `/api/v1/metrics/latest` returns HTTP 500 and all telemetry stops.
+
+Snapshot: the telemetry data (`data` from `GET /api/metrics`, or the SSE
+`telemetry` event payload) carries `services`: `{chat, asr, tts}`, each
+`{state, metrics{key: {value, unit, state, p50, p95, count}}}` with
+`state` of `ok`, `stale` or `missing`. Every key is always present; absent
+series are `missing` with `value` null, and a real 0 stays 0. The Backend only
+reads and relays these series: no outcome counting, no queue or in-flight
+counters, no histograms, no targets or pass/fail. Separately, the collector in
+`backend/app/performance.py` records successful end-to-end durations it observes
+(`kpis.services`, `source: "handheld"`, includes queue wait). Those are always the
+service tile headline; these `services` series only add a "Reported by … (since it
+started)" line to Details, and exact decode tokens/s replaces the approximate
+words/s on the Answer speed tile.
 
 Check that host and container series are fresh:
 
