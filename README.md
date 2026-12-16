@@ -30,8 +30,6 @@ See [`soldier/applications/documentation-assistant/`](soldier/applications/docum
 
 [Deterministic Threat Detection](deterministic-threat-detection) : A sample application that showcases Time-Sensitive Networking (TSN) to enable deterministic, low-latency transmission of AI-processed video and sensor data alongside best-effort traffic on a shared network. This application is currently in preview. [User Docs](deterministic-threat-detection/docs/user-guide/index.md)
 
-
-
 ### UAV Vision Analytics
 
 [UAV Vision Analytics](uav-vision-analytics) : An AI-powered UAV object detection application with live telemetry overlay, built on Intel DL Streamer Pipeline Server. It processes video from a UAV-mounted camera (or simulated video file), runs YOLO11s inference across 80 object classes, and overlays correlated MAVLink telemetry (GPS, altitude, speed, heading) on the output RTSP stream. Supports standalone (pymavlink + PX4 SITL) and UAV Mission Compute SDK deployment modes.
@@ -47,7 +45,7 @@ See [`/uav-vision-analytics/docs/user-guide`](./uav-vision-analytics/docs/user-g
 | `soldier/applications/documentation-assistant/` | Handheld User Documentation Assistant application |
 | `deterministic-threat-detection/`  | Deterministic threat detection application (Preview) |
 | `uav-vision-analytics/`            | UAV vision analytics application           |
-| `docs/`                                 | Documentation                              |
+
 
 ## Contribute
 
