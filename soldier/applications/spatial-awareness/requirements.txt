@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+#
+# Python dependencies for scenescape-handheld.
+#
+# Install inside a venv created with --system-site-packages so that
+# ROS 2 / rtabmap Python bindings (installed via apt) are visible:
+#
+#   python3 -m venv --system-site-packages .venv
+#   source .venv/bin/activate
+#   pip install -r requirements.txt
+
+# ── Scenescape comms ──────────────────────────────────────────────────────────
+paho-mqtt>=2.0
+
+# ── Detection (OpenVINO + open-vocabulary, Intel CPU/iGPU — no CUDA) ─────────
+# Install CPU-only PyTorch first (avoids NVIDIA CUDA wheels):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+openvino>=2024.4
+openvino-genai>=2024.4
+huggingface_hub>=0.24
+Brotli>=1.2.0
+ultralytics>=8.3
+# ultralytics pulls nvidia-ml-py (NVML only, not CUDA). Remove after install:
+#   pip uninstall -y nvidia-ml-py
+
+# ── 3D / mesh ─────────────────────────────────────────────────────────────────
+open3d>=0.18
+trimesh>=4.0
+
+# ── Operator UI ───────────────────────────────────────────────────────────────
+PySide6>=6.7
+PySide6_Addons>=6.7
+PySide6_Essentials>=6.7
+PySide6_Pdf>=6.7
+PySide6_WebEngine>=6.7
+
+# ── AprilTag (official tag36h11; OpenCV ArUco misses sparse IDs such as tag 1)
+pupil-apriltags>=1.0.4
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+requests>=2.32
+# Ubuntu 24.04's system SciPy and Matplotlib use the NumPy 1.x ABI.
+numpy>=1.26,<2; python_version < "3.13"
+numpy>=2; python_version >= "3.13"

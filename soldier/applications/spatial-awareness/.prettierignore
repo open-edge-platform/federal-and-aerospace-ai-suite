@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+node_modules/
+.venv/
+.venv-dev/
+build/
+.git/
+web/static/assets/
+*.min.js

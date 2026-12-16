@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+version = 1
+
+[[annotations]]
+path = [
+    ".prettierrc.json",
+    "package.json",
+    "package-lock.json",
+    "handheld/detection/detection.example.json",
+    "handheld/map_manager/mapping.example.json",
+    "tests/fixtures/.gitkeep",
+]
+SPDX-FileCopyrightText = "(C) 2026 Intel Corporation"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "web/static/assets/jsm/controls/OrbitControls.js",
+    "web/static/assets/jsm/loaders/GLTFLoader.js",
+    "web/static/assets/jsm/utils/BufferGeometryUtils.js",
+]
+SPDX-FileCopyrightText = "2010-2024 Three.js Authors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "web/static/assets/mqtt.min.js"
+SPDX-FileCopyrightText = ["2015-2016 MQTT.js contributors", "2011-2014 Adam Rudd"]
+SPDX-License-Identifier = "MIT"
