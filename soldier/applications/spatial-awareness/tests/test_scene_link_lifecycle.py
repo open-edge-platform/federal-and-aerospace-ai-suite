@@ -7,7 +7,14 @@ import os
 import threading
 from types import SimpleNamespace
 
-from handheld.ui.window import JsBridge
+import pytest
+
+
+@pytest.fixture
+def js_bridge():
+  pytest.importorskip("PySide6.QtWidgets")
+  from handheld.ui.window import JsBridge
+  return JsBridge
 
 
 class _Signal:
@@ -18,7 +25,7 @@ class _Signal:
     self.calls.append(args)
 
 
-def test_deleted_scene_link_is_cleared(monkeypatch):
+def test_deleted_scene_link_is_cleared(monkeypatch, js_bridge):
   stored_link = {
     "scene_uid": "dead-scene",
     "scene_name": "Deleted Scene",
@@ -43,7 +50,7 @@ def test_deleted_scene_link_is_cleared(monkeypatch):
     sceneLinkChanged=link_signal,
   )
 
-  JsBridge._clear_deleted_scene_link(bridge, "dead-scene")
+  js_bridge._clear_deleted_scene_link(bridge, "dead-scene")
 
   assert len(saved_links) == 1
   assert saved_links[0][0]["scene_uid"] == ""
@@ -54,7 +61,7 @@ def test_deleted_scene_link_is_cleared(monkeypatch):
   assert bridge._s2_health["error"] == "Linked scene was deleted on Scenescape"
 
 
-def test_deleted_scene_link_does_not_clear_a_newer_link(monkeypatch):
+def test_deleted_scene_link_does_not_clear_a_newer_link(monkeypatch, js_bridge):
   saved_links = []
   monkeypatch.setattr(
     "handheld.app_settings.load_app_settings",
@@ -73,7 +80,7 @@ def test_deleted_scene_link_does_not_clear_a_newer_link(monkeypatch):
     sceneLinkChanged=_Signal(),
   )
 
-  JsBridge._clear_deleted_scene_link(bridge, "old-scene")
+  js_bridge._clear_deleted_scene_link(bridge, "old-scene")
 
   assert saved_links == []
   assert bridge.sceneLinkChanged.calls == []
@@ -125,17 +132,17 @@ def test_mapping_bundle_upload_uses_size_based_timeout(tmp_path, monkeypatch):
   assert "/mapping-artifacts/" in captured["url"]
 
 
-def test_scene_link_confirmed_deleted_requires_missing_list_entry():
+def test_scene_link_confirmed_deleted_requires_missing_list_entry(js_bridge):
   present = SimpleNamespace(list_scenes=lambda: [{"uid": "still-here"}])
   bridge = SimpleNamespace()
-  assert JsBridge._scene_link_confirmed_deleted(bridge, present, "still-here") is False
-  assert JsBridge._scene_link_confirmed_deleted(bridge, present, "gone") is True
+  assert js_bridge._scene_link_confirmed_deleted(bridge, present, "still-here") is False
+  assert js_bridge._scene_link_confirmed_deleted(bridge, present, "gone") is True
 
 
-def test_scene_link_kept_when_scene_list_cannot_be_fetched():
+def test_scene_link_kept_when_scene_list_cannot_be_fetched(js_bridge):
   def _boom():
     raise RuntimeError("manager down")
 
   client = SimpleNamespace(list_scenes=_boom)
   bridge = SimpleNamespace()
-  assert JsBridge._scene_link_confirmed_deleted(bridge, client, "maybe-gone") is False
+  assert js_bridge._scene_link_confirmed_deleted(bridge, client, "maybe-gone") is False

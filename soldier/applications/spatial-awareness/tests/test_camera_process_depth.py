@@ -142,6 +142,7 @@ def test_shutdown_rclpy_releases_workers_and_context(monkeypatch):
 
 
 def test_shutdown_worker_continues_after_a_failed_step():
+  pytest.importorskip("PySide6.QtWidgets")
   from handheld.ui.startup import ShutdownWorker
 
   completed = []
@@ -160,6 +161,7 @@ def test_shutdown_worker_continues_after_a_failed_step():
 
 
 def test_window_and_gallery_exit_request_managed_shutdown():
+  pytest.importorskip("PySide6.QtWidgets")
   from handheld.ui.window import HandheldWindow, JsBridge
 
   request_shutdown = Mock()

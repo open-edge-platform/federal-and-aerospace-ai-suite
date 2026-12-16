@@ -15,6 +15,7 @@
 #   make sca          pip-audit + trivy                         (SDL441)
 #   make sdl          sast + sca
 #   make test-unit    run all ROS-free tests
+#   make test-unit-light run ROS-free tests with minimal dependencies
 # Every `sast`/`sca` target runs even if an earlier one finds issues, and the
 # command exits non-zero if any of them did. Reports land in build/sast/; CodeQL
 # also writes a human-readable HTML report beside each SARIF file.
@@ -27,6 +28,8 @@ API_BIN      := $(API_VENV)/bin
 API_DEPS_STAMP := $(API_VENV)/.api-deps-installed
 TEST_VENV   ?= .venv-test
 TEST_BIN    := $(TEST_VENV)/bin
+TEST_LIGHT_VENV ?= .venv-test-light
+TEST_LIGHT_BIN := $(TEST_LIGHT_VENV)/bin
 TOOLS_DIR   ?= .tools
 NODE_VERSION ?= 26.13.1
 GITLEAKS_VERSION ?= 8.30.1
@@ -64,10 +67,10 @@ TRIVY := $(TOOLS_DIR)/trivy-$(TRIVY_VERSION)/trivy
 tracked_sources = $(filter-out tests/%,$(wildcard $(shell git ls-files $(1))))
 
 .DEFAULT_GOAL := help
-.PHONY: help venv tools check-tools format-tools check-format-tools lint fix-linter format format-check sast sca sdl bandit shellcheck gitleaks codeql pip-audit trivy clean start-dev-api test-unit test-venv
+.PHONY: help venv tools check-tools format-tools check-format-tools lint fix-linter format format-check sast sca sdl bandit shellcheck gitleaks codeql pip-audit trivy clean start-dev-api test-unit test-unit-light test-venv
 
 help:
-	@sed -n '4,17p' $(MAKEFILE_LIST) | sed 's/^# \{0,1\}//'
+	@sed -n '4,18p' $(MAKEFILE_LIST) | sed 's/^# \{0,1\}//'
 
 $(BIN)/bandit: requirements-dev.txt
 	$(PYTHON) -m venv $(VENV)
@@ -91,6 +94,11 @@ test-venv:
 test-unit: test-venv
 	$(TEST_BIN)/python -m pip install --quiet -r requirements-test.txt
 	QT_QPA_PLATFORM=offscreen PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(TEST_BIN)/python -m pytest tests
+
+test-unit-light:
+	@test -x "$(TEST_LIGHT_BIN)/python" || $(PYTHON) -m venv "$(TEST_LIGHT_VENV)"
+	$(TEST_LIGHT_BIN)/python -m pip install --quiet -r requirements-test-light.txt
+	QT_QPA_PLATFORM=offscreen PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(TEST_LIGHT_BIN)/python -m pytest tests -ra
 
 $(NODEENV_STAMP): $(BIN)/bandit
 	$(BIN)/nodeenv --force --node=$(NODE_VERSION) --prebuilt --isolate-npm $(NODE_ENV_DIR)

@@ -1,0 +1,5 @@
+# Minimal ROS-free test dependencies.
+numpy>=1.26,<2; python_version < "3.13"
+numpy>=2; python_version >= "3.13"
+requests>=2.32
+pytest>=8

@@ -6,7 +6,11 @@
 import sys
 from types import SimpleNamespace
 
-from handheld.ui import window as window_mod
+import pytest
+
+pytest.importorskip("PySide6.QtWidgets")
+
+from handheld.ui import window as window_mod  # noqa: E402
 
 
 class _Client:

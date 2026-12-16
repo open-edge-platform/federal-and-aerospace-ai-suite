@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import numpy as np
-import trimesh
+import pytest
 
 from handheld.glb_export.coordinate_frames import (
   floor_align_matrix,
@@ -40,6 +40,7 @@ def test_map_from_scene_matrix_identity_when_unset():
 
 
 def test_z_up_scene_placement_is_zero_rotation(tmp_path):
+  trimesh = pytest.importorskip("trimesh")
   mesh = trimesh.creation.box(extents=[2.0, 4.0, 0.2])
   path = tmp_path / "floor.glb"
   mesh.export(path)
@@ -54,6 +55,7 @@ def test_z_up_scene_placement_is_zero_rotation(tmp_path):
 
 
 def test_floor_align_levels_tilted_box():
+  trimesh = pytest.importorskip("trimesh")
   """A thin box tilted 45° about X should level so +Z is up."""
   mesh = trimesh.creation.box(extents=[4.0, 4.0, 0.2])
   mesh.apply_transform(_rotate_x_deg(45.0))

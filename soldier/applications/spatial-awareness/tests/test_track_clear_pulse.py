@@ -7,10 +7,15 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pytest
+
 _ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_worker():
+  pytest.importorskip("numpy")
+  pytest.importorskip("open3d")
+  pytest.importorskip("trimesh")
   existing = sys.modules.get("handheld.detection.worker")
   if existing is not None and getattr(existing, "__file__", None):
     return existing

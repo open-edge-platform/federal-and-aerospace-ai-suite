@@ -242,6 +242,8 @@ def _load_detection_worker_module():
   import importlib.util
   from pathlib import Path
 
+  pytest.importorskip("open3d")
+  pytest.importorskip("trimesh")
   existing = sys.modules.get("handheld.detection.worker")
   if existing is not None and getattr(existing, "__file__", None):
     return existing

@@ -25,17 +25,25 @@ By default API listens only on localhost on a random port. Edit `BIND_HOST`, `HT
 
 ## Tests
 
-```bash
-make test-unit
-```
-
 **Unit tests** cover application logic, Qt components, native-library behavior
   such as mesh processing and AprilTag detection, and Linux process and
   installer-script behavior. The installer tests do not perform an actual
   installation. ROS and external services are mocked where needed.
 
-The unit target checks and installs the dependencies from
+```bash
+make test-unit
+make test-unit-light
+```
+
+The `test-unit` target checks and installs the dependencies from
 `requirements-test.txt` on each run and uses `QT_QPA_PLATFORM=offscreen`.
+
+The ``test-unitlight` target runs the same tests using a separate `.venv-test-light`
+environment with only pytest, NumPy and requests, from
+`requirements-test-light.txt`. Tests needing optional libraries are skipped;
+the target displays the reasons.
+
+Use `make test-unit` for full coverage.
 
 ## Quality Tool Make Targets
 

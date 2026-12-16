@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import open3d as o3d
+import pytest
+
+o3d = pytest.importorskip("open3d")
 
 _ROOT = Path(__file__).resolve().parents[1]
 _MESH_UTIL = _ROOT / "handheld" / "map_manager" / "mesh_util.py"
