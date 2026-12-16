@@ -219,6 +219,53 @@ def test_switch_restarts_and_reindexes(client, fakes, paths):
     assert settings["history"][-1]["load_s"] is not None
 
 
+def test_settings_schema_matches_defaults(client):
+    from app.main import LimitsPatch, SettingsPatch, StagePatch
+    from app.settings import LIMIT_KEYS, STAGES
+
+    defaults = state(client).settings.defaults
+    assert set(SettingsPatch.model_fields) == set(defaults)
+    assert set(StagePatch.model_fields) == set(STAGES)
+    assert set(LimitsPatch.model_fields) == set(LIMIT_KEYS) == set(defaults["limits"])
+
+
+def test_settings_put_rejects_bad_shape(client):
+    before = client.get("/api/v1/settings").json()["settings"]
+    for body in (
+        {"unknown": 1},
+        {"devices": {"gpu0": "GPU"}},
+        {"limits": {"max_rows": 5}},
+        {"max_tokens": "512"},
+        {"max_tokens": True},
+        {"language": ["en"]},
+        {"models": "google/gemma-4-E2B-it"},
+        [],
+    ):
+        assert client.put("/api/v1/settings", json=body).status_code == 422, body
+    assert client.get("/api/v1/settings").json()["settings"] == before
+
+
+def test_settings_put_keeps_value_error_codes(client):
+    # Well-shaped but invalid values still reach SettingsStore.validate and its codes.
+    for body, code in (
+        ({"max_tokens": 100.5}, "invalid_max_tokens"),
+        ({"max_tokens": 10}, "invalid_max_tokens"),
+        ({"language": "xx"}, "unknown_language"),
+        ({"limits": {"max_documents": 0}}, "invalid_limit"),
+    ):
+        resp = client.put("/api/v1/settings", json=body)
+        assert resp.status_code == 422 and resp.json()["code"] == code, (body, resp.text)
+
+
+def test_settings_put_accepts_full_settings_round_trip(client):
+    # The UI sends the whole settings object back, including null limits.
+    settings = client.get("/api/v1/settings").json()["settings"]
+    settings["min_relevance"] = 0.3
+    resp = client.put("/api/v1/settings", json=settings)
+    assert resp.status_code == 200, resp.text
+    assert client.get("/api/v1/settings").json()["settings"]["min_relevance"] == 0.3
+
+
 def test_switch_failure_reverts(client, fakes):
     chatqna, _ = fakes
     chatqna.fail_start_if = lambda cfg: cfg["device_settings"]["LLM_DEVICE"] == "CPU"

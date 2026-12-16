@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 import httpx
 from fastapi import FastAPI, File, HTTPException, Path, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
 
 from . import architecture, bench_report, prereq_live
 from . import chatqna_config as cc
@@ -229,6 +229,41 @@ class BenchmarkStage(BaseModel):
 class BenchmarkRequest(BaseModel):
     preset: str = Field(default="quick", max_length=32)
     selection: dict[str, BenchmarkStage]
+
+
+# PUT /api/v1/settings body. The schema fixes the shape (known keys only, JSON types);
+# SettingsStore.validate stays the authority on values (ranges, allowlist, placements) so the
+# UI keeps getting its specific error codes. Numbers accept floats so that, for example,
+# max_tokens=100.5 reaches validate() and is reported as invalid_max_tokens.
+Number = StrictInt | StrictFloat
+
+
+class _Patch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class StagePatch(_Patch):
+    llm: str | None = Field(default=None, max_length=200)
+    embedding: str | None = Field(default=None, max_length=200)
+    reranker: str | None = Field(default=None, max_length=200)
+
+
+class LimitsPatch(_Patch):
+    max_file_mb: Number | None = None
+    max_pages_per_document: Number | None = None
+    max_documents: Number | None = None
+    max_total_pages: Number | None = None
+    max_files_per_request: Number | None = None
+
+
+class SettingsPatch(_Patch):
+    profile: str | None = Field(default=None, max_length=64)
+    language: str | None = Field(default=None, max_length=16)
+    models: StagePatch | None = None
+    devices: StagePatch | None = None
+    max_tokens: Number | None = None
+    min_relevance: Number | None = None
+    limits: LimitsPatch | None = None
 
 
 RUN_ID = re.compile(r"^[0-9a-f]{32}$")
@@ -441,10 +476,10 @@ def register_routes(app: FastAPI) -> None:
         }
 
     @app.put("/api/v1/settings")
-    async def put_settings(patch: dict, request: Request):
+    async def put_settings(body: SettingsPatch, request: Request):
         s = svc(request)
         try:
-            return await s.switcher.apply(patch)
+            return await s.switcher.apply(body.model_dump(exclude_unset=True))
         except SettingsError as exc:
             return error(422, exc.code, exc.message)
         except SwitchBusy:
