@@ -110,7 +110,7 @@ Transitive dependencies of these packages keep their own licenses; see each pack
 
 ## 5. UI runtime dependencies (`ui/package-lock.json`, bundled into the nginx image)
 
-Development dependencies (typescript, vite, vitest, playwright, happy-dom) are not shipped.
+Development dependencies (typescript, vite, vitest, playwright, happy-dom, prettier) are not shipped.
 
 | Package | Version | License-Identifier |
 |---|---|---|

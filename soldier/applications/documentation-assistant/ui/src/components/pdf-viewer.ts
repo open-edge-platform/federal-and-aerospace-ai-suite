@@ -26,13 +26,16 @@ async function loadPdfjs() {
     pdfjsPromise = Promise.all([
       import("pdfjs-dist/legacy/build/pdf.mjs"),
       import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url"),
-    ]).then(([pdfjs, worker]) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-      return { pdfjs, worker: new pdfjs.PDFWorker() };
-    }, (err) => {
-      pdfjsPromise = null;
-      throw err;
-    });
+    ]).then(
+      ([pdfjs, worker]) => {
+        pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+        return { pdfjs, worker: new pdfjs.PDFWorker() };
+      },
+      (err) => {
+        pdfjsPromise = null;
+        throw err;
+      },
+    );
   }
   return pdfjsPromise;
 }
@@ -77,34 +80,140 @@ export class PdfViewer extends BaseElement {
   private frame = 0;
   private pumping = false;
 
-  static styles = [shared, css`
-    :host { position: fixed; inset: 0; z-index: 50; background: rgba(3, 6, 11, 0.78); display: flex; }
-    .panel { margin: auto; width: min(1100px, 96vw); height: 94vh; height: 94dvh; background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: var(--radius); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); display: flex; flex-direction: column; overflow: hidden; }
-    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 6px 6px 16px; border-bottom: 1px solid var(--border); }
-    header .title { flex: 1 1 200px; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    header .controls { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-    header .controls button { padding: 0; }
-    header .pos { white-space: nowrap; font-family: var(--mono); color: var(--muted); padding: 0 8px; }
-    header .sep { width: 1px; height: 24px; background: var(--border-strong); margin: 0 4px; }
-    .body { position: relative; flex: 1; min-height: 0; overflow: auto; background: #060A10; padding: 12px; }
-    .pages { width: max-content; min-width: 100%; }
-    .page { margin: 0 auto 12px; background: white; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.6); }
-    .page canvas { display: block; width: 100%; height: 100%; }
-    .status { margin: auto; text-align: center; font-family: var(--mono); font-size: 0.85rem; }
-    .snippet { padding: 10px 16px; border-top: 1px solid var(--border); font-size: 0.9rem; max-height: 22vh; overflow: auto;
-      box-shadow: inset 2px 0 0 var(--accent); }
-    .snippet strong { font: 500 0.82rem var(--mono); color: var(--accent); margin-right: 6px; }
-    @media (max-width: 700px) {
-      .panel { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; border: 0; }
-      header { padding: max(6px, env(safe-area-inset-top)) 6px 6px 12px; }
-      header .title { flex: 1 1 0; }
-      header .controls { order: 1; width: 100%; justify-content: space-between; gap: 4px; }
-      header .sep { display: none; }
-      .body { padding: 6px; }
-      .snippet { max-height: 18vh; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-    }
-  `];
+  static styles = [
+    shared,
+    css`
+      :host {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(3, 6, 11, 0.78);
+        display: flex;
+      }
+      .panel {
+        margin: auto;
+        width: min(1100px, 96vw);
+        height: 94vh;
+        height: 94dvh;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 6px 6px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      header .title {
+        flex: 1 1 200px;
+        min-width: 0;
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      header .controls {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header .controls button {
+        padding: 0;
+      }
+      header .pos {
+        white-space: nowrap;
+        font-family: var(--mono);
+        color: var(--muted);
+        padding: 0 8px;
+      }
+      header .sep {
+        width: 1px;
+        height: 24px;
+        background: var(--border-strong);
+        margin: 0 4px;
+      }
+      .body {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        background: #060a10;
+        padding: 12px;
+      }
+      .pages {
+        width: max-content;
+        min-width: 100%;
+      }
+      .page {
+        margin: 0 auto 12px;
+        background: white;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+      }
+      .page canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .status {
+        margin: auto;
+        text-align: center;
+        font-family: var(--mono);
+        font-size: 0.85rem;
+      }
+      .snippet {
+        padding: 10px 16px;
+        border-top: 1px solid var(--border);
+        font-size: 0.9rem;
+        max-height: 22vh;
+        overflow: auto;
+        box-shadow: inset 2px 0 0 var(--accent);
+      }
+      .snippet strong {
+        font: 500 0.82rem var(--mono);
+        color: var(--accent);
+        margin-right: 6px;
+      }
+      @media (max-width: 700px) {
+        .panel {
+          width: 100vw;
+          height: 100vh;
+          height: 100dvh;
+          border-radius: 0;
+          border: 0;
+        }
+        header {
+          padding: max(6px, env(safe-area-inset-top)) 6px 6px 12px;
+        }
+        header .title {
+          flex: 1 1 0;
+        }
+        header .controls {
+          order: 1;
+          width: 100%;
+          justify-content: space-between;
+          gap: 4px;
+        }
+        header .sep {
+          display: none;
+        }
+        .body {
+          padding: 6px;
+        }
+        .snippet {
+          max-height: 18vh;
+          padding-bottom: max(8px, env(safe-area-inset-bottom));
+        }
+      }
+    `,
+  ];
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -212,7 +321,9 @@ export class PdfViewer extends BaseElement {
       return res;
     };
     // pdf.js reads the trailer at the end of the file next, so fetch it in parallel.
-    const tailReq = get(`-${2 * CHUNK}`).then(async (r) => r.status === 206 ? new Uint8Array(await r.arrayBuffer()) : null).catch(() => null);
+    const tailReq = get(`-${2 * CHUNK}`)
+      .then(async (r) => (r.status === 206 ? new Uint8Array(await r.arrayBuffer()) : null))
+      .catch(() => null);
     const head = await get(`0-${CHUNK - 1}`);
     const initial = new Uint8Array(await head.arrayBuffer());
     const total = Number(head.headers.get("Content-Range")?.split("/")[1]);
@@ -225,11 +336,16 @@ export class PdfViewer extends BaseElement {
         range.onDataRange(begin, tail.slice(begin - tailStart, end - tailStart));
         return;
       }
-      get(`${begin}-${end - 1}`).then((r) => r.arrayBuffer()).then((buf) => range.onDataRange(begin, new Uint8Array(buf)), (err) => {
-        if (ctrl.signal.aborted) return;
-        console.error("pdf-viewer: range request failed", err);
-        if (id === this.loadedId) this.failed = true;
-      });
+      get(`${begin}-${end - 1}`)
+        .then((r) => r.arrayBuffer())
+        .then(
+          (buf) => range.onDataRange(begin, new Uint8Array(buf)),
+          (err) => {
+            if (ctrl.signal.aborted) return;
+            console.error("pdf-viewer: range request failed", err);
+            if (id === this.loadedId) this.failed = true;
+          },
+        );
     };
     range.abort = () => ctrl.abort();
     return { range };
@@ -282,18 +398,21 @@ export class PdfViewer extends BaseElement {
   private observe() {
     const body = this.body();
     if (!body) return;
-    this.io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        const n = Number((e.target as HTMLElement).dataset.page);
-        if (e.isIntersecting) {
-          this.near.add(n);
-        } else {
-          this.near.delete(n);
-          this.release(n);
+    this.io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const n = Number((e.target as HTMLElement).dataset.page);
+          if (e.isIntersecting) {
+            this.near.add(n);
+          } else {
+            this.near.delete(n);
+            this.release(n);
+          }
         }
-      }
-      void this.pump();
-    }, { root: body, rootMargin: "100% 0px" });
+        void this.pump();
+      },
+      { root: body, rootMargin: "100% 0px" },
+    );
     for (const el of this.pageEls()) this.io.observe(el);
   }
 
@@ -304,7 +423,8 @@ export class PdfViewer extends BaseElement {
     try {
       for (;;) {
         const key = this.layoutKey;
-        const next = [...this.near].filter((n) => this.rendered.get(n) !== key)
+        const next = [...this.near]
+          .filter((n) => this.rendered.get(n) !== key)
           .sort((a, b) => Math.abs(a - this.current) - Math.abs(b - this.current))[0];
         if (next === undefined) return;
         await this.renderPage(next);
@@ -328,8 +448,10 @@ export class PdfViewer extends BaseElement {
       this.sizes.set(n, { width: unit.width, height: unit.height });
       this.sizePage(el, unit);
     }
-    const out = Math.min(this.cssScale(unit) * (window.devicePixelRatio || 1),
-      Math.sqrt(MAX_CANVAS_PIXELS / (unit.width * unit.height)));
+    const out = Math.min(
+      this.cssScale(unit) * (window.devicePixelRatio || 1),
+      Math.sqrt(MAX_CANVAS_PIXELS / (unit.width * unit.height)),
+    );
     const viewport = page.getViewport({ scale: out });
     const canvas = document.createElement("canvas");
     canvas.width = Math.floor(viewport.width);
@@ -410,20 +532,51 @@ export class PdfViewer extends BaseElement {
         <header>
           <span class="title">${this.docName}</span>
           <div class="controls">
-            <button class="quiet" @click=${() => this.go(-1)} ?disabled=${this.current <= 1} aria-label=${t("viewer.prev")}>${icon("prev")}</button>
+            <button
+              class="quiet"
+              @click=${() => this.go(-1)}
+              ?disabled=${this.current <= 1}
+              aria-label=${t("viewer.prev")}
+            >
+              ${icon("prev")}
+            </button>
             <span class="small pos">${t("viewer.page", { page: this.current, pages: this.pages || "…" })}</span>
-            <button class="quiet" @click=${() => this.go(1)} ?disabled=${this.current >= this.pages} aria-label=${t("viewer.next")}>${icon("next")}</button>
+            <button
+              class="quiet"
+              @click=${() => this.go(1)}
+              ?disabled=${this.current >= this.pages}
+              aria-label=${t("viewer.next")}
+            >
+              ${icon("next")}
+            </button>
             <span class="sep"></span>
-            <button class="quiet" @click=${() => (this.scale = Math.max(0.5, this.scale - 0.25))} aria-label=${t("viewer.zoom_out")}>${icon("minus")}</button>
-            <button class="quiet" @click=${() => (this.scale = Math.min(3, this.scale + 0.25))} aria-label=${t("viewer.zoom_in")}>${icon("plus")}</button>
+            <button
+              class="quiet"
+              @click=${() => (this.scale = Math.max(0.5, this.scale - 0.25))}
+              aria-label=${t("viewer.zoom_out")}
+            >
+              ${icon("minus")}
+            </button>
+            <button
+              class="quiet"
+              @click=${() => (this.scale = Math.min(3, this.scale + 0.25))}
+              aria-label=${t("viewer.zoom_in")}
+            >
+              ${icon("plus")}
+            </button>
           </div>
           <button class="close" @click=${this.close}>${icon("close", 16)}${t("viewer.close")}</button>
         </header>
         <div class="body" @scroll=${this.onScroll}>
-          ${this.failed ? html`<p class="status error">${t("viewer.error")}</p>`
-            : this.loading ? html`<p class="status muted">${t("viewer.loading")}</p>`
-            : html`<div class="pages">${Array.from({ length: this.pages }, (_, i) =>
-              html`<div class="page" data-page=${i + 1}></div>`)}</div>`}
+          ${
+            this.failed
+              ? html`<p class="status error">${t("viewer.error")}</p>`
+              : this.loading
+                ? html`<p class="status muted">${t("viewer.loading")}</p>`
+                : html`<div class="pages">
+                    ${Array.from({ length: this.pages }, (_, i) => html`<div class="page" data-page=${i + 1}></div>`)}
+                  </div>`
+          }
         </div>
         ${this.snippet ? html`<div class="snippet"><strong>${t("ask.snippet")}:</strong> ${this.snippet}</div>` : nothing}
       </div>

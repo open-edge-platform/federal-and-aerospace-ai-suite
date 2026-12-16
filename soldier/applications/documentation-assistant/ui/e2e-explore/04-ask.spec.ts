@@ -7,7 +7,11 @@ import { readFileSync } from "node:fs";
 
 const EVAL = new URL("../../eval/questions.jsonl", import.meta.url).pathname;
 const DEMO = new URL("../../eval/demo-questions.jsonl", import.meta.url).pathname;
-const jsonl = (p: string) => readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+const jsonl = (p: string) =>
+  readFileSync(p, "utf8")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
 
 const CRAFTED: { q: string; tag: string }[] = [
   // uploaded public docs
@@ -82,28 +86,63 @@ async function askOnce(page: Page, question: string, opts: { via?: "enter" | "cl
   let ttfb = 0;
   const stop = page.locator("page-ask .actions button", { hasText: /^(Stop|Zatrzymaj)$/ });
   for (;;) {
-    const ph = await page.locator("page-ask p.phase").innerText({ timeout: 500 }).catch(() => "");
+    const ph = await page
+      .locator("page-ask p.phase")
+      .innerText({ timeout: 500 })
+      .catch(() => "");
     if (ph) phases.add(ph);
-    if (!ttfb && (await page.locator("page-ask .stream").innerText({ timeout: 500 }).catch(() => ""))) ttfb = Date.now() - t0;
+    if (
+      !ttfb &&
+      (await page
+        .locator("page-ask .stream")
+        .innerText({ timeout: 500 })
+        .catch(() => ""))
+    )
+      ttfb = Date.now() - t0;
     if (!(await stop.count())) break;
-    if (Date.now() - t0 > 10 * 60_000) { await stop.click(); phases.add("TIMEOUT-STOPPED"); break; }
+    if (Date.now() - t0 > 10 * 60_000) {
+      await stop.click();
+      phases.add("TIMEOUT-STOPPED");
+      break;
+    }
     await page.waitForTimeout(250);
   }
   const e2e = Date.now() - t0;
-  const err = await page.locator("page-ask p.error").innerText({ timeout: 300 }).catch(() => "");
+  const err = await page
+    .locator("page-ask p.error")
+    .innerText({ timeout: 300 })
+    .catch(() => "");
   const answerText = await shadowText(page.locator("page-ask answer-view"));
-  const streamText = await page.locator("page-ask .stream").innerText({ timeout: 300 }).catch(() => "");
-  const chips = await page.locator("page-ask answer-view button.chip").allInnerTexts().catch(() => []);
+  const streamText = await page
+    .locator("page-ask .stream")
+    .innerText({ timeout: 300 })
+    .catch(() => "");
+  const chips = await page
+    .locator("page-ask answer-view button.chip")
+    .allInnerTexts()
+    .catch(() => []);
   const refusal = await page.locator("page-ask answer-view .refusal").count();
   const ta2 = await ta.inputValue();
   const anomalies: string[] = [];
   if (/\[S\d+\]/.test(answerText)) anomalies.push("raw [Sx] marker in rendered answer");
   if (!err && !answerText.trim()) anomalies.push("no answer and no error");
   if (!refusal && answerText && !chips.length) anomalies.push("grounded answer without citation chips");
-  if (await page.locator("page-ask answer-view img, page-ask answer-view script, page-ask .stream img").count()) anomalies.push("markup injected into DOM");
+  if (await page.locator("page-ask answer-view img, page-ask answer-view script, page-ask .stream img").count())
+    anomalies.push("markup injected into DOM");
   if (/TIMEOUT/.test([...phases].join())) anomalies.push("timeout");
-  return { question, e2e_ms: e2e, first_text_ms: ttfb || null, phases: [...phases], error: err, refusal: !!refusal, chips,
-    answer: answerText.slice(0, 1500), stream_tail: streamText.slice(-300), textarea_after: ta2.length, anomalies };
+  return {
+    question,
+    e2e_ms: e2e,
+    first_text_ms: ttfb || null,
+    phases: [...phases],
+    error: err,
+    refusal: !!refusal,
+    chips,
+    answer: answerText.slice(0, 1500),
+    stream_tail: streamText.slice(-300),
+    textarea_after: ta2.length,
+    anomalies,
+  };
 }
 
 let count = 0;
@@ -111,7 +150,9 @@ async function run(page: Page, q: string, tag: string, via?: "enter" | "click") 
   const r = await askOnce(page, q, { via });
   count++;
   log("prompts.jsonl", { n: count, tag, ...r });
-  console.log(`#${count} [${tag}] ${r.e2e_ms}ms refusal=${r.refusal} chips=${r.chips.length} err=${r.error.slice(0, 80)} anomalies=${r.anomalies.join(";")} :: ${q.slice(0, 60)}`);
+  console.log(
+    `#${count} [${tag}] ${r.e2e_ms}ms refusal=${r.refusal} chips=${r.chips.length} err=${r.error.slice(0, 80)} anomalies=${r.anomalies.join(";")} :: ${q.slice(0, 60)}`,
+  );
   if (r.anomalies.length || r.error || count % 10 === 0) await shot(page, `ask-${count}-${tag}`);
   return r;
 }
@@ -160,23 +201,46 @@ test.describe.serial("ask", () => {
     await ta.press("Enter");
     await page.waitForTimeout(300);
     note("ask", `clear disabled while streaming=${await page.getByRole("button", { name: "Clear" }).isDisabled()}`);
-    await page.locator("page-ask .stream").filter({ hasText: /\S/ }).waitFor({ timeout: 180_000 }).catch(() => note("ask", "no tokens within 180s"));
+    await page
+      .locator("page-ask .stream")
+      .filter({ hasText: /\S/ })
+      .waitFor({ timeout: 180_000 })
+      .catch(() => note("ask", "no tokens within 180s"));
     await shot(page, "ask-streaming");
     await page.getByRole("button", { name: "Stop" }).click();
     await page.waitForTimeout(1000);
-    note("ask", `after stop: phase=${await page.locator("page-ask p.phase").count()} err='${await page.locator("page-ask p.error").innerText({ timeout: 300 }).catch(() => "")}' stream='${(await page.locator("page-ask .stream").innerText({ timeout: 300 }).catch(() => "")).slice(0, 120)}'`);
+    note(
+      "ask",
+      `after stop: phase=${await page.locator("page-ask p.phase").count()} err='${await page
+        .locator("page-ask p.error")
+        .innerText({ timeout: 300 })
+        .catch(() => "")}' stream='${(
+        await page
+          .locator("page-ask .stream")
+          .innerText({ timeout: 300 })
+          .catch(() => "")
+      ).slice(0, 120)}'`,
+    );
     await shot(page, "ask-after-stop");
     // immediate re-ask after stop (backend may still be generating)
     const t0 = Date.now();
     const r = await run(page, "What is a hot start on a turbine engine?", "after-stop");
     note("ask", `re-ask after stop took ${Date.now() - t0}ms err=${r.error}`);
     await page.getByRole("button", { name: "Clear" }).click();
-    note("ask", `after clear: textarea='${await ta.inputValue()}' answer hidden=${await page.locator("page-ask .answer").isHidden()}`);
+    note(
+      "ask",
+      `after clear: textarea='${await ta.inputValue()}' answer hidden=${await page.locator("page-ask .answer").isHidden()}`,
+    );
     // rapid double Enter
     await ta.fill("What is hand propping?");
-    await ta.press("Enter"); await ta.press("Enter"); await ta.press("Enter");
+    await ta.press("Enter");
+    await ta.press("Enter");
+    await ta.press("Enter");
     await page.waitForTimeout(500);
-    await page.getByRole("button", { name: "Stop" }).waitFor({ state: "detached", timeout: 600_000 }).catch(() => {});
+    await page
+      .getByRole("button", { name: "Stop" })
+      .waitFor({ state: "detached", timeout: 600_000 })
+      .catch(() => {});
     // navigate away mid-stream and back
     await ta.fill("What are the items of the Dirty Dozen?");
     await ta.press("Enter");
@@ -185,7 +249,10 @@ test.describe.serial("ask", () => {
     await page.waitForTimeout(2000);
     await page.locator('nav a[href="#/ask"]').click();
     await page.waitForTimeout(1000);
-    note("ask", `after nav away/back: textarea='${await ta.inputValue()}' streaming=${await page.getByRole("button", { name: "Stop" }).count()}`);
+    note(
+      "ask",
+      `after nav away/back: textarea='${await ta.inputValue()}' streaming=${await page.getByRole("button", { name: "Stop" }).count()}`,
+    );
     await shot(page, "ask-nav-away-back");
     // concurrent asks from two tabs
     const other = await page.context().newPage();
@@ -196,33 +263,67 @@ test.describe.serial("ask", () => {
     await Promise.all([ta.press("Enter"), other.locator("page-ask textarea").press("Enter")]);
     await page.waitForTimeout(1500);
     for (const p of [page, other]) {
-      await p.getByRole("button", { name: "Stop" }).waitFor({ state: "detached", timeout: 900_000 }).catch(() => {});
+      await p
+        .getByRole("button", { name: "Stop" })
+        .waitFor({ state: "detached", timeout: 900_000 })
+        .catch(() => {});
     }
-    note("ask", `two concurrent asks finished in ${Date.now() - t1}ms; errs='${await page.locator("page-ask p.error").allInnerTexts()}' / '${await other.locator("page-ask p.error").allInnerTexts()}'`);
+    note(
+      "ask",
+      `two concurrent asks finished in ${Date.now() - t1}ms; errs='${await page.locator("page-ask p.error").allInnerTexts()}' / '${await other.locator("page-ask p.error").allInnerTexts()}'`,
+    );
     await shot(other, "ask-concurrent-other");
     await other.close();
   });
 
   test("citations open viewer / snippet dialog", async ({ page }) => {
     await page.goto("/#/ask");
-    for (const [q, tag] of [["How often should air filter F-17 be replaced?", "txt"], ["How do I service pump P-9?", "docx"],
-      ["What torque should flange bolt W5 be tightened to?", "pdf-widget"], ["How do I tie down a small aircraft outdoors?", "pdf-faa"]]) {
+    for (const [q, tag] of [
+      ["How often should air filter F-17 be replaced?", "txt"],
+      ["How do I service pump P-9?", "docx"],
+      ["What torque should flange bolt W5 be tightened to?", "pdf-widget"],
+      ["How do I tie down a small aircraft outdoors?", "pdf-faa"],
+    ]) {
       const r = await run(page, q, `cite-${tag}`);
       const chip = page.locator("page-ask answer-view button.chip").first();
-      if (!(await chip.count())) { note("citation", `${tag}: no chip`); continue; }
+      if (!(await chip.count())) {
+        note("citation", `${tag}: no chip`);
+        continue;
+      }
       await chip.click();
       await page.waitForTimeout(3000);
       const viewer = page.locator("pdf-viewer");
       if (await viewer.count()) {
-        await page.locator("pdf-viewer canvas").first().waitFor({ timeout: 30_000 }).catch(() => note("viewer", `${tag}: no canvas in 30s`));
-        note("citation", `${tag}: viewer pos='${await viewer.locator(".pos").innerText()}' chip='${r.chips[0]}' snippet='${(await viewer.locator(".snippet").innerText({ timeout: 500 }).catch(() => "")).slice(0, 150)}'`);
+        await page
+          .locator("pdf-viewer canvas")
+          .first()
+          .waitFor({ timeout: 30_000 })
+          .catch(() => note("viewer", `${tag}: no canvas in 30s`));
+        note(
+          "citation",
+          `${tag}: viewer pos='${await viewer.locator(".pos").innerText()}' chip='${r.chips[0]}' snippet='${(
+            await viewer
+              .locator(".snippet")
+              .innerText({ timeout: 500 })
+              .catch(() => "")
+          ).slice(0, 150)}'`,
+        );
         await shot(page, `cite-viewer-${tag}`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(500);
-        if (await viewer.count()) { note("viewer", `${tag}: Esc did not close viewer opened from citation (focus=${await page.evaluate(() => document.activeElement?.tagName)})`); await viewer.getByRole("button", { name: "Close" }).click(); }
+        if (await viewer.count()) {
+          note(
+            "viewer",
+            `${tag}: Esc did not close viewer opened from citation (focus=${await page.evaluate(() => document.activeElement?.tagName)})`,
+          );
+          await viewer.getByRole("button", { name: "Close" }).click();
+        }
       } else {
         const dlg = page.locator("page-ask [role=dialog]");
-        note("citation", `${tag}: snippet dialog=${await dlg.count()} text='${(await dlg.innerText().catch(() => "")).slice(0, 200)}'`);
+        note(
+          "citation",
+          `${tag}: snippet dialog=${await dlg.count()} text='${(await dlg.innerText().catch(() => "")).slice(0, 200)}'`,
+        );
         await shot(page, `cite-snippet-${tag}`);
         await page.keyboard.press("Escape");
         note("citation", `${tag}: after Esc dialog=${await dlg.count()}`);

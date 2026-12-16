@@ -25,7 +25,8 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
     const W = innerWidth;
     const H = innerHeight;
     const issues = new Set<string>();
-    const parentOf = (el: Element): Element | null => el.parentElement ?? ((el.parentNode as ShadowRoot | null)?.host ?? null);
+    const parentOf = (el: Element): Element | null =>
+      el.parentElement ?? (el.parentNode as ShadowRoot | null)?.host ?? null;
     const all: Element[] = [];
     const walk = (root: Document | ShadowRoot) => {
       for (const el of Array.from(root.querySelectorAll("*"))) {
@@ -36,7 +37,7 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
     walk(document);
     const [hostSel, innerSel] = scope?.split("|") ?? [];
     const host = hostSel ? all.find((e) => e.matches(hostSel)) : null;
-    const scopeEl = host && innerSel ? host.shadowRoot?.querySelector(innerSel) ?? null : host;
+    const scopeEl = host && innerSel ? (host.shadowRoot?.querySelector(innerSel) ?? null) : host;
     if (scope && !scopeEl) return [`scope ${scope} not found`];
     const inScope = (el: Element) => {
       if (!scopeEl) return true;
@@ -44,7 +45,8 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
       return false;
     };
     const label = (el: Element) => {
-      const cls = typeof el.className === "string" && el.className.trim() ? `.${el.className.trim().split(/\s+/).join(".")}` : "";
+      const cls =
+        typeof el.className === "string" && el.className.trim() ? `.${el.className.trim().split(/\s+/).join(".")}` : "";
       return `${el.tagName.toLowerCase()}${cls} "${(el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40)}"`;
     };
     const visible = (el: Element) => {
@@ -66,17 +68,27 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
         if (cs.position === "fixed") {
           // fixed ancestors escape outer clipping
           const pr = p.getBoundingClientRect();
-          if (cs.overflowX !== "visible") { l = Math.max(l, pr.left); r = Math.min(r, pr.right); }
-          if (cs.overflowY !== "visible") { t = Math.max(t, pr.top); b = Math.min(b, pr.bottom); }
+          if (cs.overflowX !== "visible") {
+            l = Math.max(l, pr.left);
+            r = Math.min(r, pr.right);
+          }
+          if (cs.overflowY !== "visible") {
+            t = Math.max(t, pr.top);
+            b = Math.min(b, pr.bottom);
+          }
           if (isScroll(cs.overflowX) && p.matches(SCROLL_OK)) hScroll = true;
           break;
         }
         const pr = p.getBoundingClientRect();
         if (cs.overflowX !== "visible") {
           if (isScroll(cs.overflowX) && p.matches(SCROLL_OK)) hScroll = true;
-          l = Math.max(l, pr.left); r = Math.min(r, pr.right);
+          l = Math.max(l, pr.left);
+          r = Math.min(r, pr.right);
         }
-        if (cs.overflowY !== "visible") { t = Math.max(t, pr.top); b = Math.min(b, pr.bottom); }
+        if (cs.overflowY !== "visible") {
+          t = Math.max(t, pr.top);
+          b = Math.min(b, pr.bottom);
+        }
       }
       return { l, t, r, b, hScroll };
     };
@@ -97,12 +109,16 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
 
     const INTERACTIVE = "button, a[href], select, textarea, input:not([type=hidden]):not([type=file]), label.btn";
     for (const el of all) {
-      if (!inScope(el) || ["HTML", "BODY", "HEAD", "STYLE", "SCRIPT", "OPTION"].includes(el.tagName) || !visible(el)) continue;
+      if (!inScope(el) || ["HTML", "BODY", "HEAD", "STYLE", "SCRIPT", "OPTION"].includes(el.tagName) || !visible(el))
+        continue;
       const r = el.getBoundingClientRect();
       const clip = clipFor(el);
       if (!clip.hScroll && (r.right > clip.r + 1 || r.left < clip.l - 1) && clip.b > clip.t) {
         // only report elements that are vertically in view of their clip box
-        if (r.bottom > clip.t && r.top < clip.b) issues.add(`clipped horizontally: ${label(el)} [${Math.round(r.left)}..${Math.round(r.right)}] vs [${Math.round(clip.l)}..${Math.round(clip.r)}]`);
+        if (r.bottom > clip.t && r.top < clip.b)
+          issues.add(
+            `clipped horizontally: ${label(el)} [${Math.round(r.left)}..${Math.round(r.right)}] vs [${Math.round(clip.l)}..${Math.round(clip.r)}]`,
+          );
       }
       const cs = getComputedStyle(el);
       if (isScroll(cs.overflowX) && el.scrollWidth > el.clientWidth + 1 && !el.matches(SCROLL_OK)) {
@@ -110,14 +126,16 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
       }
       if (!el.matches(INTERACTIVE)) continue;
       const min = el.matches(".chip.short") ? 28 : el.matches(".chip") ? 36 : 44;
-      if (r.height < min - 0.5 || r.width < min - 0.5) issues.add(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${label(el)}`);
+      if (r.height < min - 0.5 || r.width < min - 0.5)
+        issues.add(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${label(el)}`);
       const cx = r.left + r.width / 2;
       const cy = r.top + r.height / 2;
       if (cx > clip.l && cx < clip.r && cy > clip.t && cy < clip.b) {
         const hit = deepHit(cx, cy);
         // content scrolling under a sticky bar is expected; it can be scrolled into view
         let underSticky = false;
-        for (let p = hit; p && !underSticky; p = parentOf(p)) underSticky = getComputedStyle(p).position === "sticky" && !contains(p, el);
+        for (let p = hit; p && !underSticky; p = parentOf(p))
+          underSticky = getComputedStyle(p).position === "sticky" && !contains(p, el);
         if (!contains(el, hit) && !underSticky) issues.add(`covered: ${label(el)} by ${hit ? label(hit) : "nothing"}`);
       }
     }
@@ -134,7 +152,8 @@ async function audit(page: Page, scope?: string): Promise<string[]> {
           if (w > 1 && h > 1) issues.add(`shell overlap: ${a} / ${b}`);
         }
         const [n, r] = parts[i];
-        if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) issues.add(`shell outside viewport: ${n}`);
+        if (r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1)
+          issues.add(`shell outside viewport: ${n}`);
       }
       for (const a of Array.from(shell.querySelectorAll("nav a"))) {
         const r = a.getBoundingClientRect();
@@ -215,7 +234,9 @@ test("pdf viewer keeps page aspect ratio and renders lazily", async ({ page }) =
   await viewer.getByRole("button", { name: "Zoom in" }).click();
   await expect(viewer.locator(".pos")).toHaveText(/13\D+20/);
   const zoomed = viewer.locator('.page[data-page="13"] canvas');
-  await expect.poll(async () => (await zoomed.boundingBox())!.width).toBeGreaterThan(1.4 * (await viewer.locator(".body").evaluate((b) => b.clientWidth - 24)));
+  await expect
+    .poll(async () => (await zoomed.boundingBox())!.width)
+    .toBeGreaterThan(1.4 * (await viewer.locator(".body").evaluate((b) => b.clientWidth - 24)));
   const box = (await zoomed.boundingBox())!;
   expect(Math.abs(box.width / box.height - 792 / 612)).toBeLessThan(0.02);
 });
@@ -229,7 +250,12 @@ test("snippet dialog", async ({ page }, info) => {
   expect(await audit(page, "page-ask|.dialog")).toEqual([]);
 });
 
-for (const [locale, sparseMetrics] of [["en", false], ["pl", false], ["en", true], ["pl", true]] as const) {
+for (const [locale, sparseMetrics] of [
+  ["en", false],
+  ["pl", false],
+  ["en", true],
+  ["pl", true],
+] as const) {
   test(`metrics panel or drawer (${locale}${sparseMetrics ? ", n/a values" : ""})`, async ({ page }, info) => {
     await mockApi(page, { locale, sparseMetrics });
     await page.goto("/#/ask");
@@ -245,12 +271,14 @@ for (const [locale, sparseMetrics] of [["en", false], ["pl", false], ["en", true
     // Labels may wrap between words, never inside one ("Frequenc/y", one letter per line).
     const broken = await page.locator("metrics-panel dt").evaluateAll((dts) => {
       const ctx = document.createElement("canvas").getContext("2d")!;
-      return dts.filter((dt) => {
-        const cs = getComputedStyle(dt);
-        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-        const widest = Math.max(...(dt.textContent ?? "").split(/\s+/).map((w) => ctx.measureText(w).width));
-        return widest > dt.getBoundingClientRect().width + 1;
-      }).map((dt) => dt.textContent);
+      return dts
+        .filter((dt) => {
+          const cs = getComputedStyle(dt);
+          ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          const widest = Math.max(...(dt.textContent ?? "").split(/\s+/).map((w) => ctx.measureText(w).width));
+          return widest > dt.getBoundingClientRect().width + 1;
+        })
+        .map((dt) => dt.textContent);
     });
     expect(broken).toEqual([]);
   });
@@ -271,7 +299,9 @@ for (const locale of ["en", "pl"] as const) {
     await mockApi(page, { locale, benchmarkRunning: true });
     await page.goto("/#/benchmark");
     await page.locator("page-benchmark .live .jobs li").first().waitFor();
-    await expect(page.locator("doc-app .status")).toHaveText(locale === "en" ? "Benchmark running…" : "Trwa test wydajności…");
+    await expect(page.locator("doc-app .status")).toHaveText(
+      locale === "en" ? "Benchmark running…" : "Trwa test wydajności…",
+    );
     await expect(page.locator("page-benchmark .config")).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
     await shot(page, info, `benchmark-running-${locale}`);
@@ -285,7 +315,11 @@ test("benchmark results, full page", async ({ page }, info) => {
   await page.locator(READY.benchmark).first().waitFor();
   const main = page.locator("doc-app main");
   // Scroll through the results so every section is audited in view.
-  for (const sel of ["page-benchmark table.runs", "page-benchmark section.stage >> nth=1", "page-benchmark section.stage >> nth=2"]) {
+  for (const sel of [
+    "page-benchmark table.runs",
+    "page-benchmark section.stage >> nth=1",
+    "page-benchmark section.stage >> nth=2",
+  ]) {
     await page.locator(sel).scrollIntoViewIfNeeded();
     expect(await audit(page)).toEqual([]);
   }
@@ -308,11 +342,16 @@ test("benchmark sends every stage that has devices selected", async ({ page }) =
   const bench = page.locator("page-benchmark");
   await bench.locator("fieldset").first().waitFor();
   await expect(bench.locator(".incomplete")).toContainText("Embedding");
-  for (const n of [1, 2]) for (const d of ["CPU", "GPU", "NPU"]) await bench.locator("fieldset").nth(n).locator(".devs button", { hasText: d }).click();
+  for (const n of [1, 2])
+    for (const d of ["CPU", "GPU", "NPU"])
+      await bench.locator("fieldset").nth(n).locator(".devs button", { hasText: d }).click();
   await expect(bench.locator(".incomplete")).toHaveCount(0);
   const posted = page.waitForRequest((r) => r.method() === "POST" && r.url().endsWith("/api/v1/benchmarks"));
   await bench.locator(".go button.primary").click();
   const body = (await posted).postDataJSON();
   expect(Object.keys(body.selection)).toEqual(["llm", "embedding", "reranker"]);
-  expect(body.selection.embedding).toEqual({ models: ["ibm-granite/granite-embedding-125m-english"], devices: ["CPU", "GPU", "NPU"] });
+  expect(body.selection.embedding).toEqual({
+    models: ["ibm-granite/granite-embedding-125m-english"],
+    devices: ["CPU", "GPU", "NPU"],
+  });
 });

@@ -36,7 +36,8 @@ export const pl: Record<MessageKey, string> = {
   "ask.clear": "Wyczyść",
   "ask.hint": "Enter wysyła pytanie, Shift+Enter dodaje nową linię",
   "ask.empty_library": "Brak dokumentów. Dodaj instrukcje w Bibliotece, aby zadawać pytania.",
-  "ask.query_english": "Pytania po polsku są tłumaczone na angielski na potrzeby wyszukiwania, bo instrukcje są przeszukiwane po angielsku. Odpowiedź zostanie napisana w wybranym języku.",
+  "ask.query_english":
+    "Pytania po polsku są tłumaczone na angielski na potrzeby wyszukiwania, bo instrukcje są przeszukiwane po angielsku. Odpowiedź zostanie napisana w wybranym języku.",
   "ask.go_library": "Otwórz Bibliotekę",
   "ask.not_ready": "Usługa odpowiedzi nie jest gotowa: {state}",
   "ask.switching": "Trwa stosowanie ustawień ({phase}). Pytania można zadawać po zakończeniu.",
@@ -164,7 +165,8 @@ export const pl: Record<MessageKey, string> = {
   "settings.placement.unsupported": "nieobsługiwane",
   "settings.not_present": "brak na tym urządzeniu",
   "settings.not_installed": "nie zainstalowano",
-  "settings.not_installed_hint": "Model nie jest zainstalowany na tym urządzeniu. Aby go dodać, uruchom EXTRA_MODELS={model} make prereq.",
+  "settings.not_installed_hint":
+    "Model nie jest zainstalowany na tym urządzeniu. Aby go dodać, uruchom EXTRA_MODELS={model} make prereq.",
   "settings.dismiss": "Zamknij",
   "settings.language": "Język odpowiedzi i interfejsu",
   "settings.answers": "Odpowiedzi",
@@ -178,7 +180,8 @@ export const pl: Record<MessageKey, string> = {
   "settings.limit.max_files_per_request": "Maks. plików na przesłanie",
   "settings.apply": "Zastosuj",
   "settings.reset": "Odrzuć zmiany",
-  "settings.restart_note": "Zastosowanie restartuje usługę odpowiedzi, ładuje modele i ponownie indeksuje wszystkie dokumenty.",
+  "settings.restart_note":
+    "Zastosowanie restartuje usługę odpowiedzi, ładuje modele i ponownie indeksuje wszystkie dokumenty.",
   "settings.saved": "Zapisano.",
   "settings.phase.idle": "",
   "settings.phase.validating": "Sprawdzanie nowych ustawień…",
@@ -192,7 +195,8 @@ export const pl: Record<MessageKey, string> = {
   "settings.phase.failed": "Nie udało się zastosować ustawień ani przywrócić poprzednich: {error}",
   "settings.phase.benchmarking": "Trwa test wydajności; ustawienia są zablokowane do jego końca.",
   "bench.title": "Test wydajności",
-  "bench.lede": "Mierzy każdy wybrany model na każdym wybranym urządzeniu z tym samym 12-stronicowym korpusem i pytaniami. Wyniki są zapisywane na tym urządzeniu.",
+  "bench.lede":
+    "Mierzy każdy wybrany model na każdym wybranym urządzeniu z tym samym 12-stronicowym korpusem i pytaniami. Wyniki są zapisywane na tym urządzeniu.",
   "bench.configure": "Co zmierzyć",
   "bench.models": "Modele",
   "bench.devices": "Urządzenia",
@@ -204,13 +208,15 @@ export const pl: Record<MessageKey, string> = {
   "bench.corpus": "Korpus: {pages} stron ({from}–{to}) z {source}.",
   "bench.plan": "Kombinacje do uruchomienia: {run}, każda z restartem modelu.",
   "bench.plan.skipped": "Niedostępne tutaj: {list}.",
-  "bench.plan.incomplete": "Bez pomiaru: {stages}. Wybierz co najmniej jeden model i jedno urządzenie w każdym etapie, który chcesz zmierzyć.",
+  "bench.plan.incomplete":
+    "Bez pomiaru: {stages}. Wybierz co najmniej jeden model i jedno urządzenie w każdym etapie, który chcesz zmierzyć.",
   "bench.plan.none": "Wybierz co najmniej jeden model i jedno urządzenie w etapie.",
   "bench.reason.not_present": "brak urządzenia",
   "bench.reason.not_installed": "nie zainstalowano",
   "bench.reason.unsupported": "nieobsługiwane",
   "bench.reason.to_verify": "jeszcze niezweryfikowane",
-  "bench.notice": "W trakcie testu asystent nie odpowiada, a ustawienia są zablokowane. Na końcu wracają zapisane ustawienia, a biblioteka jest raz ponownie indeksowana.",
+  "bench.notice":
+    "W trakcie testu asystent nie odpowiada, a ustawienia są zablokowane. Na końcu wracają zapisane ustawienia, a biblioteka jest raz ponownie indeksowana.",
   "bench.run": "Uruchom test",
   "bench.cancel": "Przerwij test",
   "bench.progress": "Ukończono {done} z {total}",
@@ -251,7 +257,8 @@ export const pl: Record<MessageKey, string> = {
   "bench.platform": "Platforma podczas każdego zadania",
   "bench.higher": "więcej znaczy lepiej",
   "bench.lower": "mniej znaczy lepiej",
-  "bench.ttft_note": "TTFT obejmuje osadzenie zapytania, wyszukiwanie, ponowne rangowanie i prefill LLM; chatqna-core nie mierzy etapów osobno.",
+  "bench.ttft_note":
+    "TTFT obejmuje osadzenie zapytania, wyszukiwanie, ponowne rangowanie i prefill LLM; chatqna-core nie mierzy etapów osobno.",
   "bench.metric.load_s": "Ładowanie modelu",
   "bench.metric.index_s": "Indeksowanie korpusu",
   "bench.metric.pages_per_s": "Tempo indeksowania",
@@ -272,7 +279,8 @@ export const pl: Record<MessageKey, string> = {
   "bench.metric.mem_peak_gb": "Szczyt pamięci",
   "settings.storage": "Przechowywanie",
   "settings.ephemeral_on": "Tryb ulotny jest włączony: dokumenty są w pamięci i zostaną usunięte po zatrzymaniu.",
-  "settings.ephemeral_off": "Dokumenty są przechowywane na urządzeniu do czasu usunięcia. Uruchom `make run EPHEMERAL=1`, aby trzymać je tylko w pamięci.",
+  "settings.ephemeral_off":
+    "Dokumenty są przechowywane na urządzeniu do czasu usunięcia. Uruchom `make run EPHEMERAL=1`, aby trzymać je tylko w pamięci.",
   "settings.history": "Ostatnie zmiany potoku",
   "settings.history.ready_in": "gotowe w {s} s",
   "settings.language_limited": "{model} odpowiada tylko po angielsku",
@@ -300,10 +308,12 @@ export const pl: Record<MessageKey, string> = {
   "arch.kind.oep": "Usługa OEP",
   "arch.kind.support": "Usługa pomocnicza",
   "arch.static_note": "Diagram poglądowy. Tabele pochodzą z pliku compose i bieżących ustawień.",
-  "arch.diagram_alt": "Diagram architektury: NGINX, Backend, Chat Q&A Core, Metrics Manager i socket proxy wraz z połączeniami",
+  "arch.diagram_alt":
+    "Diagram architektury: NGINX, Backend, Chat Q&A Core, Metrics Manager i socket proxy wraz z połączeniami",
 
   "demo.title": "Demo",
-  "demo.not_prepared": "Instrukcji demonstracyjnych nie ma na urządzeniu. Uruchom `make demo-prereq` (jednorazowo wymaga sieci).",
+  "demo.not_prepared":
+    "Instrukcji demonstracyjnych nie ma na urządzeniu. Uruchom `make demo-prereq` (jednorazowo wymaga sieci).",
   "demo.load": "Wczytaj {corpus}",
   "demo.loaded": "w bibliotece",
   "demo.present": "pobrane",

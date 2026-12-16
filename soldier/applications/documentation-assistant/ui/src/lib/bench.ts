@@ -8,7 +8,11 @@ export type Stage = (typeof STAGES)[number];
 /** Run statuses during which a run cannot be deleted and the pipeline is locked. */
 export const ACTIVE = ["queued", "running", "restoring"];
 
-export interface MetricDef { unit: string; digits: number; higher: boolean | null }
+export interface MetricDef {
+  unit: string;
+  digits: number;
+  higher: boolean | null;
+}
 
 export const METRICS: Record<string, MetricDef> = {
   load_s: { unit: "s", digits: 1, higher: false },
@@ -32,15 +36,41 @@ export const METRICS: Record<string, MetricDef> = {
 };
 
 export const STAGE_VIEW: Record<Stage, { columns: string[]; charts: string[] }> = {
-  llm: { columns: ["load_s", "ttft_p50_ms", "ttft_p95_ms", "tpot_p50_ms", "tokens_per_s_mean", "e2e_p50_ms", "completion_tokens_mean"],
-    charts: ["tokens_per_s_mean", "ttft_p50_ms"] },
-  embedding: { columns: ["load_s", "index_s", "pages_per_s", "ttft_p50_ms", "e2e_p50_ms"], charts: ["pages_per_s", "index_s"] },
+  llm: {
+    columns: [
+      "load_s",
+      "ttft_p50_ms",
+      "ttft_p95_ms",
+      "tpot_p50_ms",
+      "tokens_per_s_mean",
+      "e2e_p50_ms",
+      "completion_tokens_mean",
+    ],
+    charts: ["tokens_per_s_mean", "ttft_p50_ms"],
+  },
+  embedding: {
+    columns: ["load_s", "index_s", "pages_per_s", "ttft_p50_ms", "e2e_p50_ms"],
+    charts: ["pages_per_s", "index_s"],
+  },
   reranker: { columns: ["load_s", "ttft_p50_ms", "ttft_p95_ms", "e2e_p50_ms"], charts: ["ttft_p50_ms", "load_s"] },
 };
-export const PLATFORM = ["cpu_util_pct", "gpu_util_pct", "npu_util_pct", "cpu_power_w", "gpu_power_w", "npu_power_w", "mem_peak_gb"];
+export const PLATFORM = [
+  "cpu_util_pct",
+  "gpu_util_pct",
+  "npu_util_pct",
+  "cpu_power_w",
+  "gpu_power_w",
+  "npu_power_w",
+  "mem_peak_gb",
+];
 
 export interface Job {
-  idx: number; stage: Stage; model: string; device: string; status: string; error: string | null;
+  idx: number;
+  stage: Stage;
+  model: string;
+  device: string;
+  status: string;
+  error: string | null;
   metrics: Record<string, number | string | null>;
 }
 
@@ -63,7 +93,15 @@ export function bestValue(jobs: Job[], key: string): number | null {
   return higher ? Math.max(...values) : Math.min(...values);
 }
 
-export interface ChartRow { label: string; model: string; device: string; value: number; text: string; fraction: number; best: boolean }
+export interface ChartRow {
+  label: string;
+  model: string;
+  device: string;
+  value: number;
+  text: string;
+  fraction: number;
+  best: boolean;
+}
 
 /** Bars scaled to the largest value; completed jobs only. */
 export function chartRows(jobs: Job[], key: string): ChartRow[] {
@@ -71,8 +109,13 @@ export function chartRows(jobs: Job[], key: string): ChartRow[] {
   const top = Math.max(0, ...rows.map((r) => r.v)) || 1;
   const best = bestValue(jobs, key);
   return rows.map(({ j, v }) => ({
-    label: `${shortModel(j.model)} · ${j.device}`, model: shortModel(j.model), device: j.device, value: v, text: fmtMetric(key, v),
-    fraction: Math.max(0.01, v / top), best: v === best,
+    label: `${shortModel(j.model)} · ${j.device}`,
+    model: shortModel(j.model),
+    device: j.device,
+    value: v,
+    text: fmtMetric(key, v),
+    fraction: Math.max(0.01, v / top),
+    best: v === best,
   }));
 }
 
@@ -83,7 +126,11 @@ export function shortModel(id: string): string {
 export interface StageOptions {
   stage: Stage;
   current: { model: string; device: string };
-  models: { id: string; installed: boolean; devices: { device: string; selectable: boolean; present: boolean; installed: boolean; status: string }[] }[];
+  models: {
+    id: string;
+    installed: boolean;
+    devices: { device: string; selectable: boolean; present: boolean; installed: boolean; status: string }[];
+  }[];
 }
 export type Selection = Record<Stage, { models: string[]; devices: string[] }>;
 
@@ -98,8 +145,19 @@ export function planJobs(stages: StageOptions[], selection: Selection) {
       for (const device of sel.devices) {
         const cell = model?.devices.find((d) => d.device === device);
         if (cell?.selectable) run.push({ stage: s.stage, model: id, device });
-        else skipped.push({ stage: s.stage, model: id, device,
-          reason: !cell ? "unsupported" : !cell.present ? "not_present" : !cell.installed ? "not_installed" : cell.status });
+        else
+          skipped.push({
+            stage: s.stage,
+            model: id,
+            device,
+            reason: !cell
+              ? "unsupported"
+              : !cell.present
+                ? "not_present"
+                : !cell.installed
+                  ? "not_installed"
+                  : cell.status,
+          });
       }
     }
   }
@@ -121,8 +179,10 @@ export function defaultSelection(stages: StageOptions[]): Selection {
   for (const s of stages) {
     const model = s.models.find((m) => m.id === s.current.model && m.installed);
     if (!model) continue;
-    out[s.stage] = { models: [model.id],
-      devices: s.stage === "llm" ? model.devices.filter((d) => d.selectable).map((d) => d.device) : [] };
+    out[s.stage] = {
+      models: [model.id],
+      devices: s.stage === "llm" ? model.devices.filter((d) => d.selectable).map((d) => d.device) : [],
+    };
   }
   return out;
 }

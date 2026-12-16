@@ -7,7 +7,14 @@ import type { AnswerView } from "../src/components/answer-view";
 import { setLocale } from "../src/i18n";
 
 const cite = (id: string, page: number, label: string | null = null) => ({
-  id, doc_id: "d1", doc_name: "AMT_General.pdf", page, page_label: label, snippet: "text", relevance_score: 0.9, viewable: true,
+  id,
+  doc_id: "d1",
+  doc_name: "AMT_General.pdf",
+  page,
+  page_label: label,
+  snippet: "text",
+  relevance_score: 0.9,
+  viewable: true,
 });
 
 async function mount(answer: unknown): Promise<AnswerView> {
@@ -24,11 +31,14 @@ describe("answer-view", () => {
   it("renders numbered steps with citation chips that open the cited page", async () => {
     setLocale("en");
     const el = await mount({
-      grounded: true, summary: "", steps: [
+      grounded: true,
+      summary: "",
+      steps: [
         { n: 1, text: "Chock the wheels.", warning: false, citations: ["S1"] },
         { n: 2, text: "WARNING: Do not stand in the propeller arc.", warning: true, citations: ["S2"] },
       ],
-      citations: [cite("S1", 29, "1-8"), cite("S2", 30)], metrics: {},
+      citations: [cite("S1", 29, "1-8"), cite("S2", 30)],
+      metrics: {},
     });
     const root = el.shadowRoot!;
     const items = root.querySelectorAll("ol li");
@@ -50,8 +60,13 @@ describe("answer-view", () => {
   it("renders a refusal with the closest pages", async () => {
     setLocale("en");
     const el = await mount({
-      grounded: false, refusal_reason: "low_relevance", summary: "Not found", steps: [], citations: [],
-      suggestions: [cite("S1", 100)], metrics: {},
+      grounded: false,
+      refusal_reason: "low_relevance",
+      summary: "Not found",
+      steps: [],
+      citations: [],
+      suggestions: [cite("S1", 100)],
+      metrics: {},
     });
     const text = el.shadowRoot!.textContent ?? "";
     expect(text).toContain("Not found in the loaded manuals");

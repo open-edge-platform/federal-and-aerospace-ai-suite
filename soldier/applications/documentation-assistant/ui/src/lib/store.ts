@@ -7,7 +7,13 @@ import { getJson } from "./api";
 export interface AppState {
   connected: boolean;
   chatqna: string; // starting | ready | switching | benchmarking | down
-  switch: { phase: string; error: string | null; started_at?: number | null; finished_at?: number | null; load_s?: number };
+  switch: {
+    phase: string;
+    error: string | null;
+    started_at?: number | null;
+    finished_at?: number | null;
+    load_s?: number;
+  };
   library: any | null;
   ephemeral: boolean;
   language: string;
@@ -21,7 +27,15 @@ type Listener = (state: AppState) => void;
 type DocListener = (doc: any) => void;
 
 /** Switch phases during which /ask answers 409 (mirrors Switcher.busy in the backend). */
-export const SWITCH_BUSY = ["validating", "writing_config", "restarting", "loading_models", "reindexing", "reverting", "benchmarking"];
+export const SWITCH_BUSY = [
+  "validating",
+  "writing_config",
+  "restarting",
+  "loading_models",
+  "reindexing",
+  "reverting",
+  "benchmarking",
+];
 
 /** chatqna state as the user sees it: "switching" for the whole settings switch, re-indexing included. */
 export function pipelineState(s: AppState): string {
@@ -31,8 +45,14 @@ export function pipelineState(s: AppState): string {
 
 class Store {
   state: AppState = {
-    connected: false, chatqna: "starting", switch: { phase: "idle", error: null }, library: null,
-    ephemeral: false, language: "en", demoAvailable: false, version: "",
+    connected: false,
+    chatqna: "starting",
+    switch: { phase: "idle", error: null },
+    library: null,
+    ephemeral: false,
+    language: "en",
+    demoAvailable: false,
+    version: "",
   };
   private listeners = new Set<Listener>();
   private docListeners = new Set<DocListener>();
@@ -59,8 +79,14 @@ class Store {
     try {
       const s = await getJson("/api/v1/status");
       this.set({
-        connected: true, chatqna: s.chatqna, switch: s.switch, library: s.library, ephemeral: s.ephemeral,
-        language: s.language, demoAvailable: s.demo_available, version: s.version,
+        connected: true,
+        chatqna: s.chatqna,
+        switch: s.switch,
+        library: s.library,
+        ephemeral: s.ephemeral,
+        language: s.language,
+        demoAvailable: s.demo_available,
+        version: s.version,
       });
     } catch {
       this.set({ connected: false });
@@ -75,7 +101,9 @@ class Store {
       this.retry = 0;
       this.refresh();
     });
-    es.addEventListener("status", (e) => this.set({ connected: true, chatqna: JSON.parse((e as MessageEvent).data).chatqna }));
+    es.addEventListener("status", (e) =>
+      this.set({ connected: true, chatqna: JSON.parse((e as MessageEvent).data).chatqna }),
+    );
     es.addEventListener("switch", (e) => this.set({ switch: JSON.parse((e as MessageEvent).data) }));
     es.addEventListener("library", (e) => this.set({ library: JSON.parse((e as MessageEvent).data) }));
     es.addEventListener("benchmark", (e) => {

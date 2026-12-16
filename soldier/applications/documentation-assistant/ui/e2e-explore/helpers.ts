@@ -27,11 +27,22 @@ export async function shot(page: Page, name: string) {
 export const test = base.extend<{ page: Page }>({
   page: async ({ page }, use, info) => {
     const ctx = info.title;
-    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") log("events.jsonl", { ctx, kind: `console.${m.type()}`, text: m.text().slice(0, 500) }); });
+    page.on("console", (m) => {
+      if (m.type() === "error" || m.type() === "warning")
+        log("events.jsonl", { ctx, kind: `console.${m.type()}`, text: m.text().slice(0, 500) });
+    });
     page.on("pageerror", (e) => log("events.jsonl", { ctx, kind: "pageerror", text: String(e).slice(0, 500) }));
-    page.on("requestfailed", (r) => log("events.jsonl", { ctx, kind: "requestfailed", url: r.url(), err: r.failure()?.errorText }));
-    page.on("response", (r) => { if (r.status() >= 400) log("events.jsonl", { ctx, kind: "http", status: r.status(), url: r.url(), method: r.request().method() }); });
-    page.on("dialog", (d) => { log("events.jsonl", { ctx, kind: "dialog", text: d.message() }); void d.dismiss(); });
+    page.on("requestfailed", (r) =>
+      log("events.jsonl", { ctx, kind: "requestfailed", url: r.url(), err: r.failure()?.errorText }),
+    );
+    page.on("response", (r) => {
+      if (r.status() >= 400)
+        log("events.jsonl", { ctx, kind: "http", status: r.status(), url: r.url(), method: r.request().method() });
+    });
+    page.on("dialog", (d) => {
+      log("events.jsonl", { ctx, kind: "dialog", text: d.message() });
+      void d.dismiss();
+    });
     await use(page);
   },
 });
@@ -40,18 +51,28 @@ export { expect };
 export async function api(page: Page, path: string, init?: { method?: string; data?: unknown }) {
   const r = await page.request.fetch(path, { method: init?.method ?? "GET", data: init?.data as any });
   let body: any = null;
-  try { body = await r.json(); } catch { body = await r.text().catch(() => null); }
+  try {
+    body = await r.json();
+  } catch {
+    body = await r.text().catch(() => null);
+  }
   return { status: r.status(), body };
 }
 
 /** innerText of a custom element's shadow root (host innerText skips shadow content). */
 export async function shadowText(loc: import("@playwright/test").Locator): Promise<string> {
   if (!(await loc.count())) return "";
-  return loc.first().evaluate((e) => {
-    const root = e.shadowRoot;
-    if (!root) return (e as HTMLElement).innerText;
-    return [...root.children].map((c) => (c instanceof HTMLElement ? c.innerText : "")).filter(Boolean).join("\n");
-  }).catch(() => "");
+  return loc
+    .first()
+    .evaluate((e) => {
+      const root = e.shadowRoot;
+      if (!root) return (e as HTMLElement).innerText;
+      return [...root.children]
+        .map((c) => (c instanceof HTMLElement ? c.innerText : ""))
+        .filter(Boolean)
+        .join("\n");
+    })
+    .catch(() => "");
 }
 
 export async function docs(page: Page): Promise<any[]> {

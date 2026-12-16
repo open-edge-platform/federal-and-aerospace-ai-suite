@@ -89,7 +89,7 @@ scripts/offline-capture.sh 120          # outbound connections from app containe
 ```
 
 Backend dev: `cd backend && python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-&& .venv/bin/pytest -q`. UI dev: `cd ui && npm ci && npm test && npm run build`.
+&& .venv/bin/pytest -q`. UI dev: `cd ui && npm ci && npm run format:check && npm test && npm run build` (`npm run format` applies Prettier).
 
 ## Evidence
 

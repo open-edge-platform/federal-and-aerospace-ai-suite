@@ -17,21 +17,36 @@ test("purge, empty-library behaviour, restore original corpus", async ({ page })
   await page.locator("page-library [role=dialog]").getByRole("button", { name: "Delete" }).click();
   await page.waitForTimeout(3000);
   await shot(page, "purge-done");
-  note("purge", `after purge docs=${(await docs(page)).length} purge disabled=${await purge.isDisabled()} empty='${await page.locator("page-library p.muted").allInnerTexts()}' status=${JSON.stringify((await api(page, "/api/v1/status")).body.library).slice(0, 200)}`);
+  note(
+    "purge",
+    `after purge docs=${(await docs(page)).length} purge disabled=${await purge.isDisabled()} empty='${await page.locator("page-library p.muted").allInnerTexts()}' status=${JSON.stringify((await api(page, "/api/v1/status")).body.library).slice(0, 200)}`,
+  );
 
   await page.goto("/#/ask");
   await page.waitForTimeout(1500);
-  note("empty", `ask notices=${(await page.locator("page-ask p.notice").allInnerTexts()).join(" | ")} demo buttons=${await page.locator("page-ask .demo button").count()}`);
+  note(
+    "empty",
+    `ask notices=${(await page.locator("page-ask p.notice").allInnerTexts()).join(" | ")} demo buttons=${await page.locator("page-ask .demo button").count()}`,
+  );
   await shot(page, "ask-empty-library");
   const ta = page.locator("page-ask textarea");
   await ta.fill("How do I tie down a small aircraft outdoors?");
   const t0 = Date.now();
   await ta.press("Enter");
-  await page.locator("page-ask .actions button", { hasText: "Stop" }).waitFor({ state: "detached", timeout: 300_000 }).catch(() => {});
+  await page
+    .locator("page-ask .actions button", { hasText: "Stop" })
+    .waitFor({ state: "detached", timeout: 300_000 })
+    .catch(() => {});
   await page.waitForTimeout(500);
-  note("empty", `ask with empty library ${Date.now() - t0}ms => '${(await shadowText(page.locator("page-ask answer-view"))).slice(0, 300)}' err=${await page.locator("page-ask p.error").allInnerTexts()}`);
+  note(
+    "empty",
+    `ask with empty library ${Date.now() - t0}ms => '${(await shadowText(page.locator("page-ask answer-view"))).slice(0, 300)}' err=${await page.locator("page-ask p.error").allInnerTexts()}`,
+  );
   await shot(page, "ask-empty-library-answer");
-  await page.locator("page-ask .notice button").click().catch(() => note("empty", "no Open Library button"));
+  await page
+    .locator("page-ask .notice button")
+    .click()
+    .catch(() => note("empty", "no Open Library button"));
   await page.waitForTimeout(500);
   note("empty", `Open Library -> ${await page.evaluate(() => location.hash)}`);
 
@@ -39,16 +54,32 @@ test("purge, empty-library behaviour, restore original corpus", async ({ page })
   await page.goto("/#/library");
   const backup = `${OUT}/backup`;
   await page.locator('page-library input[type="file"]').setInputFiles(readdirSync(backup).map((f) => `${backup}/${f}`));
-  await page.locator("page-library .badge", { hasText: /Uploading/ }).first().waitFor({ state: "detached", timeout: 300_000 }).catch(() => {});
+  await page
+    .locator("page-library .badge", { hasText: /Uploading/ })
+    .first()
+    .waitFor({ state: "detached", timeout: 300_000 })
+    .catch(() => {});
   await page.waitForTimeout(2000);
   await page.goto("/#/ask");
   await ta.fill("How do I start the engine of the M1 tank?");
   await ta.press("Enter");
   await page.waitForTimeout(4000);
-  note("indexing", `phase while indexing='${await page.locator("page-ask p.phase").innerText({ timeout: 1000 }).catch(() => "")}'`);
+  note(
+    "indexing",
+    `phase while indexing='${await page
+      .locator("page-ask p.phase")
+      .innerText({ timeout: 1000 })
+      .catch(() => "")}'`,
+  );
   await shot(page, "ask-while-indexing");
-  await page.locator("page-ask .actions button", { hasText: "Stop" }).waitFor({ state: "detached", timeout: 900_000 }).catch(() => {});
-  note("indexing", `answer='${(await shadowText(page.locator("page-ask answer-view"))).slice(0, 300)}' err=${await page.locator("page-ask p.error").allInnerTexts()}`);
+  await page
+    .locator("page-ask .actions button", { hasText: "Stop" })
+    .waitFor({ state: "detached", timeout: 900_000 })
+    .catch(() => {});
+  note(
+    "indexing",
+    `answer='${(await shadowText(page.locator("page-ask answer-view"))).slice(0, 300)}' err=${await page.locator("page-ask p.error").allInnerTexts()}`,
+  );
   await shot(page, "ask-after-indexing");
 
   await page.goto("/#/demo");

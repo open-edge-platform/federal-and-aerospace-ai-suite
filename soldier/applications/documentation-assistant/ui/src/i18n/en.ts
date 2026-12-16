@@ -34,7 +34,8 @@ export const en = {
   "ask.clear": "Clear",
   "ask.hint": "Enter to ask, Shift+Enter for a new line",
   "ask.empty_library": "No documents yet. Add manuals in the Library to ask questions.",
-  "ask.query_english": "Questions in Polish are translated into English for the search, because the manuals are searched in English. The answer is written in the selected language.",
+  "ask.query_english":
+    "Questions in Polish are translated into English for the search, because the manuals are searched in English. The answer is written in the selected language.",
   "ask.go_library": "Open Library",
   "ask.not_ready": "The answer service is not ready: {state}",
   "ask.switching": "Settings are being applied ({phase}). You can ask again when this finishes.",
@@ -190,7 +191,8 @@ export const en = {
   "settings.phase.failed": "Could not apply the settings or restore the previous ones: {error}",
   "settings.phase.benchmarking": "A benchmark is running; settings are locked until it ends.",
   "bench.title": "Benchmark",
-  "bench.lede": "Measures each selected model on each selected device with the same 12-page corpus and questions. Runs are saved on this device.",
+  "bench.lede":
+    "Measures each selected model on each selected device with the same 12-page corpus and questions. Runs are saved on this device.",
   "bench.configure": "What to measure",
   "bench.models": "Models",
   "bench.devices": "Devices",
@@ -202,13 +204,15 @@ export const en = {
   "bench.corpus": "Corpus: {pages} pages ({from}–{to}) of {source}.",
   "bench.plan": "{run} combination(s) will run, one model restart each.",
   "bench.plan.skipped": "Not available here: {list}.",
-  "bench.plan.incomplete": "Not measured: {stages}. Select at least one model and one device in each stage you want to measure.",
+  "bench.plan.incomplete":
+    "Not measured: {stages}. Select at least one model and one device in each stage you want to measure.",
   "bench.plan.none": "Pick at least one model and one device in a stage.",
   "bench.reason.not_present": "device not present",
   "bench.reason.not_installed": "not installed",
   "bench.reason.unsupported": "not supported",
   "bench.reason.to_verify": "not yet verified",
-  "bench.notice": "While it runs, the assistant does not answer and Settings are locked. Your saved settings come back at the end and the library is re-indexed once.",
+  "bench.notice":
+    "While it runs, the assistant does not answer and Settings are locked. Your saved settings come back at the end and the library is re-indexed once.",
   "bench.run": "Run benchmark",
   "bench.cancel": "Cancel run",
   "bench.progress": "{done} of {total} done",
@@ -249,7 +253,8 @@ export const en = {
   "bench.platform": "Platform during each job",
   "bench.higher": "higher is better",
   "bench.lower": "lower is better",
-  "bench.ttft_note": "TTFT includes query embedding, retrieval, reranking and LLM prefill; chatqna-core does not time the stages separately.",
+  "bench.ttft_note":
+    "TTFT includes query embedding, retrieval, reranking and LLM prefill; chatqna-core does not time the stages separately.",
   "bench.metric.load_s": "Model load",
   "bench.metric.index_s": "Index corpus",
   "bench.metric.pages_per_s": "Index rate",
@@ -270,7 +275,8 @@ export const en = {
   "bench.metric.mem_peak_gb": "Peak memory",
   "settings.storage": "Storage",
   "settings.ephemeral_on": "Ephemeral mode is on: documents are kept in memory and deleted on stop.",
-  "settings.ephemeral_off": "Documents are stored on this device until deleted. Start with `make run EPHEMERAL=1` to keep them in memory only.",
+  "settings.ephemeral_off":
+    "Documents are stored on this device until deleted. Start with `make run EPHEMERAL=1` to keep them in memory only.",
   "settings.history": "Recent pipeline switches",
   "settings.history.ready_in": "ready in {s} s",
   "settings.language_limited": "{model} answers in English only",
@@ -298,7 +304,8 @@ export const en = {
   "arch.kind.oep": "OEP service",
   "arch.kind.support": "Supporting service",
   "arch.static_note": "Reference diagram. The tables come from the compose file and the current settings.",
-  "arch.diagram_alt": "Architecture diagram: NGINX, Backend, Chat Q&A Core, Metrics Manager and the socket proxy with their connections",
+  "arch.diagram_alt":
+    "Architecture diagram: NGINX, Backend, Chat Q&A Core, Metrics Manager and the socket proxy with their connections",
 
   "demo.title": "Demo",
   "demo.not_prepared": "The demo manuals are not on this device. Run `make demo-prereq` (needs network once).",

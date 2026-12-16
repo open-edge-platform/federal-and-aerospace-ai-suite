@@ -6,7 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 5199;
 
 // The webServer readiness probe honours HTTP(S)_PROXY; keep it off the corporate proxy.
-for (const key of ["NO_PROXY", "no_proxy"]) process.env[key] = [process.env[key], "127.0.0.1"].filter(Boolean).join(",");
+for (const key of ["NO_PROXY", "no_proxy"])
+  process.env[key] = [process.env[key], "127.0.0.1"].filter(Boolean).join(",");
 
 // Layout checks at the supported screens: handheld (primary), full HD, and phones.
 export default defineConfig({

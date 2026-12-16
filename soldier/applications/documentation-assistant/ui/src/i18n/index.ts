@@ -8,9 +8,8 @@ export type Locale = "en" | "pl";
 export const LOCALES: Record<Locale, Record<MessageKey, string>> = { en, pl };
 const STORAGE_KEY = "doc-assistant.locale";
 
-let current: Locale = (localStorage.getItem(STORAGE_KEY) as Locale) in LOCALES
-  ? (localStorage.getItem(STORAGE_KEY) as Locale)
-  : "en";
+let current: Locale =
+  (localStorage.getItem(STORAGE_KEY) as Locale) in LOCALES ? (localStorage.getItem(STORAGE_KEY) as Locale) : "en";
 const listeners = new Set<() => void>();
 
 export function locale(): Locale {

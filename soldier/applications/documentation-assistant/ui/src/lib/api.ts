@@ -5,7 +5,12 @@ import { SseParser, type SseEvent } from "./sse";
 
 /** Error returned by the backend: {code, message, ...}. */
 export class ApiError extends Error {
-  constructor(public status: number, public code: string, message: string, public body: any = {}) {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public body: any = {},
+  ) {
     super(message);
   }
 }
@@ -20,7 +25,12 @@ async function parse(resp: Response): Promise<any> {
   }
   if (!resp.ok) {
     const detail = typeof body.detail === "string" ? body.detail : undefined;
-    throw new ApiError(resp.status, body.code ?? `http_${resp.status}`, body.message ?? detail ?? resp.statusText, body);
+    throw new ApiError(
+      resp.status,
+      body.code ?? `http_${resp.status}`,
+      body.message ?? detail ?? resp.statusText,
+      body,
+    );
   }
   return body;
 }
@@ -30,16 +40,22 @@ export async function getJson<T = any>(path: string): Promise<T> {
 }
 
 export async function sendJson<T = any>(method: string, path: string, body?: unknown): Promise<T> {
-  return parse(await fetch(path, {
-    method,
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  }));
+  return parse(
+    await fetch(path, {
+      method,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  );
 }
 
 /** POST that answers with an SSE stream; calls onEvent for each event (data parsed as JSON). */
-export async function postSse(path: string, body: unknown, onEvent: (event: string, data: any) => void,
-                              signal?: AbortSignal): Promise<void> {
+export async function postSse(
+  path: string,
+  body: unknown,
+  onEvent: (event: string, data: any) => void,
+  signal?: AbortSignal,
+): Promise<void> {
   const resp = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },

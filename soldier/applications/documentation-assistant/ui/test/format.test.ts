@@ -28,7 +28,10 @@ describe("format", () => {
 
   it("splits [Sx] markers out of streamed text", () => {
     expect(splitMarkers("1. Chock the wheels [S1][S2]. Done")).toEqual([
-      { text: "1. Chock the wheels " }, { marker: "S1" }, { marker: "S2" }, { text: ". Done" },
+      { text: "1. Chock the wheels " },
+      { marker: "S1" },
+      { marker: "S2" },
+      { text: ". Done" },
     ]);
   });
 

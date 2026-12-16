@@ -20,8 +20,20 @@ describe("i18n", () => {
   });
 
   it("has a message for every backend limit code and refusal reason", () => {
-    const codes = ["file_too_large", "too_many_files", "corpus_too_large", "too_many_documents", "too_many_pages",
-      "unsupported_format", "type_mismatch", "encrypted_pdf", "corrupt_file", "no_text_layer", "empty_document", "duplicate"];
+    const codes = [
+      "file_too_large",
+      "too_many_files",
+      "corpus_too_large",
+      "too_many_documents",
+      "too_many_pages",
+      "unsupported_format",
+      "type_mismatch",
+      "encrypted_pdf",
+      "corrupt_file",
+      "no_text_layer",
+      "empty_document",
+      "duplicate",
+    ];
     for (const c of codes) expect(en).toHaveProperty(`limit.${c}`);
     for (const r of ["no_sources", "low_relevance", "model_not_found", "no_valid_citation", "no_documents"]) {
       expect(en).toHaveProperty(`ask.reason.${r}`);

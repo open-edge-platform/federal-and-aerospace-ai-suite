@@ -9,9 +9,12 @@ import { defineConfig, type Plugin } from "vite";
 // pdf.js data loaded at runtime: image decoders (JBIG2/JPEG 2000 scans render white without them), fonts, CMaps.
 const PDFJS_DIRS = ["wasm", "standard_fonts", "cmaps", "iccs"];
 const pdfjsRoot = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
-const pdfjsFiles = () => PDFJS_DIRS.flatMap((dir) => readdirSync(join(pdfjsRoot, dir))
-  .filter((name) => !name.startsWith("LICENSE") && !name.startsWith("quickjs"))
-  .map((name) => `${dir}/${name}`));
+const pdfjsFiles = () =>
+  PDFJS_DIRS.flatMap((dir) =>
+    readdirSync(join(pdfjsRoot, dir))
+      .filter((name) => !name.startsWith("LICENSE") && !name.startsWith("quickjs"))
+      .map((name) => `${dir}/${name}`),
+  );
 
 function pdfjsAssets(): Plugin {
   return {

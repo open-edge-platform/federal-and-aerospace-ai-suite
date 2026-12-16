@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+dist/
+node_modules/
+test-results/
+public/
+package-lock.json
+e2e/fixtures/

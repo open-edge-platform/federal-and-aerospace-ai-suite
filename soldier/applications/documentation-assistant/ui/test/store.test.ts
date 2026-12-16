@@ -5,8 +5,14 @@ import { describe, expect, it } from "vitest";
 import { pipelineState, type AppState } from "../src/lib/store";
 
 const base: AppState = {
-  connected: true, chatqna: "ready", switch: { phase: "idle", error: null }, library: null,
-  ephemeral: false, language: "en", demoAvailable: false, version: "",
+  connected: true,
+  chatqna: "ready",
+  switch: { phase: "idle", error: null },
+  library: null,
+  ephemeral: false,
+  language: "en",
+  demoAvailable: false,
+  version: "",
 };
 
 describe("pipelineState", () => {
