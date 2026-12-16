@@ -48,8 +48,11 @@ To reach the application over the network without a tunnel, set `BIND_ADDRESS=0.
 `ALLOWED_HOSTS`. The API rejects other host names to block DNS rebinding.
 
 > [!WARNING]
-> The application has no login. Bind to an external address only on a trusted network or
-> behind an access control, and see [SECURITY.md](../../../../../SECURITY.md).
+> The application has no login and serves plain HTTP, so anyone who can reach the port can read
+> the library and ask questions, and traffic is not encrypted. Exposing it without an access
+> control in front of it is outside the supported configuration. Bind to an external address
+> only on a trusted network or behind an authenticating TLS proxy. See
+> [Architecture: Security](./architecture.md#security) and [SECURITY.md](../../../../../SECURITY.md).
 
 ## Secure Configuration
 

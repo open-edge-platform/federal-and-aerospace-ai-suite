@@ -16,7 +16,8 @@ COPY docs/user-guide/_assets/architecture.svg /docs/user-guide/_assets/architect
 RUN npm test --silent && npm run build
 
 FROM ${NGINX_IMAGE}
-# OS security fixes released after the pinned base digest.
+# OS security fixes released after the pinned base digest. The upgrade and the nginx floor are
+# deliberately unpinned: current patches take priority over bit-for-bit reproducible builds.
 USER root
 # The base pins nginx and its unused nginx.org modules to 1.30.6; take nginx from Alpine instead.
 RUN apk del --no-cache nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \

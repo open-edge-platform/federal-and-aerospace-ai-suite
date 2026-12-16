@@ -10,7 +10,8 @@
 ARG CHATQNA_BASE_IMAGE
 FROM ${CHATQNA_BASE_IMAGE}
 
-# OS security fixes released after the pinned base digest.
+# OS security fixes released after the pinned base digest. Deliberately unpinned: current patches
+# take priority over bit-for-bit reproducible builds.
 USER root
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 USER appuser
