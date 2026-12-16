@@ -15,8 +15,8 @@ without a network.
 |-------------|-------|
 | Intel® Core™ Ultra processor, 16 GB RAM or more | 12 GB works with small libraries. `make check` reports the memory. |
 | Ubuntu 24.04 or later | `make prereq` installs the host packages on Ubuntu only. Other Linux distributions work if the items below are installed by hand. |
-| Docker Engine 24 or later with the Compose v2 plugin | Installed by `make prereq` from download.docker.com when missing. Your user is added to the `docker` group. |
-| GNU Make, Bash, Python 3.10 or later with `venv`, curl | `make` must be present; `make prereq` installs the rest. |
+| Docker Engine 24 or later with the Compose v2 plugin | Installed by `make prereq` from download.docker.com when missing. Your user is added to the `docker` group. Membership of the `docker` group is equivalent to root access on the host (see step 1 below). |
+| GNU Make, Bash, Python 3.12 or later with `venv`, curl | `make` must be present; `make prereq` installs the rest. |
 | `sudo`, once | Only for the host steps that are still missing (apt, Docker, `usermod`). |
 | 35 GB free disk space | Images about 4 GB; models about 14 GB (Gemma 4 E2B snapshot about 10 GB plus its INT4 IR about 4 GB); about 10 GB more while the LLM is exported; demo handbooks about 0.4 GB. With an NPU, each seeded NPU-capable LLM also gets an NPU export (Gemma 4 E2B about 4.1 GB, Phi-3.5-mini about 1.9 GB). |
 | Intel GPU (optional) | `xe` or `i915` driver. Default device for the LLM. Without it, GPU placements are not offered. |
