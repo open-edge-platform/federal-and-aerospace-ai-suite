@@ -14,9 +14,9 @@ hide_directive-->
 # Architecture
 
 The Handheld User Documentation Assistant is a Docker Compose application. A thin application
-layer (Backend and touch UI) runs on top of Open Edge Platform (OEP) microservices: **Chat Q&A
-Core** (`chatqna-core`) handles retrieval-augmented generation (RAG) and **Metrics Manager**
-(`metrics-manager`) collects platform telemetry.
+layer (Backend and touch UI) runs on top of Open Edge Platform (OEP): the **Chat Q&A Core**
+(`chatqna-core`) sample application handles retrieval-augmented generation (RAG) and the
+**Metrics Manager** (`metrics-manager`) microservice collects platform telemetry.
 Every model runs on the device, on the CPU, GPU, or NPU, and the application makes no
 outbound network calls at runtime.
 

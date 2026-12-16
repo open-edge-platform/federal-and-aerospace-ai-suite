@@ -11,7 +11,7 @@ SPDX-License-Identifier: Apache-2.0
 ```
 hide_directive-->
 
-# Install the Application
+# Install Handheld User Documentation Assistant
 
 This guide provides instructions on how to deploy the Handheld User Documentation Assistant on
 a local machine. Installation needs network access once. After that, the application runs
@@ -36,7 +36,7 @@ the NPU user-space driver (linux-npu-driver v1.39.1 with the Level Zero loader) 
 2026.5.0. The NPU firmware comes from the host (`linux-firmware`); the stock Ubuntu 24.04
 firmware works on Intel® Core™ Ultra Series 3 chips.
 
-## Installing the Application
+## Install the Application
 
 Run the commands from the `documentation-assistant` directory:
 
@@ -102,7 +102,7 @@ Values already in `.env` are kept. To detect the devices again, delete these lin
 | `make run EPHEMERAL=1` | Keep the library and database in RAM only; wiped on `make stop` (see [Privacy and Data Handling](./privacy.md)). |
 | `http_proxy`, `https_proxy` in the shell | Behind a proxy. They are passed to the image builds and the model download only. |
 
-## Verifying the Installation
+## Verify the Installation
 
 Run the read-only prerequisites report. It checks the devices, drivers, Docker, images, models,
 and their revisions, and runs the provenance check. It makes no network calls, and each problem
@@ -122,7 +122,7 @@ make run
 Chat Q&A Core loads the models in the background (about a minute on the CPU). The header shows
 the state until the answer service is ready.
 
-## Stopping and Removing the Application
+## Stop and Remove the Application
 
 ```bash
 make stop         # stop every service; nothing is deleted

@@ -119,7 +119,7 @@ All images are pinned by digest in
 :::{toctree}
 :hidden:
 
-Install the Application <./install.md>
+Install the Documentation Assistant <./install.md>
 Access Application User Interface <./access-application.md>
 Operator Guide <./operator-guide.md>
 Application Operations <./application-operations.md>
