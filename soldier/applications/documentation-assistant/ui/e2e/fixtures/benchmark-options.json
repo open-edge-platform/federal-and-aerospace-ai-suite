@@ -1,0 +1,242 @@
+{
+ "stages": [
+  {
+   "stage": "llm",
+   "current": {
+    "model": "google/gemma-4-E2B-it",
+    "device": "GPU"
+   },
+   "models": [
+    {
+     "id": "google/gemma-4-E2B-it",
+     "params": "5.1B (2.3B effective)",
+     "installed": true,
+     "devices": [
+      {
+       "device": "CPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "GPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "NPU",
+       "status": "expected",
+       "reason": "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens",
+       "present": true,
+       "installed": true,
+       "selectable": true
+      }
+     ]
+    },
+    {
+     "id": "microsoft/Phi-3.5-mini-instruct",
+     "params": "3.8B",
+     "installed": true,
+     "devices": [
+      {
+       "device": "CPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "GPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "NPU",
+       "status": "expected",
+       "reason": "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens",
+       "present": true,
+       "installed": false,
+       "selectable": false
+      }
+     ]
+    },
+    {
+     "id": "Intel/neural-chat-7b-v3-3",
+     "params": "7B",
+     "installed": false,
+     "devices": [
+      {
+       "device": "CPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": false,
+       "selectable": false
+      },
+      {
+       "device": "GPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": false,
+       "selectable": false
+      },
+      {
+       "device": "NPU",
+       "status": "expected",
+       "reason": "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens",
+       "present": true,
+       "installed": false,
+       "selectable": false
+      }
+     ]
+    },
+    {
+     "id": "mistralai/Mistral-7B-Instruct-v0.3",
+     "params": "7B",
+     "installed": false,
+     "devices": [
+      {
+       "device": "CPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": false,
+       "selectable": false
+      },
+      {
+       "device": "GPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": false,
+       "selectable": false
+      },
+      {
+       "device": "NPU",
+       "status": "expected",
+       "reason": "OpenVINO GenAI, int4 channel-wise; prompt capped at 4096 tokens",
+       "present": true,
+       "installed": false,
+       "selectable": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "embedding",
+   "current": {
+    "model": "ibm-granite/granite-embedding-125m-english",
+    "device": "NPU"
+   },
+   "models": [
+    {
+     "id": "ibm-granite/granite-embedding-125m-english",
+     "params": "125M",
+     "installed": true,
+     "devices": [
+      {
+       "device": "CPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "GPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "NPU",
+       "status": "expected",
+       "reason": "Static shape [4, 512]",
+       "present": true,
+       "installed": true,
+       "selectable": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "reranker",
+   "current": {
+    "model": "cross-encoder/ms-marco-electra-base",
+    "device": "NPU"
+   },
+   "models": [
+    {
+     "id": "cross-encoder/ms-marco-electra-base",
+     "params": "110M",
+     "installed": true,
+     "devices": [
+      {
+       "device": "CPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "GPU",
+       "status": "expected",
+       "reason": null,
+       "present": true,
+       "installed": true,
+       "selectable": true
+      },
+      {
+       "device": "NPU",
+       "status": "expected",
+       "reason": "Static shape [2, 512]",
+       "present": true,
+       "installed": true,
+       "selectable": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "presets": {
+  "quick": {
+   "warmup": 0,
+   "reps": 1,
+   "questions": 1
+  },
+  "standard": {
+   "warmup": 1,
+   "reps": 3,
+   "questions": 5
+  }
+ },
+ "corpus": {
+  "file": "hangar-notes.pdf",
+  "sha256": "37aed18b0484dd9c4fa70041f8cb8ca96bca282ad3d4281be881f1fc054a01bf",
+  "pages": 12,
+  "source": "Hangar Operations Notes (synthetic benchmark text)",
+  "source_pages": [
+   1,
+   12
+  ],
+  "license": "Apache-2.0"
+ },
+ "active": null,
+ "max_jobs": 60
+}

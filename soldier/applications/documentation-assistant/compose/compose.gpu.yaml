@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# Added by `make run` when an Intel render node (/dev/dri/renderD*) is present.
+services:
+  chatqna:
+    devices:
+      - /dev/dri:/dev/dri

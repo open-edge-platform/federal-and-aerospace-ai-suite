@@ -11,6 +11,7 @@
 #   It builds zip artifacts from the repository root:
 #     - handheld-multi-modal.zip         (one app)
 #     - deterministic-threat-detection.zip (one app)
+#     - documentation-assistant.zip      (one app: soldier/applications/documentation-assistant)
 #     - uav-mission-apps.zip (three folders, one zip: uav-mission-compute-sdk,
 #       uav-vision-analytics, uav-ground-station)
 #
@@ -94,6 +95,7 @@ jobs:
       handheld-multi-modal: ${{ steps.force.outputs.handheld-multi-modal || steps.filter.outputs.handheld-multi-modal }}
       deterministic-threat-detection: ${{ steps.force.outputs.deterministic-threat-detection || steps.filter.outputs.deterministic-threat-detection }}
       uav-mission-apps: ${{ steps.force.outputs.uav-mission-apps || steps.filter.outputs.uav-mission-apps }}
+      documentation-assistant: ${{ steps.force.outputs.documentation-assistant || steps.filter.outputs.documentation-assistant }}
     steps:
       # Guard for manual dispatches: only allow runs from a release-* branch
       # or a tag. The Actions UI shows every branch in its ref dropdown, so
@@ -128,6 +130,7 @@ jobs:
           echo "handheld-multi-modal=true"           >> "$GITHUB_OUTPUT"
           echo "deterministic-threat-detection=true" >> "$GITHUB_OUTPUT"
           echo "uav-mission-apps=true"               >> "$GITHUB_OUTPUT"
+          echo "documentation-assistant=true"        >> "$GITHUB_OUTPUT"
 
       - id: filter
         if: github.event_name != 'workflow_dispatch'
@@ -146,6 +149,10 @@ jobs:
               - 'uav-mission-compute-sdk/**'
               - 'uav-vision-analytics/**'
               - 'uav-ground-station/**'
+              - 'Makefile'
+              - '.github/workflows/fedaero.yaml'
+            documentation-assistant:
+              - 'soldier/applications/documentation-assistant/**'
               - 'Makefile'
               - '.github/workflows/fedaero.yaml'
 
@@ -204,6 +211,24 @@ jobs:
           path: dist/uav-mission-apps.zip
           if-no-files-found: error
 
+  documentation-assistant:
+    name: Build documentation-assistant
+    needs: changes
+    if: needs.changes.outputs.documentation-assistant == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@8edcb1bdb4e267140fa742c62e395cd74f332709
+        with:
+          persist-credentials: false
+      - run: make documentation-assistant
+      - uses: actions/upload-artifact@de65e23aa2b7e23d713bb51fbfcb6d502f8667d8
+        with:
+          name: documentation-assistant
+          path: dist/documentation-assistant.zip
+          if-no-files-found: error
+
   release:
     name: Publish rolling release (fedaero-latest)
     # Skip on PRs, and skip if no component was actually built this run
@@ -212,12 +237,14 @@ jobs:
       github.event_name != 'pull_request' &&
       (needs.changes.outputs.handheld-multi-modal == 'true' ||
        needs.changes.outputs.deterministic-threat-detection == 'true' ||
-       needs.changes.outputs.uav-mission-apps == 'true')
+       needs.changes.outputs.uav-mission-apps == 'true' ||
+       needs.changes.outputs.documentation-assistant == 'true')
     needs:
       - changes
       - handheld-multi-modal
       - deterministic-threat-detection
       - uav-mission-apps
+      - documentation-assistant
     runs-on: ubuntu-latest
     permissions:
       # contents: write is required to create/update releases and move the tag.
@@ -244,6 +271,13 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: uav-mission-apps
+          path: assets
+
+      - name: Download documentation-assistant artifact
+        if: needs.changes.outputs.documentation-assistant == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: documentation-assistant
           path: assets
 
       # Sanity-check which zips landed before we touch the release.
@@ -275,6 +309,7 @@ jobs:
       - handheld-multi-modal
       - deterministic-threat-detection
       - uav-mission-apps
+      - documentation-assistant
     runs-on: ubuntu-latest
     permissions:
       # contents: write is required to create the release and tag.
@@ -323,6 +358,12 @@ jobs:
           name: uav-mission-apps
           path: assets
 
+      - name: Download documentation-assistant artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: documentation-assistant
+          path: assets
+
       - name: List downloaded assets
         run: ls -la assets/
 
@@ -333,6 +374,6 @@ jobs:
           GH_TOKEN: ${{ secrets.SIV_USER_TOKEN_GH }}
           GH_REPO: ${{ github.repository }}
         run: |
-          notes=$'Immutable versioned release built from `${{ github.sha }}`\n\nContains:\n- `handheld-multi-modal.zip` — handheld multi-modal operator console\n- `deterministic-threat-detection.zip` — deterministic threat detection app\n- `uav-mission-apps.zip` — UAV Mission Compute SDK + UAV Vision Analytics + UAV Ground Station'
+          notes=$'Immutable versioned release built from `${{ github.sha }}`\n\nContains:\n- `handheld-multi-modal.zip` — handheld multi-modal operator console\n- `deterministic-threat-detection.zip` — deterministic threat detection app\n- `uav-mission-apps.zip` — UAV Mission Compute SDK + UAV Vision Analytics + UAV Ground Station\n- `documentation-assistant.zip` — Handheld User Documentation Assistant'
           gh release create --title "Federal and Aerospace | Edge AI Suites v${{ env.VERSION }}" \
             --notes "$notes" v${{ env.VERSION }} assets/*.zip

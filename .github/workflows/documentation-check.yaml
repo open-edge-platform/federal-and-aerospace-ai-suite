@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       deterministic-threat-detection_changed: ${{ steps.filter.outputs.deterministic-threat-detection }}
+      documentation-assistant_changed: ${{ steps.filter.outputs.documentation-assistant }}
       handheld-multi-modal_changed: ${{ steps.filter.outputs.handheld-multi-modal }}
       uav-mission-compute-sdk_changed: ${{ steps.filter.outputs.uav-mission-compute-sdk }}
       uav-vision-analytics_changed: ${{ steps.filter.outputs.uav-vision-analytics }}
@@ -35,6 +36,8 @@ jobs:
           filters: |
             deterministic-threat-detection:
               - 'deterministic-threat-detection/docs/user-guide/**'
+            documentation-assistant:
+              - 'soldier/applications/documentation-assistant/docs/user-guide/**'
             handheld-multi-modal:
               - 'handheld-multi-modal/docs/user-guide/**'
             uav-mission-compute-sdk:
@@ -50,6 +53,15 @@ jobs:
     uses: ./.github/workflows/docs-reusable-workflow.yaml
     with:
       docs_directory: deterministic-threat-detection
+
+  build-documentation-assistant:
+    permissions:
+      contents: read # needed for actions/checkout
+    needs: filter
+    if: ${{ needs.filter.outputs.documentation-assistant_changed == 'true' }}
+    uses: ./.github/workflows/docs-reusable-workflow.yaml
+    with:
+      docs_directory: soldier/applications/documentation-assistant
 
   build-handheld-multi-modal:
     permissions:

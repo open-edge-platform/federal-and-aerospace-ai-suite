@@ -22,17 +22,19 @@ DTD_SRC      := deterministic-threat-detection
 UAVSDK_SRC   := uav-mission-compute-sdk
 UAVVA_SRC    := uav-vision-analytics
 UAVGS_SRC    := uav-ground-station
+DOCASSIST_SRC := soldier/applications/documentation-assistant
 
 # Output archives.
 HANDHELD_ZIP := $(DIST_DIR)/handheld-multi-modal.zip
 DTD_ZIP      := $(DIST_DIR)/deterministic-threat-detection.zip
 UAV_ZIP      := $(DIST_DIR)/uav-mission-apps.zip
+DOCASSIST_ZIP := $(DIST_DIR)/documentation-assistant.zip
 SOLUTION_ZIP := $(DIST_DIR)/federal-and-aerospace-ai-suite.zip
 
 # --- Public targets ----------------------------------------------------------
 
 .PHONY: all
-all: handheld-multi-modal deterministic-threat-detection uav-mission-apps federal-and-aerospace-ai-suite ## Build every component ZIP
+all: handheld-multi-modal deterministic-threat-detection uav-mission-apps documentation-assistant federal-and-aerospace-ai-suite ## Build every component ZIP
 
 .PHONY: handheld-multi-modal
 handheld-multi-modal: $(HANDHELD_ZIP) ## Build handheld-multi-modal.zip
@@ -42,6 +44,9 @@ deterministic-threat-detection: $(DTD_ZIP) ## Build deterministic-threat-detecti
 
 .PHONY: uav-mission-apps
 uav-mission-apps: $(UAV_ZIP) ## Build uav-mission-apps.zip (uav-mission-compute-sdk + uav-vision-analytics + uav-ground-station)
+
+.PHONY: documentation-assistant
+documentation-assistant: $(DOCASSIST_ZIP) ## Build documentation-assistant.zip (soldier/applications/documentation-assistant)
 
 .PHONY: federal-and-aerospace-ai-suite
 federal-and-aerospace-ai-suite: $(SOLUTION_ZIP) ## Build federal-and-aerospace-ai-suite.zip with the entire solution
@@ -81,6 +86,21 @@ $(UAV_ZIP): $(shell find $(UAVSDK_SRC) $(UAVVA_SRC) $(UAVGS_SRC) -type f 2>/dev/
 	zip -rq "$@" "$(UAVSDK_SRC)" "$(UAVVA_SRC)" "$(UAVGS_SRC)"
 	@echo "Archive ready: $@"
 
+# The documentation assistant lives under soldier/applications/ but is zipped as a
+# top-level documentation-assistant/ folder, like the other apps. Runtime data
+# (models, library, database, reports), .env and local build/test output are excluded.
+DOCASSIST_EXCLUDED := data reports .env ui/node_modules ui/dist ui/test-results backend/.venv .venv
+DOCASSIST_CACHES   := __pycache__ .pytest_cache .ruff_cache
+DOCASSIST_EXCLUDES := $(foreach p,$(DOCASSIST_EXCLUDED),'documentation-assistant/$(p)' 'documentation-assistant/$(p)/*') \
+	$(foreach c,$(DOCASSIST_CACHES),'documentation-assistant/*$(c)/*')
+
+$(DOCASSIST_ZIP): $(shell find $(DOCASSIST_SRC) \( -path '$(DOCASSIST_SRC)/data' -o -path '*/node_modules' \) -prune \
+		-o -type f -print 2>/dev/null)
+	@mkdir -p "$(DIST_DIR)"
+	@rm -f "$@"
+	cd "$(dir $(DOCASSIST_SRC))" && zip -rq "$(abspath $@)" "$(notdir $(DOCASSIST_SRC))" -x $(DOCASSIST_EXCLUDES)
+	@echo "Archive ready: $@"
+
 # --- Full solution ZIP -------------------------------------------------------
 #
 # Bundles the entire federal-and-aerospace-ai-suite tree.
@@ -89,6 +109,8 @@ SOLUTION_STAGE := $(BUILD_DIR)/federal-and-aerospace-ai-suite
 
 $(SOLUTION_ZIP): \
 		$(shell find $(HANDHELD_SRC) $(DTD_SRC) $(UAVSDK_SRC) $(UAVVA_SRC) $(UAVGS_SRC) docs -type f 2>/dev/null) \
+		$(shell find $(DOCASSIST_SRC) \( -path '$(DOCASSIST_SRC)/data' -o -path '*/node_modules' \) -prune \
+			-o -type f -print 2>/dev/null) \
 		README.md
 	@echo ">> Staging federal-and-aerospace-ai-suite (full solution)"
 	@rm -rf "$(SOLUTION_STAGE)"
@@ -103,6 +125,8 @@ $(SOLUTION_ZIP): \
 		--exclude='handheld-multi-modal/docs/application' \
 		--exclude='handheld-multi-modal/.env' \
 		--exclude='handheld-multi-modal/.demo-assets.lock' \
+		$(foreach p,$(DOCASSIST_EXCLUDED),--exclude='/$(DOCASSIST_SRC)/$(p)') \
+		$(foreach c,$(DOCASSIST_CACHES),--exclude='/$(DOCASSIST_SRC)/$(c)' --exclude='/$(DOCASSIST_SRC)/**/$(c)') \
 		./ "$(SOLUTION_STAGE)/federal-and-aerospace-ai-suite/"
 	@mkdir -p "$(DIST_DIR)"
 	@rm -f "$@"

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+fastapi==0.168.0
+starlette==1.10.0
+uvicorn[standard]==0.34.0
+httpx==0.28.1
+PyYAML==6.0.2
+pypdf==7.3.1
+python-multipart==0.0.34
+tokenizers==0.21.0

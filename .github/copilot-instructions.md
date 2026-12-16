@@ -7,9 +7,10 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Repository Overview
 
-This repository contains AI-enabled applications and supporting components for aerospace and defense edge deployments. Component directories are directly under the repository root:
+This repository contains AI-enabled applications and supporting components for aerospace and defense edge deployments. Component directories are under the repository root; the documentation assistant is nested under `soldier/applications/`:
 
 - [handheld-multi-modal/](../handheld-multi-modal/README.md) — Localhost operator console fusing live video analytics, mission documents, alerts, and speech
+- [soldier/applications/documentation-assistant/](../soldier/applications/documentation-assistant/README.md) — Offline maintenance-manual assistant with cited answers on CPU, GPU or NPU (Chat Q&A Core, Metrics Manager)
 - [deterministic-threat-detection/](../deterministic-threat-detection/README.md) — Deterministic, low-latency AI video and sensor processing using Time-Sensitive Networking (preview)
 - [uav-mission-compute-sdk/](../uav-mission-compute-sdk/README.md) — UAV simulation, telemetry, camera streaming, and edge AI infrastructure
 - [uav-vision-analytics/](../uav-vision-analytics/README.md) — UAV object detection with correlated MAVLink telemetry overlays
@@ -18,6 +19,7 @@ This repository contains AI-enabled applications and supporting components for a
 
 When working on a specific component, check for a local `AGENTS.md` file first — it contains authoritative per-component instructions:
 - [handheld-multi-modal/AGENTS.md](../handheld-multi-modal/AGENTS.md)
+- [soldier/applications/documentation-assistant/AGENTS.md](../soldier/applications/documentation-assistant/AGENTS.md)
 
 Read the [root README](../README.md) for suite-level context and the active component's `README.md` for setup and usage details. User guides are under each component's `docs/user-guide/` directory. Paths in workflows and root build commands are relative to this repository, without an additional `federal-and-aerospace-ai-suite/` prefix.
 
@@ -35,6 +37,7 @@ Read the [root README](../README.md) for suite-level context and the active comp
 - **Make** orchestrates packaging and component lifecycle tasks. The [root Makefile](../Makefile) builds component and full-suite ZIP archives into `dist/`; it is not a deployment entry point. Run `make help` in the active component where available.
 - **Docker Compose** (`docker compose`) runs application services. Follow the component's documented Compose files, prerequisites, and `.env` configuration; filenames and deployment targets differ between components.
 - **Handheld deployment:** Follow [AGENTS.md](../handheld-multi-modal/AGENTS.md) for `make up` or `make demo-up`, and `make check` for readiness. Every host port binds to `127.0.0.1`.
+- **Documentation assistant deployment:** Follow [AGENTS.md](../soldier/applications/documentation-assistant/AGENTS.md) for `make prereq` (the only online step), `make check` and `make run`. The UI binds to `127.0.0.1:8090` by default.
 - **UAV deployment:** Follow the [SDK user guide](../uav-mission-compute-sdk/docs/user-guide/get-started.md) and [analytics user guide](../uav-vision-analytics/docs/user-guide/index.md) for the selected camera and telemetry mode.
 - **Python packaging:** Mix of `requirements.txt`, `pyproject.toml` (with setuptools or uv), and `pip`.
 
@@ -43,12 +46,14 @@ Read the [root README](../README.md) for suite-level context and the active comp
 - Follow the active component's documented checks and existing test conventions; do not assume a shared root-level test suite or uniform `tests/unit/` layout.
 - [uav-mission-compute-sdk/pyproject.toml](../uav-mission-compute-sdk/pyproject.toml) contains pytest configuration. Verify that configured test paths and dependencies are available before running tests.
 - [handheld-multi-modal/backend/](../handheld-multi-modal/backend/) contains Backend tests and REST API fuzzing; its Makefile provides `test`, `test-ui`, `test-assets`, `test-fuzz`, and `test-history` targets.
+- [soldier/applications/documentation-assistant/](../soldier/applications/documentation-assistant/) runs Backend pytest and UI vitest with `make test`; the UI also has `npm run format:check`, `npm run typecheck` and Playwright layout tests (`make test-ui-layout`).
 - For pytest tests, use `test_*.py` files, `Test*` classes, and `test_*` functions. Reuse existing fixtures and markers where present, and use environment-based test configuration rather than hardcoding credentials.
 - Run the smallest relevant check after editing. Distinguish static checks from hardware-dependent or running-service validation, and report checks that could not be run.
 
 ## Linting & Formatting
 
-- **Ruff** (lint + format) — configured in [uav-mission-compute-sdk/pyproject.toml](../uav-mission-compute-sdk/pyproject.toml); follow the active component's configuration
+- **Ruff** (lint + format) — configured in [uav-mission-compute-sdk/pyproject.toml](../uav-mission-compute-sdk/pyproject.toml) and [soldier/applications/documentation-assistant/pyproject.toml](../soldier/applications/documentation-assistant/pyproject.toml); follow the active component's configuration
+- **Prettier** — configured in [soldier/applications/documentation-assistant/ui/](../soldier/applications/documentation-assistant/ui/.prettierrc.json) for the TypeScript UI
 - **ShellCheck** — for all `.sh` files
 - **Bandit** — Python security static analysis
 - Preserve existing formatting and validate structured files with appropriate YAML or JSON parsers. Avoid unrelated formatting changes.
