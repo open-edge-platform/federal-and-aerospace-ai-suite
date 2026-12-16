@@ -36,6 +36,7 @@ CAMERAS = [dict(stream_id='cam1', display_name='Camera 1', enabled=True, origin=
            dict(stream_id='cam9', display_name='Roof', enabled=True, origin='operator', running=True,
                 source={'kind': 'pull', 'url': 'rtsp://192.168.1.9/s'}, feed={'ok': True, 'reason': None})]
 CAMERA_REQUESTS = []
+PERF_MARKS = []
 
 
 def camera_view(**extra):
@@ -205,6 +206,10 @@ class Fixture(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == '/api/cameras':
             return self._camera_mutation()
+        if self.path == '/api/performance/marks':
+            length = int(self.headers.get('content-length', '0'))
+            PERF_MARKS.append(json.loads(self.rfile.read(length) or b'null'))
+            return self._json({'recorded': PERF_MARKS[-1].get('outcome')})
         if self.path == '/api/rules' or self.path.endswith('/speak'):
             return self._rule_mutation()
         if self.path.startswith('/api/speech/'):
@@ -814,6 +819,12 @@ def main():
                 main.click(); await new Promise(r=>setTimeout(r,80));
                 if (state.selected !== "cam2" || !$('tracks-panel').classList.contains('alert-view')) return "alert main did not view incident";
                 exitAlertView(false);
+                if (meta.textContent.includes("raised in")) return "raised in shown without a time to alert";
+                // The row says how soon the alert was raised, not only on hover.
+                state.incidents = [{...state.incidents[0], latency: {detected_at: 0, time_to_alert: .173, seconds: {matched: .2}}}]; renderAlerts();
+                const raisedMeta = $("alert-list").querySelector(".incident-meta").textContent;
+                state.incidents = [{...state.incidents[0], latency: undefined}]; renderAlerts();
+                if (!raisedMeta.includes(" · raised in 173 ms")) return "alert row time to alert: " + raisedMeta;
                 let releaseReject;
                 const realRefreshIncidents = refreshIncidents; refreshIncidents = async () => {};
                 const pending = alertAction("Remove", () => new Promise((_, reject) => { releaseReject = reject; }), () => { state.incidents = []; });
@@ -869,6 +880,158 @@ def main():
                 state.whep = {pc:{getStats: async () => reports}}; startLatency(state.whep); await new Promise(r=>setTimeout(r,1100));
                 if (!$('latency-badge').textContent.includes('receiver est.')) return "latency badge missing";
                 stopLatency(); state.whep = null;
+                const perfShown = (id) => getComputedStyle($(id)).display !== 'none';
+                const perfSelected = state.selected; state.selected = 'cam1';
+                const hh = (p50, p95, count, status, unit) => ({last: p50, p50, p95, count, status: status || 'info', unit, source: 'handheld'});
+                const hhServices = (chat, asr, tts) => ({chat: {first_words: chat}, asr: {request_seconds: asr[0], rtfx: asr[1]}, tts: {request_seconds: tts[0], rtf: tts[1]}});
+                const hhFull = () => hhServices(hh(.8, 1.2, 12, 'info', 's'), [hh(.5, .9, 12, 'info', 's'), hh(4.2, 5, 12, 'info', 'x')], [hh(.4, .6, 12, 'info', 's'), hh(.3, .4, 12, 'info', 'ratio')]);
+                state.performance = {version:1, window_seconds:300, kpis:{
+                  time_to_alert:{p50:.25, p95:.35, count:12, status:'info', unit:'s'},
+                  spoken_answer:{p50:2.1, p95:null, count:2, status:'info', unit:'s', stages:{}, acknowledged_p50:null, untimed:1},
+                  cameras:{live:2, total:3},
+                  answer_speed:{p50:9.5, p95:11, count:6, status:'info', unit:'words/s', approximate:true},
+                  memory:{last:41, now:41, peak:52, count:30, unit:'%', status:'info'},
+                  services: hhFull()},
+                  cameras:{cam1:{health:'live', processed_fps:29.8}, cam2:{health:'live', processed_fps:22.5}, cam3:{health:'offline', processed_fps:null}}};
+                renderPerformance();
+                if ($('latency-badge').textContent !== '30 fps' || !$('latency-badge').classList.contains('show')) return "camera badge: " + $('latency-badge').textContent;
+                state.telemetry = {metrics: [], services: undefined};
+                setTelemetryView('performance');
+                const perfTiles = [...$('kpi-grid').children].map(tile => tile.textContent.replaceAll('\u2060', ''));
+                if (!perfShown('performance-view') || perfShown('telemetry-grid') || perfTiles.length !== 5) return "performance view not shown";
+                // Headline is the typical value; nothing is judged against a target.
+                if (!perfTiles[0].includes('250 ms') || !perfTiles[0].includes('Typical of 12 alerts · last 5 min') || perfTiles[0].includes('350 ms')) return "time to alert tile: " + perfTiles[0];
+                // A value shows from the first sample; the 95% line waits for enough samples.
+                if (!perfTiles[1].includes('2.1 s') || !perfTiles[1].includes('Typical of 2 answers · last 5 min') || /not enough/i.test(perfTiles.join(' '))) return "first samples not shown: " + perfTiles[1];
+                if (perfTiles[2] !== 'Cameras2 of 3 liveSlowest 23 fps' || /skipped|detect|smooth/i.test(perfTiles[2])) return "camera tile: " + perfTiles[2];
+                // Many cameras still fit: one count and the slowest rate; the table lists each.
+                const fewCameras = state.performance;
+                const manyCameras = Object.fromEntries(Array.from({length: 12}, (_, i) => ['cam' + (i + 1), {health: 'live', processed_fps: 20 + i}]));
+                state.performance = {...fewCameras, kpis: {...fewCameras.kpis, cameras: {live: 12, total: 12}}, cameras: manyCameras}; renderPerformance();
+                const manyTile = $('kpi-grid').children[2].textContent, manyRows = $('camera-performance').tBodies[0].rows.length;
+                const manyClipped = [...$('kpi-grid').children[2].children].some(part => part.scrollWidth > part.clientWidth + 1);
+                state.performance = fewCameras; renderPerformance();
+                if (manyTile !== 'Cameras12 of 12 liveSlowest 20 fps' || manyRows !== 12 || manyClipped) return "12 cameras: " + manyTile + " / " + manyRows + " rows";
+                if (!perfTiles[3].includes('~9.5 words/s') || !perfTiles[3].includes('Typical · last 5 min · words, not tokens') || perfTiles[3].includes('First words')) return "speed tile: " + perfTiles[3];
+                if (!perfTiles[4].includes('52%') || !perfTiles[4].includes('Peak · last 5 min · now 41% of host RAM')) return "memory tile: " + perfTiles[4];
+                // When the latest poll has no reading, the tile says last known, not now.
+                state.performance.kpis.memory.now = null; renderPerformance();
+                const memoryTile = $('kpi-grid').children[4].textContent;
+                state.performance.kpis.memory.now = 41; renderPerformance();
+                if (!memoryTile.includes('last known 41%') || memoryTile.includes('now 41')) return "memory tile without a current reading: " + memoryTile;
+                if (perfTiles.some(text => /✓|!|target/i.test(text)) || $('kpi-grid').querySelector('.kpi-status')) return "KPI tile judges a value: " + perfTiles;
+                if ([...$('kpi-grid').children].some(tile => getComputedStyle(tile).borderLeftWidth !== '1px')) return "KPI tile has an accent border";
+                if ([...$('kpi-grid').querySelectorAll('strong')].some(value => value.scrollWidth > value.clientWidth + 1)) return "KPI value clipped: " + [...$('kpi-grid').querySelectorAll('strong')].map(v => v.textContent);
+                if (perfShown('expand-telemetry') || perfShown('telemetry-status')) return "resource-only header controls shown on Performance";
+                const kpiNodes = [...$('kpi-grid').children];
+                kpiNodes[0].focus(); renderPerformance();
+                if ([...$('kpi-grid').children].some((tile, i) => tile !== kpiNodes[i]) || document.activeElement !== kpiNodes[0]) return "KPI refresh rebuilt tiles or dropped focus";
+                $('kpi-grid').children[0].click();
+                if (!$('kpi-explain').textContent.includes('95% at or below 350 ms')) return "95% not in the explanation: " + $('kpi-explain').textContent;
+                const explainNode = $('kpi-explain').firstChild; renderPerformance();
+                if ($('kpi-explain').firstChild !== explainNode) return "explanation rewritten on refresh (re-announced)";
+                $('kpi-grid').children[1].click();
+                if ($('kpi-explain').hidden || !$('kpi-explain').textContent.includes('first sound of the answer') || !$('kpi-explain').textContent.includes('1 not timed') || $('kpi-explain').textContent.includes('95%') || $('kpi-grid').children[1].getAttribute('aria-pressed') !== 'true') return "tap tile explanation: " + $('kpi-explain').textContent;
+                $('kpi-grid').children[1].click();
+                if (!$('kpi-explain').hidden) return "tile explanation not closed";
+                if ([...$('kpi-grid').children, $('view-resources'), $('view-performance')].some(el => el.getBoundingClientRect().height < 44)) return "performance touch target under 44px";
+                const camRows = [...$('camera-performance').tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent).join('|'));
+                if (camRows.join(',') !== 'Camera 1|Live|30,Camera 2|Live|23,Camera 3|Offline|—' || $('camera-performance').tBodies[0].rows[2].dataset.health !== 'offline') return "camera table: " + camRows;
+                const camRow = $('camera-performance').tBodies[0].rows[0]; renderPerformance();
+                if ($('camera-performance').tBodies[0].rows[0] !== camRow) return "unchanged camera table rebuilt on refresh";
+                if (!$('perf-note').textContent.includes('typical is the middle value') || $('perf-note').textContent.includes('95th')) return "performance note: " + $('perf-note').textContent;
+                // Service tiles: the headline is always the Handheld value.
+                const svcTiles = () => [...$('service-grid').children];
+                const svcText = () => svcTiles().map(tile => tile.textContent);
+                const svcSaved = state.telemetry;
+                const hhSaved = state.performance;
+                const hhShow = (services) => { state.performance = {...hhSaved, kpis: {...hhSaved.kpis, services}}; renderPerformance(); };
+                const svcJudged = () => svcTiles().some(tile => /✓|!|target/i.test(tile.textContent) || getComputedStyle(tile).borderLeftWidth !== '1px');
+                const svcNodes = svcTiles(), svcDetails = svcNodes.map(tile => tile.querySelector('details')), svcStrong = svcNodes.map(tile => tile.querySelector('strong'));
+                svcDetails.forEach(d => { d.open = true; });
+                const base = svcText();
+                if (svcTiles().length !== 3) return "service tiles: " + base;
+                if (!base[0].includes('First words in 800 ms') || !base[0].includes('TTFT') || !base[0].includes('Typical 800 ms · 95% at or below 1.2 s') || !base[0].includes('Measured by the Handheld (last 5 min, 12 requests), including time waiting in the service queue') || !base[0].includes('More detail after the Chat Q&A update')) return "chat tile: " + base[0];
+                if (!base[1].includes('Transcribed in 500 ms') || !base[1].includes('Typical 500 ms · 95% at or below 900 ms') || !base[1].includes('Takes 0.24 s per second of speech (RTFx 4.2)') || !base[1].includes('More detail after the Audio Analyzer update')) return "asr tile: " + base[1];
+                if (!base[2].includes('Voice ready in 400 ms') || !base[2].includes('TTFA') || !base[2].includes('Typical 400 ms · 95% at or below 600 ms') || !base[2].includes('Takes 0.30 s per second of speech (RTF)') || !base[2].includes('More detail after the Text To Speech update')) return "tts tile: " + base[2];
+                if (base.some(text => /not available|error rate|in flight/i.test(text)) || svcJudged()) return "details list absent values or judge: " + base;
+                const svcM = (value, unit, st, extra) => Object.assign({value, unit, state: st || 'ok', p50: null, p95: null, count: null}, extra || {});
+                const svcMiss = () => svcM(null, '', 'missing');
+                state.telemetry = {metrics: [], services: {
+                  chat: {state: 'ok', metrics: {ttft_seconds: svcM(.7, 's', 'ok', {p50: .6, p95: 1.2, count: 40}), queue_wait_seconds: svcM(.3, 's'),
+                    decode_tokens_per_second: svcM(21.4, 'tokens/s', 'ok', {p50: 50, count: 2}), request_seconds: svcMiss(), error_rate_percent: svcM(0, '%'), in_flight: svcM(1, 'requests')}},
+                  asr: {state: 'ok', metrics: {rtfx: svcM(2, 'x'), model_seconds: svcMiss(), audio_seconds: svcMiss(), error_rate_percent: svcM(0, '%'), in_flight: svcM(0, 'requests')}},
+                  tts: {state: 'ok', metrics: {rtf: svcM(.3, 'ratio', 'stale'), time_to_first_audio_seconds: svcM(.5, 's'), request_seconds: svcMiss(), error_rate_percent: svcM(2.5, '%'), in_flight: svcM(0, 'requests')}}}};
+                renderPerformance();
+                const rep = svcText();
+                // Service values add a Details line; the headline does not move.
+                if (rep.some((text, i) => svcStrong[i].textContent !== svcTiles()[i].querySelector('strong').textContent) || !rep[0].includes('First words in 800 ms')) return "headline changed when service series appeared: " + rep;
+                if (!rep[0].includes('Reported by Chat Q&A (mean since it started): model first token 700 ms, queue wait 300 ms, errors 0.0%') || rep[0].includes('More detail after')) return "chat reported line: " + rep[0];
+                if (!rep[1].includes('Transcribed in 500 ms') || !rep[1].includes('Reported by Audio Analyzer (mean since it started): model-only speed 2.0x, errors 0.0%')) return "asr reported line: " + rep[1];
+                if (!rep[2].includes('Voice ready in 400 ms') || !rep[2].includes('Reported by Text To Speech (mean since it started): model time to first audio 500 ms, RTF ◷ 0.30, errors 2.5%')) return "tts reported line: " + rep[2];
+                if (rep.some(text => /not available|in flight/i.test(text)) || svcJudged()) return "reported details list absent values or judge: " + rep;
+                const speedTile = $('kpi-grid').children[3].textContent.replaceAll('\u2060', '');
+                if (!speedTile.includes('21.4 tokens/s') || speedTile.includes('50') || !speedTile.includes('Mean · reported by Chat Q&A since it started') || speedTile.includes('words/s')) return "exact tokens/s should replace words/s: " + speedTile;
+                state.telemetry.services.chat.metrics.decode_tokens_per_second = svcM(21.4, 'tokens/s', 'stale'); renderPerformance();
+                if (!$('kpi-grid').children[3].textContent.replaceAll('\u2060', '').includes('◷ 21.4 tokens/s')) return "stale tokens/s not marked: " + $('kpi-grid').children[3].textContent;
+                state.telemetry.services.chat.metrics.decode_tokens_per_second = svcM(21.4, 'tokens/s', 'ok', {count: 0}); renderPerformance();
+                if (!$('kpi-grid').children[3].textContent.replaceAll('\u2060', '').includes('~9.5 words/s')) return "zero service requests replaced words/s: " + $('kpi-grid').children[3].textContent;
+                state.telemetry.services.chat.metrics.decode_tokens_per_second = svcM(21.4, 'tokens/s'); renderPerformance();
+                if (svcTiles().some((tile, i) => tile !== svcNodes[i] || tile.querySelector('details') !== svcDetails[i] || !svcDetails[i].open)) return "service refresh rebuilt tiles or closed Details";
+                const svcSummary = svcTiles()[0].querySelector('summary');
+                svcSummary.focus(); renderServices();
+                if (document.activeElement !== svcSummary) return "service refresh dropped focus on Details";
+                if (getComputedStyle(svcSummary, '::before').content === 'none') return "Details has no disclosure marker";
+                if ($('performance-view').scrollWidth > $('performance-view').clientWidth) return "performance view scrolls sideways";
+                if ($('kpi-grid').children.length !== 5) return "service tiles leaked into KPI grid";
+                // The first requests already show a value; only the 95% line waits.
+                hhShow(hhServices(hh(.8, null, 1, 'info', 's'), [hh(null, null, 0, 'no_data', 's'), hh(null, null, 0, 'no_data', 'x')], [hh(.4, null, 4, 'info', 's'), hh(.3, null, 4, 'info', 'ratio')]));
+                const hhFew = svcText();
+                if (!hhFew[0].includes('First words in 800 ms') || !hhFew[2].includes('Voice ready in 400 ms') || hhFew.some(text => /95%|not enough/i.test(text))) return "first requests not shown: " + hhFew;
+                if (!hhFew[1].includes('Not available yet') || hhFew[1].includes('Measured by the Handheld')) return "no requests must read Not available yet: " + hhFew[1];
+                hhShow(hhServices(hh(.8, null, 1, 'info', 's'), [hh(5, null, 1, 'info', 's'), hh(.47, null, 1, 'info', 'x')], [hh(.4, null, 1, 'info', 's'), hh(.3, null, 1, 'info', 'ratio')]));
+                if (!svcText()[1].includes('Transcribed in 5.0 s') || !svcText()[1].includes('Takes 2.13 s per second of speech (RTFx 0.5)') || /faster|slower/.test(svcText()[1])) return "slow transcription: " + svcText()[1];
+                if (!hhFew[0].includes('(last 5 min, 1 request)') || svcJudged()) return "first request details: " + hhFew[0];
+                // No performance snapshot yet.
+                hhShow(undefined);
+                if (svcText().some(text => !text.includes('Not available yet') || text.includes('Measured by the Handheld'))) return "snapshot without services must say Not available yet: " + svcText();
+                state.performance = hhSaved; state.telemetry = svcSaved;
+                if ($('kpi-grid').children.length !== 5) return "handheld tiles leaked into KPI grid";
+                setTelemetryView('resources');
+                if (perfShown('performance-view') || !perfShown('telemetry-grid')) return "resources view not restored";
+                // Performance hides Reduce, so an expanded Resources chart collapses first.
+                setResourcesExpanded(true); setTelemetryView('performance');
+                if ($('workspace').classList.contains('resources-expanded') || $('video-panel').inert) return "Performance left Resources expanded";
+                setTelemetryView('resources');
+                if (perfSeconds(0.9996) !== '1.0 s' || perfSeconds(0.25) !== '250 ms') return "perfSeconds near 1 s: " + perfSeconds(0.9996);
+                // A preloaded "Checking." cue keeps its flag, so it is not timed as the answer.
+                queueNext({id: 'cue-test', kind: 'answer', text: 'Checking.', ack: true, audio_base64: ''});
+                const cueKept = state.nextUp?.ack === true; state.nextUp = null;
+                if (!cueKept) return "preloaded cue lost its ack flag";
+                const perfNow = performance.now();
+                const perfTiming = newAnswerTiming(true, {start: perfNow - 2000, heard: perfNow - 1400, ready: true});
+                perfTiming.audio = true; perfTiming.firstText = perfNow - 600;
+                noteAnswerPlayback({kind:'answer', ack:true}, 'playing');
+                if (perfTiming.done || perfTiming.ack == null) return "acknowledgement ended the timing";
+                noteAnswerPlayback({kind:'answer'}, 'playing');
+                const perfFooter = $('answer-timing').textContent;
+                if (!perfTiming.done || $('answer-timing').hidden || !perfFooter.includes('Answered aloud in 2.0 s') || /target|✓|!/.test(perfFooter) || !perfFooter.includes('Think 800 ms')) return "answer footer: " + perfFooter;
+                // Cached answer audio can start before the first text arrives.
+                const earlyTiming = newAnswerTiming(true, {start: perfNow - 2000});
+                noteAnswerPlayback({kind:'answer'}, 'playing');
+                if (earlyTiming.done || earlyTiming.early == null) return "audio before text was dropped or ended the timing";
+                // The first sound ends the turn even though its text arrives later.
+                earlyTiming.early = earlyTiming.start + 1000; noteAnswerText(earlyTiming);
+                if (!earlyTiming.done || earlyTiming.outcome !== 'spoken' || earlyTiming.total !== 1000 || earlyTiming.stages.speak !== 0) return "audio before text not timed to its first sound: " + earlyTiming.total;
+                const savedAudio = state.audioOn; state.audioOn = false;
+                const offTiming = newAnswerTiming(true, {start: perfNow - 2000});
+                state.audioOn = true; offTiming.firstText = perfNow - 500;
+                noteAnswerPlayback({kind:'answer'}, 'playing');
+                if (offTiming.done) return "turn started with Audio off was timed";
+                state.audioOn = savedAudio;
+                const perfTyped = newAnswerTiming(false, {start: perfNow - 1200}); perfTyped.firstText = perfNow; renderAnswerTiming();
+                if ($('answer-timing').textContent !== 'First words in 1.2 s') return "typed footer: " + $('answer-timing').textContent;
+                state.answerTiming = null; renderAnswerTiming(); state.performance = null; state.selected = perfSelected; renderPerformance();
                 if ($('cameras').scrollWidth <= $('cameras').clientWidth || !$('cameras').hasAttribute('data-overflow') || getComputedStyle($('cameras')).boxShadow !== 'none') return "camera tab overflow has no neutral scroll affordance";
                 renderConnectionState(true); $('connection').textContent = 'Connection lost · retrying'; $('connection').className = 'lost';
                 if (!$('tracks-panel').classList.contains('stale') || !$('connection').textContent.includes('Connection lost')) return "connection lost state missing";
@@ -878,6 +1041,13 @@ def main():
               })()`).then(done).catch(e=>done(String(e)));
             ''')
             assert new_ui is True, new_ui
+            for _ in range(50):
+                if len(PERF_MARKS) >= 2: break
+                time.sleep(.05)
+            # The second mark is the turn whose audio started before its text.
+            assert len(PERF_MARKS) == 2 and PERF_MARKS[1]['outcome'] == 'spoken' and 'spoken_answer_ms' in PERF_MARKS[1], PERF_MARKS
+            assert PERF_MARKS[0]['outcome'] == 'spoken' and set(PERF_MARKS[0]['stages']) == {'hear', 'think', 'speak'} \
+                and 1990 <= PERF_MARKS[0]['spoken_answer_ms'] <= 2500 and PERF_MARKS[0]['stages']['think'] == 800 and 'ack_ms' in PERF_MARKS[0], PERF_MARKS
             result = async_js('''const done = arguments[arguments.length - 1];
               window.eval(`(async () => {
                 if (state.filter.mode !== "current" || $("track-mode").value !== "current") return "wrong default view";
@@ -1672,7 +1842,7 @@ def main():
               window.eval(`(async()=>{
                 const original={postApi,submitAssistant,fetch:window.fetch,AudioContext:window.AudioContext,
                   getUserMedia:navigator.mediaDevices.getUserMedia};
-                let stops=0,closed=0,submitted=null,held=[],uploaded=false,cancels=0,stall=false;
+                let stops=0,closed=0,submitted=null,held=[],uploaded=false,cancels=0,stall=false,heardText='How many people?';
                 const assert=(ok,message)=>{if(!ok)throw Error(message);};
                 const node=()=>({connect(){},disconnect(){}});
                 class Context {
@@ -1695,7 +1865,7 @@ def main():
                     if(stall) return new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError'))));
                     const bytes=await options.body.arrayBuffer(), view=new DataView(bytes);
                     assert(view.getUint32(24,true)===16000 && view.getUint16(22,true)===1,'not mono 16k WAV');
-                    uploaded=true;return new Response(JSON.stringify({data:{text:'How many people?'}}),{status:200});
+                    uploaded=true;return new Response(JSON.stringify({data:{text:heardText}}),{status:200});
                   };
                   state.assistantBusy=false; $('search-camera').value='cam2'; $('assistant-mode').value='auto';
                   $('voice-talk').click();
@@ -1727,6 +1897,11 @@ def main():
                   while(!voice.turn?.processor) await new Promise(resolve=>setTimeout(resolve,0));
                   await endVoice();
                   assert(held.at(-1)==='false' && cancels===1,'silent release held answer speech');
+                  heardText='  '; $('voice-talk').click();
+                  while(!voice.turn?.processor) await new Promise(resolve=>setTimeout(resolve,0));
+                  voice.turn.processor.onaudioprocess({inputBuffer:{getChannelData:()=>new Float32Array(4800).fill(.2)}});
+                  await endVoice();
+                  assert(state.answerTiming?.done && state.answerTiming.outcome==='failed','blank transcript left the voice timing pending');
                   return true;
                 } finally {
                   cancelVoice();postApi=original.postApi;submitAssistant=original.submitAssistant;
@@ -1897,6 +2072,23 @@ def main():
                 shot('camera-grid-pager.png')
                 js('return window.eval(' + json.dumps('selectCamera("cam1"); state.evidenceView="compact"; renderTracks(true);') + ')')
                 shot('compact-evidence.png')
+                js('return window.eval(' + json.dumps('''(() => {
+                  state.performance = {version:1, window_seconds:300, kpis:{
+                    time_to_alert:{p50:.25, p95:.35, count:12, status:"info"},
+                    spoken_answer:{p50:2.4, p95:2.8, count:14, status:"info", stages:{hear:.3, think:.4, speak:.14}, acknowledged_p50:.8, untimed:1},
+                    cameras:{live:3, total:3},
+                    answer_speed:{p50:9.5, count:6, status:"info"},
+                    memory:{last:41, peak:52, count:30, status:"info"},
+                    services:{chat:{first_words:{p50:1.2, p95:2.1, count:18, status:"info"}},
+                      asr:{request_seconds:{p50:.9, p95:1.3, count:14, status:"info"}, rtfx:{p50:2, p95:3, count:14, status:"info"}},
+                      tts:{request_seconds:{p50:.4, p95:.7, count:20, status:"info"}, rtf:{p50:.3, p95:.4, count:20, status:"info"}}}},
+                    cameras:{cam1:{health:"live", processed_fps:29.8}, cam2:{health:"live", processed_fps:22.5},
+                             cam4:{health:"live", processed_fps:30}}};
+                  selectCamera("cam1"); state.kpiOpen = "voice"; setTelemetryView("performance");
+                })()''') + ')')
+                time.sleep(0.3)
+                shot('performance.png')
+                js('return window.eval(' + json.dumps('state.kpiOpen = null; setTelemetryView("resources"); state.performance = null; renderPerformance();') + ')')
                 async_js('''const done = arguments[arguments.length - 1]; window.eval(`(async () => { await openDrawer(visibleTracks()[0]); return true; })()`).then(done).catch(e => done(String(e)));''')
                 shot('drawer.png')
                 js('return window.eval(' + json.dumps('localStorage.setItem("operator.lastActive", String(Date.now()-360000)); state.awayChecked=false; state.incidents[0].opened_utc=new Date().toISOString(); showAwaySummary();') + ')')

@@ -40,6 +40,7 @@ alerted object that is on camera now. On a handheld, run the browser in full scr
   - [How Rules Match](#how-rules-match)
   - [Drawing a Zone](#drawing-a-zone)
 - [Resources](#resources)
+  - [Performance](#performance)
 - [Voice Questions and Spoken Answers](#voice-questions-and-spoken-answers)
   - [Listening](#listening)
   - [Spoken Answers](#spoken-answers)
@@ -366,6 +367,58 @@ vehicles move, because an object counts by where its feet or wheels touch the gr
    do not add them together or treat them as wall power.
 3. **Expand** - show a larger chart.
 4. **Details** - show the raw readings.
+5. **Resources | Performance** - switch to the [Performance](#performance) view.
+
+### Performance
+
+![Performance](../_assets/guide-performance.jpg)
+
+The Performance view describes what the console measured over the last 5 minutes. It does not
+grade the values against targets.
+
+1. **Resources | Performance** - switch between the two views.
+2. **Tiles** - one number per question an operator asks about speed:
+   - **Time to alert** - how quickly an alert is raised after an object is first detected.
+   - **Spoken answer** - from sending your spoken question (tapping **Send question**, or
+     auto-send after a pause) to the first sound of the answer. The pause before auto-send is
+     not counted. Only voice questions asked with **Audio on** are counted.
+   - **Cameras** - how many cameras are live, such as **3 of 4 live**, and the slowest
+     camera's frame rate (frames its pipeline processed per second over the last 5 seconds).
+     **Cameras** below lists every camera.
+   - **Answer speed** - approximate words per second while the answer is written (**~**
+     means approximate). It shows Chat Q&A's mean tokens per second once Chat Q&A reports them.
+   - **Peak memory** - the highest host memory use, sampled every second, with the current
+     reading. If the latest reading is unavailable, it shows the **last known** value instead.
+
+   The line under each value says what the number is and over which time, for example
+   **Typical of 12 alerts · last 5 min** or **Peak · last 5 min**.
+   Typical is the middle value: half of the measurements are at or below it. A value appears
+   after the first measurement. Until then the value reads **—**, and the line below it says
+   what to do (for example **Ask by voice with Audio on**).
+3. **Explanation** - tap a tile to see what it measures, the value that 95% of measurements
+   are at or below (once there are 20), and, for **Spoken answer**, the typical time of each stage. Tap the tile
+   again to hide it.
+4. **Services** - one tile each for Chat Q&A, Audio Analyzer (speech to text), and Text To
+   Speech: how soon the first words appear, how soon your recording is transcribed, and how
+   soon a spoken answer is ready. **Details** adds how long each second of speech takes, for
+   transcription and for speaking. The console measures these itself, so
+   they include any time spent waiting for the service. A tile reads **Not available yet**
+   until the console has timed a request.
+   Open **Details** for the typical and 95% values and, once a service reports its own
+   measurements, a **Reported by** line with their mean since that service started.
+5. **Cameras** - frames per second each camera's pipeline processed over the last 5 seconds.
+   **Status** reads **Live**, **Measuring**, or **Offline** (no frames for over 5 seconds).
+
+The same measurements appear where you are already looking:
+
+- **Video badge** - frames per second for the selected camera, such as **24 fps**.
+- **Under the answer** - after a spoken answer, **Answered aloud in 2.4 s** shows the time to
+  the first sound; open it to see the hearing, thinking, and speaking stages. Typed
+  questions show **First words in 640 ms**.
+- **Alert row** - for alerts raised as soon as an object appears, the row ends with the time
+  to alert, such as **raised in 173 ms**. Rules that wait (dwell) or a later zone entry do not
+  show it. The **⏱** chip under the image shows when the last part of the alert (screen,
+  voice, or image) arrived; hover or focus it for each part.
 
 ## Voice Questions and Spoken Answers
 

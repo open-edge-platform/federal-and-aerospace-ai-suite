@@ -363,6 +363,48 @@ SPDX-License-Identifier: Apache-2.0
     border-left-color: var(--line); background: transparent; color: var(--muted); font-weight: 600; }
   #container-view button.service-card:hover { color: var(--text); border-color: var(--accent); }
   #workspace:not(.resources-expanded) #container-view { overflow: hidden; }
+  /* Centered: in a flex row the heading icon's vertical-align does not apply. */
+  .view-switch { display: flex; align-items: center; gap: 2px; }
+  .view-switch button { font: inherit; min-height: 44px; padding: 6px 12px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+  .view-switch button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: var(--selected); }
+  #performance-view { display: none; grid-row: 2 / 4; min-height: 0; overflow: auto; padding: 8px 10px; }
+  #telemetry.performance-mode #performance-view { display: block; }
+  #telemetry.performance-mode #telemetry-grid, #telemetry.performance-mode #trend,
+  #telemetry.performance-mode #diagnostics, #telemetry.performance-mode #toggle-diagnostics,
+  #telemetry.performance-mode #expand-telemetry, #telemetry.performance-mode #telemetry-status { display: none; }
+  #kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+  .kpi { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; min-height: 44px; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .kpi span, .kpi strong, .kpi small { display: block; }
+  .kpi span { color: var(--muted); font-size: 12px; }
+  .kpi strong { font-size: clamp(15px, 1.35vw, 20px); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kpi small { font-size: 12px; line-height: 1.3; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .kpi[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); }
+  #kpi-explain { margin: 6px 0 0; font-size: 13px; }
+  #service-heading { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  #service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 6px; }
+  .svc { min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .svc > span, .svc > strong, .svc > small { display: block; }
+  .svc > span { color: var(--muted); font-size: 12px; }
+  .svc > strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .svc > small, .svc li { font-size: 12px; line-height: 1.3; color: var(--muted); }
+  .svc summary { cursor: pointer; display: flex; align-items: center; min-height: 44px; font-size: 12px; color: var(--muted); }
+  .svc summary::before { content: "▸"; display: inline-block; width: 1.2em; }
+  .svc details[open] > summary::before { content: "▾"; }
+  .svc ul { margin: 0 0 4px; padding-left: 16px; }
+  #camera-performance { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  #camera-performance th, #camera-performance td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--line); }
+  #camera-performance th { color: var(--muted); font-weight: 600; }
+  #camera-performance tr[data-health="offline"] td { color: var(--warn); }
+  #perf-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  #answer-timing { padding: 0 0 6px; font-size: 12px; color: var(--muted); }
+  #answer-timing summary { cursor: pointer; display: flex; align-items: center; min-height: 44px; }
+  .stage-bar { display: flex; height: 8px; margin: 4px 0; border-radius: 4px; overflow: hidden; background: var(--line); }
+  .stage-bar i { display: block; min-width: 2px; }
+  [data-stage="hear"] { --stage: var(--accent); }
+  [data-stage="think"] { --stage: #c7a6ff; } [data-stage="speak"] { --stage: var(--good); }
+  .stage-bar i { background: var(--stage); }
+  .stage-legend span { margin-right: 10px; white-space: nowrap; }
+  .stage-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: var(--stage); }
   #chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
   .legend-item { display: inline-flex; align-items: center; gap: 5px; }
   .swatch { width: 16px; border-top: 3px solid; }
@@ -819,7 +861,7 @@ SPDX-License-Identifier: Apache-2.0
     <div id="lower">
       <section id="telemetry" class="panel" aria-labelledby="telemetry-heading">
         <div class="panel-head">
-          <h2 id="telemetry-heading">Resources</h2>
+          <h2 id="telemetry-heading" class="view-switch"><button id="view-resources" type="button" aria-pressed="true">Resources</button><button id="view-performance" type="button" aria-pressed="false" aria-controls="performance-view">Performance</button></h2>
           <small id="telemetry-status">Waiting</small>
           <button id="toggle-diagnostics" class="quiet-button" aria-expanded="false" aria-controls="diagnostics">Details</button>
           <button id="expand-telemetry" class="quiet-button" aria-pressed="false" aria-label="Expand resource chart">Expand</button>
@@ -832,6 +874,17 @@ SPDX-License-Identifier: Apache-2.0
           <div id="chart-note"></div>
         </div>
         <div id="diagnostics" aria-label="Resource details" hidden></div>
+        <div id="performance-view" aria-label="Performance, last 5 minutes">
+          <div id="kpi-grid"></div>
+          <p id="kpi-explain" role="status" hidden></p>
+          <h3 id="service-heading">Services</h3>
+          <div id="service-grid" aria-labelledby="service-heading"></div>
+          <table id="camera-performance" hidden>
+            <thead><tr><th scope="col">Camera</th><th scope="col">Status</th><th scope="col">Frames/s</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p id="perf-note">Waiting for measurements…</p>
+        </div>
       </section>
     </div>
 
@@ -936,6 +989,7 @@ SPDX-License-Identifier: Apache-2.0
               <div id="assistant-answer" role="status">Ask about this application, your mission, or recorded objects. Try “What can you do?”</div>
               <div id="assistant-progress" role="status"></div>
               <div id="assistant-speech-line" role="status"></div>
+              <div id="answer-timing" role="status" hidden></div>
               <button id="replay-answer" class="quiet-button" type="button" hidden>Replay answer</button>
               <div id="answer-actions" aria-label="Follow-up actions"></div>
               <div id="assistant-scope"></div>
@@ -981,6 +1035,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   streams: [], selected: null, current: {}, recent: {}, alerts: [], incidents: [], announced: null,
   telemetry: null, history: new Map(), whep: null, events: null,
+  performance: null, telemetryView: "resources", kpiOpen: null, answerTiming: null, videoDelayText: null,
   whepSerial: 0, whepFailures: 0, whepLeaving: false,
   filter: {mode: "current", classLabel: "", hasImage: false},
   // History paging: page 0 is the live list; older pages are fetched snapshots.
@@ -1508,10 +1563,9 @@ async function detachWhep() {
   clearTimeout(previous.retryTimer);
   await releaseWhep(previous);
 }
-function stopLatency() { clearInterval(state.latencyTimer); state.latencyTimer = null; $("latency-badge").classList.remove("show"); }
+function stopLatency() { clearInterval(state.latencyTimer); state.latencyTimer = null; state.videoDelayText = null; renderVideoBadge(); }
 function startLatency(current) {
   stopLatency();
-  const badge = $("latency-badge");
   state.latencyTimer = setInterval(async () => {
     if (state.whep !== current || !current.pc?.getStats) return stopLatency();
     try {
@@ -1520,11 +1574,28 @@ function startLatency(current) {
         if (report.type === "inbound-rtp" && report.kind === "video" && report.jitterBufferEmittedCount) jitter = report.jitterBufferDelay / report.jitterBufferEmittedCount;
         if (report.type === "candidate-pair" && (report.nominated || report.state === "succeeded") && report.currentRoundTripTime) rtt = Math.max(rtt, report.currentRoundTripTime / 2);
       });
-      if (jitter == null && !rtt) return badge.classList.remove("show");
-      badge.textContent = "≈ " + Math.round((Number(jitter || 0) + rtt) * 1000) + " ms delay (receiver est.)";
-      badge.classList.add("show");
-    } catch { badge.classList.remove("show"); }
+      state.videoDelayText = jitter == null && !rtt ? null
+        : "≈ " + Math.round((Number(jitter || 0) + rtt) * 1000) + " ms delay (receiver est.)";
+    } catch { state.videoDelayText = null; }
+    renderVideoBadge();
   }, 1000);
+}
+const CAMERA_HEALTH = {live: "Live", starting: "Measuring", offline: "Offline", no_data: "No frames"};
+// The selected camera's processed frame rate, then the browser's video delay.
+function renderVideoBadge() {
+  const badge = $("latency-badge");
+  const camera = state.selected && state.selected !== "all" ? state.performance?.cameras?.[state.selected] : null;
+  const parts = [];
+  if (camera?.health === "starting") parts.push("Measuring camera…");
+  else if (camera && camera.health !== "no_data" && camera.health !== "offline") {
+    if (camera.processed_fps != null) parts.push(fpsText(camera.processed_fps));
+  }
+  if (state.videoDelayText) parts.push(state.videoDelayText);
+  badge.textContent = parts.join(" · ");
+  badge.dataset.health = camera?.health || "";
+  badge.title = [camera ? "Frames/s: frames the pipeline processed (last 5 s)." : null,
+    state.videoDelayText ? "Video delay is estimated by this browser." : null].filter(Boolean).join("\n");
+  badge.classList.toggle("show", parts.length > 0);
 }
 
 function retryWhep(current, reason) {
@@ -2245,10 +2316,12 @@ function latencyLine(incident) {
   const chip = document.createElement("span");
   chip.className = "incident-latency";
   chip.textContent = format(Math.max(...detail.map(([, value]) => value)));
-  chip.title = "Seconds after the detector first saw this object\n"
+  chip.title = (latency.time_to_alert != null ? "Time to alert (first detection to alert raised): " + perfSeconds(latency.time_to_alert) + "\n" : "")
+    + "Seconds after the detector first saw this object\n"
     + detail.map(([name, value]) => name + ": " + format(value)).join("\n")
     + "\nLive video has its own delay, shown on the video.";
-  chip.setAttribute("aria-label", "Alert latency " + chip.textContent);
+  chip.setAttribute("aria-label", "Alert latency " + chip.textContent
+    + (latency.time_to_alert != null ? ", time to alert " + perfSeconds(latency.time_to_alert) : ""));
   return chip;
 }
 
@@ -2373,7 +2446,9 @@ function renderAlerts() {
     meta.textContent = incident.rule_name + " · " + incident.match_count + " sighting" + (incident.match_count === 1 ? "" : "s")
       // After Acknowledge the count restarts, so the span starts at the first new sighting.
       + " · " + shortTime(incident.counted_from_utc || incident.opened_utc) + (incident.match_count > 1 ? "–" + shortTime(incident.last_match_utc) : "")
-      + (key === "undelivered" || key === "retrying" ? " · " + label : "") + (speech ? " · " + speech : "");
+      + (key === "undelivered" || key === "retrying" ? " · " + label : "") + (speech ? " · " + speech : "")
+      // Visible, not only on hover: how soon this alert was raised (the KPI's value).
+      + (incident.latency?.time_to_alert != null ? " · raised in " + perfSeconds(incident.latency.time_to_alert) : "");
     meta.title = meta.textContent + (incident.last_error ? " · last error: " + incident.last_error : "");
     copy.append(title, meta);
     const actions = document.createElement("div");
@@ -2527,6 +2602,8 @@ async function endVoice(send=true) {
   const turn=voice.turn;
   if(!turn || turn.ending) return;
   turn.ending=true;
+  const endedAt=performance.now();
+  let timing=null;
   cleanCapture(turn);
   if(!send) { turn.abort.abort(); voice.version++; }
   try {
@@ -2541,12 +2618,21 @@ async function endVoice(send=true) {
     }
     $('voice-talk').textContent='Transcribing…'; $('voice-talk').disabled=true;
     voiceStatus('Transcribing…');
+    // Timed from the moment the question was sent (Send question or auto-send),
+    // so the auto-send silence wait is not counted. Only if Audio was on when
+    // Talk was pressed.
+    timing=newAnswerTiming(true,{start:endedAt,audio:turn.audio});
     const response=await fetch('/api/voice/transcribe'+(state.audioOn?'?speak=true':''),{method:'POST',headers:{'content-type':'audio/wav'},
       body:pcmWav(turn.parts,turn.rate),signal:AbortSignal.any([turn.abort.signal,AbortSignal.timeout(70000)])});
     const body=await response.json();
     if(turn.version!==voice.version) return;
     if(!response.ok || body.error) throw new Error(body.error?.message || body.detail || 'Transcription failed.');
-    if(!body.data.text.trim()) { voiceStatus('No words recognized. Try again or type your question.'); return; }
+    if(!body.data.text.trim()) {
+      voiceStatus('No words recognized. Try again or type your question.');
+      finishAnswerTiming(timing,'failed');
+      return;
+    }
+    timing.heard=performance.now(); timing.ready=true;
     $('ask-text').value=body.data.text;
     updateQuestionFilters();
     voiceStatus('Recognized. Getting your answer…');
@@ -2555,7 +2641,10 @@ async function endVoice(send=true) {
       timezone:Intl.DateTimeFormat().resolvedOptions().timeZone});
     if(turn.version===voice.version && !$('assistant-editor-error').textContent) voiceStatus('Answer received. Ready to talk again.');
   } catch(error) {
-    if(turn.version===voice.version && error.name!=='AbortError') voiceStatus(error.message+' You can still type your question.');
+    if(turn.version===voice.version && error.name!=='AbortError') {
+      voiceStatus(error.message+' You can still type your question.');
+      if(timing && !timing.ready) finishAnswerTiming(timing,'failed');
+    }
   } finally {
     if(voice.turn===turn) voice.turn=null;
     if(!voice.turn) { $('voice-talk').textContent='Talk'; $('voice-talk').disabled=false; $('voice-cancel').hidden=!state.assistantBusy; $('ask-submit').disabled=state.assistantBusy; $('ask-text').disabled=state.assistantBusy; $('search-fields').inert=state.assistantBusy; }
@@ -2564,6 +2653,7 @@ async function endVoice(send=true) {
 function cancelVoice() {
   if(voice.turn?.ending) {
     voice.turn.abort.abort(); voice.version++; voice.turn=null;
+    if(state.answerTiming && !state.answerTiming.done) finishAnswerTiming(state.answerTiming,'cancelled');
     // Aborting the upload alone leaves the server free to speak "Checking."
     fetch('/api/voice/cancel',{method:'POST',keepalive:true}).catch(()=>{});
     $('ask-submit').disabled=state.assistantBusy; $('ask-text').disabled=state.assistantBusy; $('search-fields').inert=state.assistantBusy;
@@ -2575,7 +2665,7 @@ async function beginVoice() {
   if(voice.turn) return;
   if(!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { voiceStatus('Microphone requires a trusted HTTPS connection. You can type your question.'); return; }
   if(state.assistantBusy) { voiceStatus('A question is running. Cancel question before starting another.'); return; }
-  const turn={version:++voice.version,parts:[],abort:new AbortController(),camera:$('search-camera').value || null,
+  const turn={version:++voice.version,audio:state.audioOn,parts:[],abort:new AbortController(),camera:$('search-camera').value || null,
     mode:$('assistant-mode').value,heard:false};
   voice.turn=turn;
   if(turn.camera==='all') turn.camera=null;
@@ -2614,7 +2704,8 @@ async function beginVoice() {
       const loud=Math.sqrt(data.reduce((sum,v)=>sum+v*v,0)/data.length)>0.01;
       if(loud) { turn.heard=true; quiet=0; } else quiet+=dt;
       voiceStatus('Listening… '+Math.max(0,Math.ceil(15-seconds))+' s left · auto-send after silence');
-      if(seconds>=15 || (turn.heard && quiet>=1.5)) endVoice();
+      if(turn.heard && quiet>=1.5) endVoice();
+      else if(seconds>=15) endVoice();
     };
     $('voice-talk').setAttribute('aria-pressed','true'); $('voice-talk').textContent='Send question';
     voiceStatus('Listening… tap Send question when finished');
@@ -2712,11 +2803,103 @@ function queueNext(item) {
   if (state.nextUp?.id === item.id || item.id === state.playingId) return;
   const audio = new Audio("data:audio/wav;base64," + item.audio_base64);
   audio.preload = "auto";
-  state.nextUp = {id: item.id, kind: item.kind, text: item.text, audio};
+  state.nextUp = {id: item.id, kind: item.kind, text: item.text, ack: !!item.ack, audio};
 }
 
 function reportPlayback(id, event) {
   postApi("/api/speech/" + encodeURIComponent(id) + "/playback", {event}).catch(() => {});
+}
+
+// Spoken-answer timing on this browser's monotonic clock: from sending the
+// question to the first sound of the answer (not the "Checking." cue).
+function newAnswerTiming(voiceTurn, fields = {}) {
+  // A voice turn still waiting for its first sound is counted as not timed.
+  if (state.answerTiming && !state.answerTiming.done) finishAnswerTiming(state.answerTiming, "failed");
+  state.answerTiming = {voice: voiceTurn, audio: state.audioOn, ...fields};
+  renderAnswerTiming();
+  return state.answerTiming;
+}
+function noteAnswerPlayback(item, event) {
+  const timing = state.answerTiming;
+  // A turn started with Audio off is not timed, even if Audio is turned on later.
+  if (!timing?.voice || !timing.audio || timing.done || item.kind !== "answer") return;
+  if (event === "blocked") return finishAnswerTiming(timing, "blocked");
+  if (event === "playing" && item.ack) { timing.ack ??= performance.now(); return; }
+  if (item.ack) return;
+  // Speech and text arrive on separate connections, so cached answer audio can
+  // start first: keep its time and finish when the first text arrives.
+  if (timing.firstText == null) { if (event === "playing") timing.early ??= performance.now(); return; }
+  if (event === "playing") timing.playing = performance.now();
+  finishAnswerTiming(timing, event === "playing" ? "spoken" : "failed");
+}
+function noteAnswerText(timing) {
+  if (!timing || timing.firstText != null) return;
+  timing.firstText = performance.now();
+  if (timing.early == null) return renderAnswerTiming();
+  timing.playing = timing.early;
+  finishAnswerTiming(timing, "spoken");
+}
+function finishAnswerTiming(timing, outcome) {
+  if (timing.done) return;
+  // A turn longer than the server accepts is not timed, rather than recorded as the cap.
+  if (outcome === "spoken" && (timing.playing ?? timing.start) - timing.start > 120000) outcome = "failed";
+  timing.done = true; timing.outcome = outcome;
+  clearTimeout(timing.timer);
+  if (timing.voice && timing.audio && ["spoken", "blocked", "failed"].includes(outcome)) {
+    const mark = {kind: "voice_turn", outcome};
+    if (outcome === "spoken") {
+      const ms = (value) => Math.min(120000, Math.max(0, Math.round(value)));
+      // The first sound ends the turn, even when its text arrived later, so
+      // each stage is capped there instead of pushing the end out.
+      const playing = Math.max(timing.start, timing.playing ?? timing.start);
+      let previous = timing.start;
+      const at = (key) => (previous = Math.min(playing, Math.max(previous, timing[key] ?? previous)));
+      const heard = at("heard"), first = at("firstText");
+      timing.stages = {hear: ms(heard - timing.start), think: ms(first - heard), speak: ms(playing - first)};
+      timing.total = ms(playing - timing.start);
+      Object.assign(mark, {spoken_answer_ms: timing.total, stages: timing.stages});
+      if (timing.ack != null) mark.ack_ms = ms(timing.ack - timing.start);
+    }
+    postApi("/api/performance/marks", mark).catch(() => {});
+  }
+  renderAnswerTiming();
+}
+// After the answer text: wait for its first sound, or record why it was not timed.
+function settleAnswerTiming(timing, received, aborted) {
+  if (timing.done) return;
+  if (aborted) return finishAnswerTiming(timing, "cancelled");
+  if (!received) return finishAnswerTiming(timing, "failed");
+  if (!timing.voice) return finishAnswerTiming(timing, "answered");
+  if (!timing.audio || !state.audioOn) return finishAnswerTiming(timing, "audio_off");
+  timing.timer = setTimeout(() => finishAnswerTiming(timing, state.audioOn ? "failed" : "audio_off"), 30000);
+}
+function renderAnswerTiming() {
+  const box = $("answer-timing"), timing = state.answerTiming;
+  const first = timing?.firstText != null ? perfSeconds((timing.firstText - timing.start) / 1000) : null;
+  let content = null;
+  if (timing?.outcome === "spoken" && timing.stages) {
+    const details = document.createElement("details"), summary = document.createElement("summary");
+    summary.textContent = "Answered aloud in " + perfSeconds(timing.total / 1000);
+    const bar = document.createElement("div"), legend = document.createElement("div");
+    bar.className = "stage-bar"; legend.className = "stage-legend";
+    for (const [name, value] of Object.entries(timing.stages)) {
+      const part = document.createElement("i"), label = document.createElement("span");
+      part.dataset.stage = label.dataset.stage = name; part.style.flexGrow = String(value);
+      label.textContent = titleCase(name) + " " + perfSeconds(value / 1000);
+      bar.append(part); legend.append(label);
+    }
+    bar.setAttribute("role", "img"); bar.setAttribute("aria-label", "Stages: " + legend.textContent);
+    const note = document.createElement("small");
+    note.textContent = "From sending your question to the first sound of the answer."
+      + (timing.ack != null ? ` Acknowledged after ${perfSeconds((timing.ack - timing.start) / 1000)}.` : "");
+    details.append(summary, bar, legend, note);
+    content = details;
+  } else if (timing?.voice && timing.done && timing.outcome !== "cancelled") {
+    content = "Spoken answer not timed · " + ({blocked: "browser blocked audio", audio_off: "Audio is off"}[timing.outcome]
+      || "no spoken answer was heard") + (first ? " · first words in " + first : "");
+  } else if (timing && !timing.voice && first) content = "First words in " + first;
+  box.replaceChildren(...(content ? [content] : []));
+  box.hidden = !content;
 }
 
 function playChime() {
@@ -2744,12 +2927,14 @@ function startPlayback(current, preloaded = null) {
     if (!mine() || state.playback.status === "failed") return;
     state.playback = {id, status: "failed", error};
     reportPlayback(id, "error");
+    noteAnswerPlayback(current, "failed");
     renderSpeech();
   };
   audio.onplaying = () => {
     if (!mine() || state.playback.status === "playing") return;
     state.playback = {id, status: "playing"};
     reportPlayback(id, "started");
+    noteAnswerPlayback(current, "playing");
     renderSpeech();
   };
   audio.onended = () => {
@@ -2770,6 +2955,7 @@ function startPlayback(current, preloaded = null) {
   audio.play().catch((error) => {
     if (error?.name === "NotAllowedError") {
       // Autoplay was revoked: the operator has to tap Audio on again.
+      noteAnswerPlayback(current, "blocked");
       state.audioOn = false;
       renderAudioToggle();
       fail("browser blocked audio; tap Audio on");
@@ -3862,6 +4048,212 @@ function renderTelemetryState() {
     ...metrics.filter((m) => metricState(m) !== "live").map((m) => m.label + ": " + metricState(m))].filter(Boolean).join(" · ");
 }
 
+function fpsText(fps) {
+  return Math.round(fps) + " fps";
+}
+function perfSeconds(seconds) {
+  if (seconds == null) return "—";
+  const ms = Math.round(seconds * 1000);
+  return ms < 1000 ? ms + " ms" : (ms / 1000).toFixed(1) + " s";
+}
+// Values are described, never judged: no targets, no pass/fail. A value shows
+// from the first sample; p95 is null until there are enough samples
+// (P95_MIN_SAMPLES in performance.py), so the 95% line appears later.
+const hasValue = (summary) => summary?.status === "info" && summary.p50 != null;
+
+function setTelemetryView(view) {
+  state.telemetryView = view;
+  // Performance hides the Reduce button, so it must not stay expanded behind it.
+  if (view === "performance" && $("workspace").classList.contains("resources-expanded")) setResourcesExpanded(false);
+  $("telemetry").classList.toggle("performance-mode", view === "performance");
+  $("view-resources").setAttribute("aria-pressed", String(view === "resources"));
+  $("view-performance").setAttribute("aria-pressed", String(view === "performance"));
+  if (view === "performance") renderPerformance();
+  else if (state.telemetry) renderTelemetry();
+}
+$("view-resources").onclick = () => setTelemetryView("resources");
+$("view-performance").onclick = () => setTelemetryView("performance");
+
+// Service tiles. The headline is always what the operator waits for, measured
+// by the Handheld (state.performance.kpis.services: end to end, including the
+// service queue and loopback). Values the services report through Metrics
+// Manager (state.telemetry.services, cumulative since the service started)
+// only add a line to Details, so the headline never jumps when they appear.
+const svcTypical = (s) => "Typical " + perfSeconds(s.p50) + (s.p95 != null ? " · 95% at or below " + perfSeconds(s.p95) : "");
+const svcPercent = (v) => v.toFixed(1) + "%";
+// headline: the Handheld summary shown; text: the headline sentence;
+// lines: extra Handheld lines; reported: [service key, words, formatter].
+const SERVICE_TILES = [
+  {id: "chat", label: "Chat Q&A", standard: "TTFT", headline: "first_words",
+    text: (s) => "First words in " + perfSeconds(s.p50),
+    lines: (h) => [svcTypical(h.first_words)],
+    reported: [["ttft_seconds", "model first token", perfSeconds], ["queue_wait_seconds", "queue wait", perfSeconds],
+      ["error_rate_percent", "errors", svcPercent]]},
+  // A wait like the other tiles; the speed factor reads as time per second of speech.
+  {id: "asr", label: "Audio Analyzer", standard: "RTFx", headline: "request_seconds",
+    text: (s) => "Transcribed in " + perfSeconds(s.p50),
+    lines: (h) => [svcTypical(h.request_seconds)].concat(hasValue(h.rtfx) && h.rtfx.p50 > 0
+      ? ["Takes " + (1 / h.rtfx.p50).toFixed(2) + " s per second of speech (RTFx " + h.rtfx.p50.toFixed(1) + ")"] : []),
+    reported: [["rtfx", "model-only speed", (v) => v.toFixed(1) + "x"], ["error_rate_percent", "errors", svcPercent]]},
+  {id: "tts", label: "Text To Speech", standard: "TTFA · RTF", headline: "request_seconds",
+    text: (s) => "Voice ready in " + perfSeconds(s.p50),
+    lines: (h) => [svcTypical(h.request_seconds)].concat(hasValue(h.rtf)
+      ? ["Takes " + h.rtf.p50.toFixed(2) + " s per second of speech (RTF)"] : []),
+    reported: [["time_to_first_audio_seconds", "model time to first audio", perfSeconds],
+      ["rtf", "RTF", (v) => v.toFixed(2)], ["error_rate_percent", "errors", svcPercent]]},
+];
+// One line listing only the service values that exist; stale ones are marked.
+function reportedLine(spec) {
+  const metrics = state.telemetry?.services?.[spec.id]?.metrics || {};
+  const parts = spec.reported.flatMap(([key, words, fmt]) => {
+    // The mean: a percentile from histogram buckets is only a bucket bound.
+    const metric = metrics[key], value = metric?.value;
+    if (!metric || !["ok", "stale"].includes(metric.state) || value == null) return [];
+    return [words + " " + (metric.state === "stale" ? "◷ " : "") + fmt(value)];
+  });
+  return parts.length ? `Reported by ${spec.label} (mean since it started): ${parts.join(", ")}`
+    : `More detail after the ${spec.label} update`;
+}
+// Tiles are built once and updated in place so an open Details stays open
+// across the once-a-second refresh.
+function serviceTile(spec) {
+  const box = document.createElement("div");
+  box.className = "svc"; box.dataset.service = spec.id;
+  const label = document.createElement("span"); label.textContent = spec.label;
+  const std = document.createElement("small"); std.textContent = spec.standard;
+  const details = document.createElement("details"); details.dataset.service = spec.id;
+  const summary = document.createElement("summary"); summary.textContent = "Details";
+  details.append(summary, document.createElement("ul"));
+  box.append(label, document.createElement("strong"), std, details);
+  return box;
+}
+function renderServices() {
+  const grid = $("service-grid");
+  if (grid.children.length !== SERVICE_TILES.length) grid.replaceChildren(...SERVICE_TILES.map(serviceTile));
+  const snapshot = state.performance, minutes = Math.round((snapshot?.window_seconds || 300) / 60);
+  SERVICE_TILES.forEach((spec, index) => {
+    const handheld = snapshot?.kpis?.services?.[spec.id], head = handheld?.[spec.headline];
+    const shown = hasValue(head) ? "ok" : "missing";
+    const box = grid.children[index];
+    box.dataset.state = shown;
+    box.querySelector("strong").textContent = shown === "ok" ? spec.text(head) : "Not available yet";
+    const lines = [];
+    if (shown === "ok") lines.push(...spec.lines(handheld));
+    if (head?.count) {
+      lines.push(`Measured by the Handheld (last ${minutes} min, ${head.count} request${head.count === 1 ? "" : "s"}), `
+        + "including time waiting in the service queue");
+    }
+    lines.push(reportedLine(spec));
+    box.querySelector("ul").replaceChildren(...lines.map((text) => {
+      const li = document.createElement("li"); li.textContent = text; return li;
+    }));
+  });
+}
+
+function renderPerformance() {
+  renderVideoBadge();
+  if (state.telemetryView !== "performance") return;
+  renderServices();
+  const snapshot = state.performance, kpis = snapshot?.kpis;
+  if (!kpis) {
+    $("kpi-grid").replaceChildren(); $("camera-performance").hidden = true; $("kpi-explain").hidden = true;
+    $("perf-note").textContent = "Waiting for measurements…";
+    return;
+  }
+  const {time_to_alert: alert, spoken_answer: voice, cameras, answer_speed: speed, memory} = kpis;
+  // Headline: the typical (p50) value from the first sample; each tile says
+  // what its number is and over which window. A word joiner (U+2060) keeps
+  // "/s" with its unit if a narrow tile wraps the value.
+  const recent = `last ${Math.round(snapshot.window_seconds / 60)} min`;
+  const typicalValue = (summary) => hasValue(summary) ? perfSeconds(summary.p50) : "—";
+  const typicalDetail = (summary, one, many, empty) => !hasValue(summary) ? empty
+    : summary.count === 1 ? `From 1 ${one} · ${recent}` : `Typical of ${summary.count} ${many} · ${recent}`;
+  const spread = (summary) => summary.p95 != null ? "\n95% at or below " + perfSeconds(summary.p95) : "";
+  const stages = Object.entries(voice.stages || {}).filter(([, value]) => value != null)
+    .map(([name, value]) => titleCase(name) + " " + perfSeconds(value)).join(", ");
+  const rates = Object.values(snapshot.cameras || {}).map((camera) => camera.processed_fps).filter((fps) => fps != null);
+  const chatSpeed = state.telemetry?.services?.chat?.metrics?.decode_tokens_per_second;
+  // Exact tokens/s replaces ~words/s as soon as the service reports it. The
+  // mean, not p50: a percentile from histogram buckets is only a bucket bound.
+  const decodeReady = ["ok", "stale"].includes(chatSpeed?.state) && chatSpeed.value != null
+    && chatSpeed.count !== 0;
+  const decodeValue = decodeReady ? chatSpeed.value : null;
+  const tiles = [
+    {id: "alert", label: "Time to alert", value: typicalValue(alert),
+      detail: typicalDetail(alert, "alert", "alerts",
+        "No alerts yet"),
+      title: "First detection of the object to alert raised, for alerts raised when the object first appears." + spread(alert)},
+    {id: "voice", label: "Spoken answer", value: typicalValue(voice),
+      detail: typicalDetail(voice, "answer", "answers", "Ask by voice with Audio on"),
+      title: "End of your spoken question to the first sound of the answer." + spread(voice)
+        + (stages ? "\nTypical stages: " + stages : "")
+        + (voice.acknowledged_p50 != null ? "\nAcknowledged after " + perfSeconds(voice.acknowledged_p50) : "")
+        + (voice.untimed ? `\n${voice.untimed} not timed (browser blocked audio or no answer heard)` : "")},
+    // One line per question however many cameras there are: how many are live,
+    // and the slowest one (the table below lists every camera).
+    {id: "cameras", label: "Cameras",
+      value: cameras.total ? `${cameras.live} of ${cameras.total} live` : "—",
+      detail: !rates.length ? "No camera is sending frames"
+        : rates.length === 1 ? fpsText(rates[0]) : "Slowest " + fpsText(Math.min(...rates)),
+      title: "Cameras sending frames, and the slowest frame rate: frames its pipeline processed per second over the last 5 s. Every camera is listed below."},
+    decodeValue != null
+      ? {id: "speed", label: "Answer speed", value: (chatSpeed.state === "stale" ? "◷ " : "") + decodeValue.toFixed(1) + " tokens/\u2060s",
+        detail: "Mean · reported by Chat Q&A since it started",
+        title: "Decode tokens per second reported by Chat Q&A, the mean since it started."}
+      : {id: "speed", label: "Answer speed", value: hasValue(speed) ? "~" + speed.p50 + " words/\u2060s" : "—",
+        detail: hasValue(speed) ? `Typical · ${recent} · words, not tokens` : "Ask a question",
+        title: "Approximate: streamed words per second, not model tokens. Exact tokens/s after the Chat Q&A update."},
+    {id: "memory", label: "Peak memory", value: memory.status === "info" && memory.peak != null ? Math.round(memory.peak) + "%" : "—",
+      detail: memory.last == null ? "Waiting for readings"
+        : `Peak · ${recent} · ` + (memory.now != null ? "now " + Math.round(memory.now) : "last known " + Math.round(memory.last)) + "% of host RAM",
+      title: "Highest host memory use in the window, sampled every second."
+        + (memory.now == null && memory.last != null ? " The latest reading is unavailable, so the last known value is shown." : "")},
+  ];
+  // Built once and updated in place, so focus and taps survive the 1 Hz refresh.
+  const grid = $("kpi-grid");
+  if (grid.children.length !== tiles.length) {
+    grid.replaceChildren(...tiles.map((tile) => {
+      const box = document.createElement("button");
+      box.type = "button"; box.className = "kpi"; box.dataset.kpi = tile.id;
+      box.setAttribute("aria-controls", "kpi-explain");
+      box.onclick = () => { state.kpiOpen = state.kpiOpen === tile.id ? null : tile.id; renderPerformance(); };
+      box.append(document.createElement("span"), document.createElement("strong"), document.createElement("small"));
+      return box;
+    }));
+  }
+  tiles.forEach((tile, index) => {
+    const box = grid.children[index];
+    box.setAttribute("aria-pressed", String(state.kpiOpen === tile.id));
+    [tile.label, tile.value, tile.detail].forEach((text, part) => {
+      if (box.children[part].textContent !== text) box.children[part].textContent = text;
+    });
+  });
+  const rows = Object.entries(snapshot.cameras || {}).map(([streamId, camera]) => [camera.health,
+    cameraLabel(streamId), CAMERA_HEALTH[camera.health] || camera.health,
+    camera.processed_fps == null ? "—" : String(Math.round(camera.processed_fps))]);
+  const open = tiles.find((tile) => tile.id === state.kpiOpen);
+  // A live region: write only on change so it is not re-announced every second.
+  const explain = open ? open.label + ": " + open.title.replaceAll("\n", " · ") : "";
+  $("kpi-explain").hidden = !open;
+  if ($("kpi-explain").textContent !== explain) $("kpi-explain").textContent = explain;
+  // Rebuilt only when a value changes, not on every 1 Hz refresh.
+  const table = $("camera-performance"), key = JSON.stringify(rows);
+  if (table.dataset.rows !== key) {
+    table.dataset.rows = key;
+    table.tBodies[0].replaceChildren(...rows.map(([health, ...cells]) => {
+      const row = document.createElement("tr"); row.dataset.health = health;
+      row.append(...cells.map((text) => { const cell = document.createElement("td"); cell.textContent = text; return cell; }));
+      return row;
+    }));
+  }
+  table.hidden = !rows.length;
+  const note = "Measured by the Handheld · typical is the middle value (half at or below) · tap a tile for more.";
+  if ($("perf-note").textContent !== note) $("perf-note").textContent = note;
+}
+function cameraLabel(streamId) {
+  return state.streams.find((stream) => stream.stream_id === streamId)?.display_name || streamId;
+}
+
 function candidateState(candidate) {
   if (!candidate) return "No stored image";
   const labels = {
@@ -4078,6 +4470,7 @@ let assistantAbort = null;
 async function cancelQuestion() {
   ++assistantRequestVersion; voice.version++;
   assistantAbort?.abort(); assistantAbort = null;
+  if (state.answerTiming && !state.answerTiming.done) finishAnswerTiming(state.answerTiming, "cancelled");
   stopPlayback();
   $('voice-cancel').disabled = true;
   try { state.speech=await postApi('/api/voice/cancel', {}, {signal:AbortSignal.timeout(5000)}); }
@@ -4396,6 +4789,15 @@ async function submitAssistant(payload, label = null) {
   payload = {...payload, conversation_id: conversationId};
   delete payload.speak;
   if (state.audioOn && payload.text) payload.speak = true;
+  let timing = null;
+  if (payload.text && !payload.page_token) {
+    const pending = state.answerTiming;
+    timing = pending?.ready && !pending.asked ? pending : newAnswerTiming(false, {start: performance.now()});
+    timing.asked = true;
+  } else if (!payload.page_token && state.answerTiming) {
+    finishAnswerTiming(state.answerTiming, "failed"); state.answerTiming = null; renderAnswerTiming();
+  }
+  const firstText = () => noteAnswerText(timing);
   if (!payload.page_token) {
     archiveAssistantTurn();
     state.assistantContext = {text: label || payload.text || "Filtered search", payload: structuredClone(payload)};
@@ -4425,7 +4827,7 @@ async function submitAssistant(payload, label = null) {
   $("assistant-scope").textContent = "";
   $("assistant-warnings").textContent = "";
   $("assistant-answer").textContent = "";
-  let stage = "Sending question…", received = false, starting = false;
+  let stage = "Sending question…", received = false, starting = false, aborted = false;
   const started = Date.now();
   const progress = () => { if (requestVersion !== assistantRequestVersion) return; $("assistant-progress").textContent = `${stage} ${Math.floor((Date.now() - started) / 1000)}s`; };
   progress();
@@ -4443,6 +4845,7 @@ async function submitAssistant(payload, label = null) {
       const body = await response.json();
       if (body.error) throw new Error(body.error.message);
       if (requestVersion !== assistantRequestVersion) return;
+      firstText();
       renderAssistant(body.data); received = true;
     } else {
       const reader = response.body.getReader(), decoder = new TextDecoder();
@@ -4456,6 +4859,7 @@ async function submitAssistant(payload, label = null) {
           const event = JSON.parse(pending.slice(0, newline));
           pending = pending.slice(newline + 1);
           if (requestVersion !== assistantRequestVersion) continue;
+          if (event.delta || event.answer) firstText();
           if (event.delta) {
             $("assistant-panel").classList.remove("has-results");
             $("assistant-answer").textContent += event.delta;
@@ -4471,6 +4875,7 @@ async function submitAssistant(payload, label = null) {
     }
   } catch (error) {
     if (requestVersion !== assistantRequestVersion) return;
+    aborted = error.name === "AbortError";
     // Connection refused right after start: the model is usually still loading or downloading.
     starting = error.message.includes("not answering yet");
     if (!received && !$("assistant-answer").textContent.trim()) $("assistant-answer").textContent =
@@ -4487,6 +4892,7 @@ async function submitAssistant(payload, label = null) {
   } finally {
     clearInterval(timer);
     if (requestVersion !== assistantRequestVersion) return;
+    if (timing) settleAnswerTiming(timing, received, aborted);
     if (received && payload.text) $("ask-text").value = "";
     updateQuestionFilters();
     $("assistant-progress").textContent = "";
@@ -4730,6 +5136,12 @@ function connectEvents() {
     state.telemetry = JSON.parse(event.data);
     rememberTelemetry(state.telemetry);
     renderTelemetry();
+    if (state.telemetryView === "performance") renderPerformance();
+  });
+  events.addEventListener("performance", (event) => {
+    if (state.events !== events) return;
+    state.performance = JSON.parse(event.data);
+    renderPerformance();
   });
 }
 
@@ -4819,8 +5231,8 @@ function sizeExpandedTelemetry() {
   lower.style.setProperty("--telemetry-rise", (normal.top - $("video-panel").getBoundingClientRect().top) + "px");
   workspace.classList.add("resources-expanded");
 }
-$("expand-telemetry").onclick = () => {
-  const expanded = !$("workspace").classList.contains("resources-expanded");
+$("expand-telemetry").onclick = () => setResourcesExpanded(!$("workspace").classList.contains("resources-expanded"));
+function setResourcesExpanded(expanded) {
   if (expanded) sizeExpandedTelemetry();
   else {
     $("workspace").classList.remove("resources-expanded");
@@ -4831,7 +5243,7 @@ $("expand-telemetry").onclick = () => {
   $("expand-telemetry").textContent = expanded ? "Reduce" : "Expand";
   $("expand-telemetry").setAttribute("aria-label", expanded ? "Reduce resource chart" : "Expand resource chart");
   renderChart();
-};
+}
 $("toggle-diagnostics").onclick = () => {
   $("diagnostics").hidden = !$("diagnostics").hidden;
   $("toggle-diagnostics").setAttribute("aria-expanded", String(!$("diagnostics").hidden));

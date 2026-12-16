@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import alerts as alerting, cameras, history, pipelines, reset
-from .speech import Arbiter, complete_answer_sentences, early_head
+from .speech import Arbiter, complete_answer_sentences, early_head, wav_duration
 from .voice import MAX_AUDIO_BYTES, silent_wav, speakable, validate_audio, transcribe
 from .assistant import (
     Assistant,
@@ -43,6 +43,7 @@ from .mission import (
     MissionValidationError,
 )
 from .telemetry import Telemetry
+from .performance import Performance, parse_voice_mark
 from .placement import Placement
 from .core import (
     connect,
@@ -232,6 +233,44 @@ def warm_voice_path(app) -> None:
     app.state.voice_warm_task = task  # keep a reference until it finishes
 
 
+def build_synthesizer(app, cfg: dict):
+    """The text-to-speech call the Arbiter uses; successful calls are timed for the KPIs."""
+    def synthesize(text: str, measured: bool = True) -> bytes:
+        # Stock JSON mode: the WAV arrives as audio_base64 and is handed to the
+        # browser as-is inside the speech state, so no clip endpoint is needed.
+        # SpeechT5 can run on past an unpunctuated mid-sentence chunk (measured:
+        # "... radiation and" gave 6.7 s instead of 3.1 s); a comma ends it cleanly.
+        text = speakable(text)
+        if text and text[-1] not in ".,;:!?…":
+            text += ","
+        started = time.monotonic()
+        body = {"input": text, "response_format": "json"}
+        if cfg.get("tts_voice"):
+            body["voice"] = cfg["tts_voice"]
+        response = app.state.services.client.post(
+            cfg["services"]["tts"].rstrip("/") + "/v1/audio/speech", json=body,
+            timeout=float(cfg.get("tts_timeout_seconds", 30.0)))
+        response.raise_for_status()
+        audio = base64.b64decode(response.json()["audio_base64"], validate=True)
+        if not audio.startswith(b"RIFF"):
+            raise ValueError("TTS response is not WAV audio")
+        if measured:
+            # Success only; the Arbiter never calls this for a cache hit.
+            audio_seconds = wav_duration(audio)
+            if audio_seconds:
+                app.state.performance.tts_call(time.monotonic() - started, audio_seconds)
+        return audio
+
+    synthesize.unmeasured = lambda text: synthesize(text, measured=False)
+    synthesize.cache_identity = json.dumps({
+        "service": cfg["services"]["tts"].rstrip("/"),
+        "voice": cfg.get("tts_voice") or "",
+        "model": cfg.get("tts_model") or "",
+        "acronyms": "letter-names-1",
+    }, sort_keys=True)
+    return synthesize
+
+
 def warm_chatqna_once(services: Services, timeout: float) -> None:
     def run():
         url = services.urls.get("chatqna")
@@ -276,6 +315,8 @@ async def lifespan(app: FastAPI):
     app.state.services = Services(cfg["services"], cfg["timeout_seconds"])
     app.state.telemetry = Telemetry(app.state.services, cfg["telemetry_host"])
     app.state.placement = Placement(app.state.services, cfg)
+    app.state.performance = Performance()
+    app.state.telemetry.on_poll = app.state.performance.telemetry_polled
     # Resolve the two settings that must agree with deployed component config
     # before anything uses them. Both fail the process with a named cause
     # rather than surfacing later as an unstartable camera or a missing
@@ -294,35 +335,11 @@ async def lifespan(app: FastAPI):
         on_corpus_change=app.state.assistant.reset_context,
     )
     app.state.assistant.mission = app.state.mission
+    app.state.assistant.performance = app.state.performance
     app.state.assistant.models = lambda: app.state.placement.snapshot({}, {})
     warm_chatqna_once(app.state.services, float(cfg.get("assistant_chat_timeout_seconds", 60)))
 
-    def synthesize(text: str) -> bytes:
-        # Stock JSON mode: the WAV arrives as audio_base64 and is handed to the
-        # browser as-is inside the speech state, so no clip endpoint is needed.
-        # SpeechT5 can run on past an unpunctuated mid-sentence chunk (measured:
-        # "... radiation and" gave 6.7 s instead of 3.1 s); a comma ends it cleanly.
-        text = speakable(text)
-        if text and text[-1] not in ".,;:!?…":
-            text += ","
-        body = {"input": text, "response_format": "json"}
-        if cfg.get("tts_voice"):
-            body["voice"] = cfg["tts_voice"]
-        response = app.state.services.client.post(
-            cfg["services"]["tts"].rstrip("/") + "/v1/audio/speech", json=body,
-            timeout=float(cfg.get("tts_timeout_seconds", 30.0)))
-        response.raise_for_status()
-        audio = base64.b64decode(response.json()["audio_base64"], validate=True)
-        if not audio.startswith(b"RIFF"):
-            raise ValueError("TTS response is not WAV audio")
-        return audio
-
-    synthesize.cache_identity = json.dumps({
-        "service": cfg["services"]["tts"].rstrip("/"),
-        "voice": cfg.get("tts_voice") or "",
-        "model": cfg.get("tts_model") or "",
-        "acronyms": "letter-names-1",
-    }, sort_keys=True)
+    synthesize = build_synthesizer(app, cfg)
     app.state.arbiter = Arbiter(synthesize, alert_floor=float(cfg.get("alert_speech_floor_seconds", 3.0)),
                                 trace_path=cfg.get("arbiter_trace_path"))
     app.state.voice_warmed = float("-inf")
@@ -331,11 +348,13 @@ async def lifespan(app: FastAPI):
     app.state.alerts = alerting.Alerts(
         cfg, cfg["db_path"], app.state.arbiter,
         lambda: detector_labels(cfg["detector_metadata_path"]))
+    app.state.alerts.performance = app.state.performance
     # Ingest before pipelines: a subscriber that starts second misses the first
     # observations of every camera it is supposed to be watching.
     app.state.ingest = Ingest(cfg, cfg["db_path"])
     app.state.ingest.predicted_confidence = pipelines.PREDICTED_CONFIDENCE
     app.state.ingest.alerts = app.state.alerts
+    app.state.ingest.performance = app.state.performance
     app.state.alerts.writer = app.state.ingest.write
     # A previous process's open tracks are closed before anything
     # can query current state, so a restart cannot present them as live.
@@ -727,6 +746,22 @@ def create_app() -> FastAPI:
         # 200 either way: a report for an utterance that already ended is stale, not an error.
         return envelope({"speech_id": speech_id, "event": event, "current": current})
 
+    # -- performance KPIs ---------------------------------------------------
+    @app.get("/api/performance")
+    def performance(request: Request):
+        return envelope(_performance(request.app.state))
+
+    @app.post("/api/performance/marks")
+    async def performance_mark(request: Request):
+        """Browser-measured voice turn: end of speech to the first answer sound."""
+        try:
+            mark = parse_voice_mark(await _json_body(request))
+        except ValueError as exc:
+            return JSONResponse(status_code=422, content=envelope(error={
+                "code": "invalid_request", "message": str(exc)}))
+        request.app.state.performance.voice_turn(**mark)
+        return envelope({"recorded": mark["outcome"]})
+
     @app.post("/api/speech/talk")
     async def speech_talk(request: Request):
         body = await _json_body(request)
@@ -803,7 +838,8 @@ def create_app() -> FastAPI:
             async with lock:
                 try:
                     text = await asyncio.to_thread(transcribe, request.app.state.services,
-                        request.app.state.cfg["services"]["audio_analyzer"], bytes(data))
+                        request.app.state.cfg["services"]["audio_analyzer"], bytes(data),
+                        getattr(request.app.state, "performance", None))
                 except ValueError as exc:
                     raise HTTPException(422, str(exc)) from exc
                 except Exception as exc:
@@ -1211,7 +1247,14 @@ def _live_events(request: Request, class_labels: tuple[str, ...],
             }))
         batch.append(_alert_payload(state, conn))
     batch.append(_event("telemetry", {"stream_id": None, **state.telemetry.snapshot()}))
+    batch.append(_event("performance", {"stream_id": None, **_performance(state)}))
     return batch
+
+
+def _performance(state) -> dict:
+    """KPI snapshot for the enabled cameras."""
+    streams = [s["stream_id"] for s in state.cfg["streams"] if s.get("enabled", True)]
+    return state.performance.snapshot(streams)
 
 
 def _alert_payload(state, conn: sqlite3.Connection) -> str:
@@ -1266,7 +1309,11 @@ def _latency(state, match_id: str | None) -> dict | None:
         "image_ready": base.get("image_at"),
     }
     detected = base["detected_at"]
+    # First published detection to the alert, on the host wall clock; only for
+    # alerts raised on appearance (a dwell or later zone entry waits on purpose).
+    time_to_alert = base.get("time_to_alert")
     return {"detected_at": detected,
+            "time_to_alert": None if time_to_alert is None else round(time_to_alert, 3),
             "seconds": {name: round(at - detected, 2) for name, at in stamps.items() if at is not None}}
 
 

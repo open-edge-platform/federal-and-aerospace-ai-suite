@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import threading
 import time
 
@@ -13,6 +14,42 @@ log = logging.getLogger("backend.telemetry")
 STALE_AFTER_SECONDS = 5.0
 # inputs.docker runs every 2 s and Docker stats add ~1-2 s; 6 s ages observed.
 CONTAINER_STALE_AFTER_SECONDS = 10.0
+
+# One table maps every per-service Panel field to its upstream series name.
+# A rename upstream is a one-line change here. Kinds:
+#   hist    histogram family <name>_bucket/_sum/_count (Prometheus scrape) or
+#           <name>_count/_sum/_avg (OTLP push), or a bare gauge <name>
+#   gauge   bare series <name>; a real 0 stays 0
+#   errors  counter <name>{outcome}; error_rate = (error + timeout) / all * 100
+#   ratio   derived read-side from two other keys of the same service
+# Names are the ones requested from the services upstream. The pinned images
+# do not expose them yet, so absent series report "missing". The Panel shows
+# these only in tile Details, never as the headline.
+SERVICE_METRICS = {
+    "chat": {
+        "ttft_seconds": ("hist", "chatqna_ttft_seconds", "s"),
+        "queue_wait_seconds": ("hist", "chatqna_queue_wait_seconds", "s"),
+        "decode_tokens_per_second": ("hist", "chatqna_decode_tokens_per_second", "tokens/s"),
+        "request_seconds": ("hist", "chatqna_request_seconds", "s"),
+        "error_rate_percent": ("errors", "chatqna_requests_total", "%"),
+        "in_flight": ("gauge", "chatqna_requests_in_flight", "requests"),
+    },
+    "asr": {
+        "rtfx": ("ratio", ("audio_seconds", "model_seconds"), "x"),
+        "model_seconds": ("hist", "audio_analyzer_inference_seconds", "s"),
+        "audio_seconds": ("hist", "audio_analyzer_audio_duration_seconds", "s"),
+        "error_rate_percent": ("errors", "audio_analyzer_requests_total", "%"),
+        "in_flight": ("gauge", "audio_analyzer_requests_in_flight", "requests"),
+    },
+    "tts": {
+        "rtf": ("hist", "tts_rtf", "ratio"),
+        "time_to_first_audio_seconds": ("hist", "tts_time_to_first_audio_seconds", "s"),
+        "request_seconds": ("hist", "tts_generate_seconds", "s"),
+        "error_rate_percent": ("errors", "tts_requests_total", "%"),
+        "in_flight": ("gauge", "tts_requests_in_flight", "requests"),
+    },
+}
+ERROR_OUTCOMES = ("error", "timeout")
 
 
 def _epoch_ms(value) -> int | None:
@@ -29,12 +66,163 @@ def _epoch_ms(value) -> int | None:
     return None
 
 
+def _metric(value=None, unit="", state="missing", p50=None, p95=None, count=None) -> dict:
+    return {"value": value, "unit": unit, "state": state,
+            "p50": p50, "p95": p95, "count": count}
+
+
+def _missing_services() -> dict:
+    """Every service and key present, all missing (no series, no poll yet)."""
+    return {
+        svc: {"state": "missing",
+              "metrics": {key: _metric(unit=spec[2]) for key, spec in keys.items()}}
+        for svc, keys in SERVICE_METRICS.items()
+    }
+
+
+def _number(item: dict):
+    found = (item.get("fields") or {}).get("value")
+    if isinstance(found, bool) or not isinstance(found, (int, float)):
+        return None
+    return float(found) if math.isfinite(found) else None
+
+
+def _nearest_rank(buckets: list[tuple[float, float]], total: float, q: float):
+    """Upper bound of the first cumulative bucket holding rank ceil(q*total)."""
+    if total <= 0:
+        return None
+    rank = math.ceil(q * total)
+    for bound, cumulative in sorted(buckets):
+        if cumulative >= rank:
+            return None if math.isinf(bound) else bound
+    return None
+
+
+def _services(by_name: dict[str, list[dict]], now_ms: int) -> dict:
+    """Read per-service series; derivations are read-side, nothing is kept."""
+    def fresh(stamps: list) -> str:
+        oldest = min(stamps)
+        return ("stale" if not oldest
+                or now_ms - oldest > STALE_AFTER_SECONDS * 1000 else "ok")
+
+    def groups(name: str, suffixes: tuple[str, ...]) -> dict:
+        """Series of one family, grouped by their labels (le/url/host ignored)."""
+        found: dict[tuple, dict] = {}
+        for suffix in suffixes:
+            for item in by_name.get(name + suffix, []):
+                number = _number(item)
+                if number is None:
+                    continue
+                tags = item.get("tags") or {}
+                bound = None
+                if suffix == "_bucket":
+                    try:
+                        bound = float(tags.get("le"))
+                    except (TypeError, ValueError):
+                        continue  # a malformed bucket must not create a group
+                    if math.isnan(bound):
+                        continue
+                key = tuple(sorted((k, str(v)) for k, v in tags.items()
+                                   if k not in ("le", "url", "host")))
+                part = found.setdefault(key, {"stamps": [], "bucket": []})
+                part["stamps"].append(_epoch_ms(item.get("timestamp")) or 0)
+                if suffix == "_bucket":
+                    part["bucket"].append((bound, number))
+                else:
+                    part[suffix or "value"] = number
+        return found
+
+    def read_hist(name: str, unit: str) -> dict:
+        found = groups(name, ("", "_bucket", "_sum", "_count", "_avg"))
+        if not found:
+            return _metric(unit=unit)
+        # Labels such as outcome split one service's series: add them up so the
+        # service is read as a whole. A gauge (in_flight) adds up the same way.
+        part: dict = {"stamps": [], "bucket": {}}
+        for row in found.values():
+            part["stamps"] += row["stamps"]
+            for bound, number in row["bucket"]:
+                part["bucket"][bound] = part["bucket"].get(bound, 0.0) + number
+            for key in ("_sum", "_count", "value"):
+                if key in row:
+                    part[key] = part.get(key, 0.0) + row[key]
+        # Averages are weighted by their own counts; without counts one group's
+        # average would be paired with every group's combined count.
+        averaged = [row for row in found.values() if "_avg" in row]
+        if len(averaged) == 1:
+            part["_avg"] = averaged[0]["_avg"]
+        elif averaged and all(row.get("_count", 0) > 0 for row in averaged):
+            part["_avg"] = (sum(row["_avg"] * row["_count"] for row in averaged)
+                            / sum(row["_count"] for row in averaged))
+        part["bucket"] = sorted(part["bucket"].items())
+        count = part.get("_count")
+        if count is None and part["bucket"]:
+            infinite = [c for bound, c in part["bucket"] if math.isinf(bound)]
+            count = infinite[0] if infinite else None
+        if "_sum" in part and count is not None:
+            value = part["_sum"] / count if count > 0 else None
+        elif "_avg" in part:
+            value = part["_avg"]
+        else:
+            value = part.get("value")
+        if value is None:
+            return _metric(unit=unit)  # no observations yet is not a zero
+        p50 = p95 = None
+        if part["bucket"] and count is not None:
+            p50 = _nearest_rank(part["bucket"], count, 0.50)
+            p95 = _nearest_rank(part["bucket"], count, 0.95)
+        return _metric(value, unit, fresh(part["stamps"]), p50, p95,
+                       None if count is None else int(count))
+
+    def read_errors(name: str, unit: str) -> dict:
+        total = errors = 0.0
+        stamps: list = []
+        for item in by_name.get(name, []):
+            number = _number(item)
+            if number is None:
+                continue
+            total += number
+            stamps.append(_epoch_ms(item.get("timestamp")) or 0)
+            if str((item.get("tags") or {}).get("outcome")) in ERROR_OUTCOMES:
+                errors += number
+        if not stamps or total <= 0:
+            return _metric(unit=unit)  # nothing counted yet: no rate to report
+        return _metric(errors / total * 100.0, unit, fresh(stamps))
+
+    services = {}
+    for svc, keys in SERVICE_METRICS.items():
+        metrics: dict[str, dict] = {}
+        for key, (kind, source, unit) in keys.items():
+            if kind in ("hist", "gauge"):
+                metrics[key] = read_hist(source, unit)
+            elif kind == "errors":
+                metrics[key] = read_errors(source, unit)
+        for key, (kind, source, unit) in keys.items():
+            if kind != "ratio":
+                continue
+            top, bottom = metrics[source[0]], metrics[source[1]]
+            if (top["state"] == "missing" or bottom["state"] == "missing"
+                    or not bottom["value"]):
+                metrics[key] = _metric(unit=unit)
+            else:
+                state = "stale" if "stale" in (top["state"], bottom["state"]) else "ok"
+                metrics[key] = _metric(top["value"] / bottom["value"], unit, state)
+        metrics = {key: metrics[key] for key in keys}
+        states = {m["state"] for m in metrics.values()} - {"missing"}
+        services[svc] = {
+            "state": "missing" if not states else "ok" if "ok" in states else "stale",
+            "metrics": metrics,
+        }
+    return services
+
+
 def normalize(payload: dict, host: str, *, now: float | None = None) -> dict:
     """Return UI-ready values while preserving absent, zero and unavailable."""
     raw = payload.get("metrics") if isinstance(payload, dict) else None
     if not isinstance(raw, dict):
         return {"status": "unavailable", "reason": "invalid_payload",
-                "history_seconds": 300, "metrics": []}
+                "history_seconds": 300, "metrics": [],
+                "services": _missing_services()}
 
     observed_hosts = sorted({
         str(item.get("tags", {}).get("host"))
@@ -53,6 +241,7 @@ def normalize(payload: dict, host: str, *, now: float | None = None) -> dict:
             "observed_hosts": observed_hosts,
             "history_seconds": 300,
             "metrics": [],
+            "services": _missing_services(),
         }
 
     newest_ms = max((_epoch_ms(item.get("timestamp")) or 0 for item in series), default=0)
@@ -216,6 +405,11 @@ def normalize(payload: dict, host: str, *, now: float | None = None) -> dict:
         time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(newest_ms / 1000))
         if newest_ms else None
     )
+    try:
+        services = _services(by_name, now_ms)
+    except Exception:  # one bad service series must not blank host telemetry
+        log.exception("service series could not be read")
+        services = _missing_services()
     return {
         "status": state,
         "reason": "stale_samples" if stale else None,
@@ -226,6 +420,7 @@ def normalize(payload: dict, host: str, *, now: float | None = None) -> dict:
         "metrics": metrics,
         "containers": containers,
         "host_cpus": int(host_cpus) if host_cpus else None,
+        "services": services,
     }
 
 
@@ -237,9 +432,11 @@ class Telemetry:
         self.host = host
         self.lock = threading.Lock()
         self.stopping = threading.Event()
+        self.on_poll = None  # called with each poll's result (Performance memory samples)
         self.latest = {
             "status": "unavailable", "reason": "starting", "host": host,
             "history_seconds": 300, "metrics": [],
+            "services": _missing_services(),
         }
 
     def start(self) -> None:
@@ -256,6 +453,10 @@ class Telemetry:
                 **self.latest,
                 "metrics": [dict(metric) for metric in self.latest.get("metrics", [])],
                 "containers": [dict(row) for row in self.latest.get("containers", [])],
+                "services": {
+                    svc: {**data, "metrics": {key: dict(m) for key, m in data["metrics"].items()}}
+                    for svc, data in (self.latest.get("services") or _missing_services()).items()
+                },
             }
 
     def _run(self) -> None:
@@ -268,7 +469,13 @@ class Telemetry:
                 latest = {
                     "status": "unavailable", "reason": "metrics_manager_unavailable",
                     "host": self.host, "history_seconds": 300, "metrics": [],
+                    "services": _missing_services(),
                 }
             with self.lock:
                 self.latest = latest
+            if self.on_poll is not None:
+                try:
+                    self.on_poll(latest)
+                except Exception:
+                    log.exception("telemetry poll listener failed")
             self.stopping.wait(max(0.0, 1.0 - (time.monotonic() - started)))

@@ -153,7 +153,7 @@ def test_migrate_is_idempotent_and_sync_preserves_run_state():
 
 def _observation(stream_id, tracker_id, label="person", observed_at=1000.0, session="s1",
                  generation="g1", confidence=0.9, detection_rect=None, frame_width=None,
-                 frame_height=None, object_touches_frame=None):
+                 frame_height=None, object_touches_frame=None, extra_context=None):
     obj = {"id": tracker_id, "detection": {"label": label, "confidence": confidence}}
     if detection_rect is not None:
         obj["detection_rect"] = detection_rect
@@ -166,7 +166,7 @@ def _observation(stream_id, tracker_id, label="person", observed_at=1000.0, sess
     return json.dumps({"metadata": {
         "crop_context": {"stream_id": stream_id, "tracking_session_id": session,
                          "history_generation": generation, "observed_at": observed_at,
-                         "frame_sequence": 1},
+                         "frame_sequence": 1, **(extra_context or {})},
         "objects": [obj],
     }, "blob": ""}).encode()
 
@@ -3158,6 +3158,367 @@ def test_profile_validation_and_required_source_startup():
 
 
 
+# -- performance KPIs ------------------------------------------------
+def test_performance_camera_frame_rate_session_reset_and_eviction():
+    from app.performance import MAX_CAMERAS, Performance
+
+    clock = [100.0]
+    perf = Performance(clock=lambda: clock[0], wall=lambda: 5000.0)
+
+    def frame(frames, session="s1", produced=None):
+        perf.frame("cam1", {"tracking_session_id": session, "frame_sequence": frames,
+                            "observed_at": clock[0] if produced is None else produced})
+
+    frame(30)
+    assert perf.snapshot(["cam1"])["cameras"]["cam1"]["health"] == "starting"
+    for second in range(1, 7):
+        clock[0] = 100.0 + second
+        frame(30 + 24 * second)
+    snap = perf.snapshot(["cam1", "cam2"])
+    # Only the frames the pipeline processed, from the counter it already publishes.
+    assert snap["cameras"] == {"cam1": {"health": "live", "processed_fps": 24.0},
+                               "cam2": {"health": "no_data"}}, snap["cameras"]
+    assert snap["kpis"]["cameras"] == {"live": 1, "total": 2}
+    # 5 s of frames at 24 fps (producer time) delivered within one second is still 24 fps.
+    base = clock[0] + 20
+    for step in range(121):
+        clock[0] = base + step / 120
+        frame(1000 + step, session="burst", produced=base - 5 + step / 24)
+    assert perf.snapshot(["cam1"])["cameras"]["cam1"]["processed_fps"] == 24.0
+    # A long gap between frames measures afresh rather than averaging over it.
+    clock[0] += 1
+    frame(2000, session="burst", produced=base + 30)
+    assert perf.snapshot(["cam1"])["cameras"]["cam1"]["health"] == "starting"
+    # A restarted pipeline counts from 1 again: no negative rate.
+    clock[0] += 1
+    frame(1, session="s2")
+    assert perf.snapshot(["cam1"])["cameras"]["cam1"] == {"health": "starting", "processed_fps": None}
+    frame(True, session="s2")
+    assert [c[1] for c in perf.cameras["cam1"].counts] == [1], "a non-integer counter is ignored"
+    clock[0] += 10
+    assert perf.snapshot(["cam1"])["cameras"]["cam1"]["health"] == "offline"
+    for index in range(MAX_CAMERAS + 1):
+        clock[0] = 200 + index
+        perf.frame(f"c{index}", {"tracking_session_id": "s", "frame_sequence": 1, "observed_at": clock[0]})
+    assert len(perf.cameras) == MAX_CAMERAS and f"c{MAX_CAMERAS}" in perf.cameras
+    assert "cam1" not in perf.cameras, "the longest-silent camera makes room"
+
+
+def test_performance_values_show_from_one_sample_and_have_no_targets():
+    from app.performance import P95_MIN_SAMPLES, Performance, summary
+
+    assert summary([])["status"] == "no_data"
+    one = summary([0.3])
+    assert (one["status"], one["p50"], one["p95"]) == ("info", 0.3, None), one
+    assert P95_MIN_SAMPLES == 20 and summary([0.1] * 18 + [2.0])["p95"] is None, "p95 of 19 is the max"
+    assert summary([0.1] * 18 + [2.0] * 2)["p95"] == 2.0
+    clock = [0.0]
+    perf = Performance(clock=lambda: clock[0])
+
+    def telemetry(value, sampled, state="ok"):
+        return {"metrics": [{"id": "memory_used_percent", "state": state,
+                             "value": value, "sampled_utc": sampled}]}
+
+    # Sampled on every telemetry poll, whether or not anyone reads the snapshot.
+    for second in range(6):
+        clock[0] = second
+        perf.telemetry_polled(telemetry(50 + second, f"t{second}"))
+        perf.telemetry_polled(telemetry(50 + second, f"t{second}"))  # the same sample polled twice
+    memory = perf.snapshot([])["kpis"]["memory"]
+    assert (memory["count"], memory["peak"], memory["last"], memory["now"], memory["status"]) \
+        == (6, 55, 55, 55, "info"), memory
+    perf.telemetry_polled(telemetry(90, "u1"))
+    perf.telemetry_polled(telemetry(40, "u2"))
+    perf.telemetry_polled(telemetry(None, "u3", state="unavailable"))
+    memory = perf.snapshot([])["kpis"]["memory"]
+    assert (memory["peak"], memory["last"], memory["now"]) == (90, 40, None), \
+        "a peak between reads is kept; an unavailable poll is not 'now'"
+    perf.answer_streamed(0.5, 2.5, "one two three four five six seven eight nine ten")
+    perf.answer_streamed(0.4, 0.5, "too short to time")
+    speed = perf.snapshot([])["kpis"]["answer_speed"]
+    assert (speed["last"], speed["p50"], speed["count"], speed["status"]) == (5.0, 5.0, 1, "info"), speed
+    assert speed["approximate"] and speed["unit"] == "words/s"
+    assert perf.snapshot([])["kpis"]["services"]["chat"]["first_words"]["last"] == 0.4
+    # No KPI carries a target or a pass/fail status.
+    kpis = perf.snapshot([])["kpis"]
+    assert "target" not in str(kpis) and not {"on_target", "missed"} & set(str(kpis).split("'"))
+    perf.alert_raised(float("nan"))
+    perf.alert_raised(-1)
+    assert perf.snapshot([])["kpis"]["time_to_alert"]["count"] == 0
+    clock[0] += 400
+    assert perf.snapshot([])["kpis"]["memory"]["status"] == "no_data", "old samples must age out"
+
+
+def test_voice_marks_are_validated_and_time_the_spoken_answer():
+    import asyncio
+    from app.main import create_app
+    from app.performance import Performance
+
+    async def check():
+        app = create_app()
+        app.state.performance = Performance()
+        app.state.cfg = {"streams": [{"stream_id": "cam1"}, {"stream_id": "cam2", "enabled": False}]}
+        app.state.telemetry = types.SimpleNamespace(snapshot=lambda: {"metrics": []})
+        spoken = {"kind": "voice_turn", "outcome": "spoken"}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
+                                     base_url="http://test") as client:
+            assert (await client.post("/api/performance/marks", content=b"x")).status_code == 422
+            for bad in (spoken, {**spoken, "spoken_answer_ms": -1}, {**spoken, "spoken_answer_ms": 120001},
+                        {**spoken, "spoken_answer_ms": True}, {**spoken, "spoken_answer_ms": 1.5},
+                        {**spoken, "spoken_answer_ms": 1, "stages": {"other": 1}},
+                        {**spoken, "spoken_answer_ms": 1, "stages": {"listening": 1}},
+                        {**spoken, "spoken_answer_ms": 1, "stages": []},
+                        {**spoken, "spoken_answer_ms": 1, "ack_ms": None},
+                        {**spoken, "spoken_answer_ms": 1, "question": "where?"},
+                        {"kind": "voice_turn", "outcome": "blocked", "spoken_answer_ms": 5},
+                        {"kind": "voice_turn", "outcome": "done"}, {"kind": "other", "outcome": "failed"}, []):
+                assert (await client.post("/api/performance/marks", json=bad)).status_code == 422, bad
+            for total in (2400, 2600, 2500, 2800, 3500):
+                response = await client.post("/api/performance/marks", json={
+                    **spoken, "spoken_answer_ms": total, "ack_ms": 700,
+                    "stages": {"hear": 300, "think": 400, "speak": 200}})
+                assert response.status_code == 200 and response.json()["data"] == {"recorded": "spoken"}
+            assert (await client.post("/api/performance/marks", json={
+                "kind": "voice_turn", "outcome": "blocked"})).status_code == 200
+            return (await client.get("/api/performance")).json()["data"]
+
+    body = asyncio.run(check())
+    voice = body["kpis"]["spoken_answer"]
+    assert (voice["count"], voice["p50"], voice["p95"], voice["status"]) == (5, 2.6, None, "info"), voice
+    assert voice["stages"] == {"hear": 0.3, "think": 0.4, "speak": 0.2}
+    assert voice["acknowledged_p50"] == 0.7 and voice["untimed"] == 1
+    assert body["cameras"] == {"cam1": {"health": "no_data"}}, "disabled cameras are not listed"
+
+
+def test_service_call_recorders_derive_rates_and_stay_bounded():
+    from app.performance import MAX_SAMPLES, P95_MIN_SAMPLES, Performance
+
+    clock = [0.0]
+    perf = Performance(clock=lambda: clock[0])
+    services = lambda: perf.snapshot([])["kpis"]["services"]  # noqa: E731
+    empty = services()
+    assert set(empty) == {"chat", "asr", "tts"} and set(empty["asr"]) == {"request_seconds", "rtfx"}
+    assert empty["chat"]["first_words"]["status"] == "no_data" and empty["asr"]["rtfx"]["count"] == 0
+    for bad in ((0, 2), (-1, 2), (1, 0), (1, -2), (float("nan"), 2), (1, float("inf")), (True, 2), (1, None)):
+        perf.asr_call(*bad)
+        perf.tts_call(*bad)
+    assert services() == empty, "zero, negative, non-finite and missing durations are ignored"
+
+    perf.asr_call(0.5, 2.0)
+    perf.tts_call(0.4, 2.0)
+    one = services()
+    # One call is enough for a value; the 95th percentile needs P95_MIN_SAMPLES.
+    assert one["asr"]["rtfx"]["status"] == "info" and one["asr"]["rtfx"]["count"] == 1
+    assert one["tts"]["request_seconds"]["p50"] == 0.4 and one["tts"]["request_seconds"]["p95"] is None
+    assert (one["asr"]["rtfx"]["last"], one["asr"]["request_seconds"]["last"]) == (4.0, 0.5)
+    assert (one["tts"]["rtf"]["last"], one["tts"]["request_seconds"]["last"]) == (0.2, 0.4)
+    perf.answer_streamed(0.8, 2.0, "one two")
+    chat = services()["chat"]["first_words"]
+    assert (chat["status"], chat["p50"], chat["count"]) == ("info", 0.8, 1), "one answer is enough"
+    for _ in range(P95_MIN_SAMPLES - 1):
+        perf.asr_call(0.5, 2.0)
+        perf.tts_call(0.4, 2.0)
+    done = services()
+    assert done["asr"]["rtfx"]["status"] == "info" and done["asr"]["rtfx"]["p50"] == 4.0
+    assert done["tts"]["rtf"]["p95"] == 0.2 and done["tts"]["request_seconds"]["p50"] == 0.4
+    for entry in (done["chat"]["first_words"], done["asr"]["rtfx"], done["asr"]["request_seconds"],
+                  done["tts"]["rtf"], done["tts"]["request_seconds"]):
+        assert entry["source"] == "handheld" and entry["unit"] and "target" not in entry, entry
+    assert (done["asr"]["rtfx"]["unit"], done["asr"]["request_seconds"]["unit"]) == ("x", "s")
+    assert done["tts"]["rtf"]["unit"] == "ratio", "same unit as the service-reported RTF"
+    snapshot = perf.snapshot([])
+    assert snapshot["version"] == 1 and {"time_to_alert", "spoken_answer", "cameras", "answer_speed",
+                                         "memory", "services"} == set(snapshot["kpis"])
+    for _ in range(MAX_SAMPLES + 500):
+        perf.tts_call(0.4, 2.0)
+    assert services()["tts"]["rtf"]["count"] == MAX_SAMPLES, "windows are bounded"
+    assert len(perf.tts_seconds.samples) == MAX_SAMPLES
+    clock[0] += 400
+    assert services() == empty, "old samples age out"
+
+
+def test_asr_call_is_recorded_only_after_a_successful_transcription():
+    from types import SimpleNamespace
+    from app.performance import Performance
+    from app.voice import transcribe
+
+    perf = Performance()
+    reply = [httpx.Response(200, json={"text": "How many people?"})]
+    services = SimpleNamespace(client=httpx.Client(transport=httpx.MockTransport(lambda request: reply[0])))
+    count = lambda: perf.snapshot([])["kpis"]["services"]["asr"]["rtfx"]["count"]  # noqa: E731
+
+    assert transcribe(services, "http://whisper", _wav(.5), perf) == "How many people?"
+    snapshot = perf.snapshot([])["kpis"]["services"]["asr"]
+    assert snapshot["rtfx"]["count"] == 1 and snapshot["request_seconds"]["count"] == 1
+    elapsed, rtfx = perf.asr_seconds.samples[-1][1], perf.asr_rtfx.samples[-1][1]
+    assert elapsed > 0 and abs(rtfx - 0.5 / elapsed) < 1e-6, "rtfx is audio seconds over request seconds"
+    assert transcribe(services, "http://whisper", _wav(.5)) == "How many people?" and count() == 1, \
+        "warm-ups and callers without a collector are not timed"
+    assert transcribe(services, "http://whisper", b"not a wav", perf) == "How many people?" and count() == 1, \
+        "a malformed WAV is skipped, the transcript still returned"
+    assert transcribe(services, "http://whisper", _wav(0), perf) == "How many people?" and count() == 1
+    for failing, error in ((httpx.Response(503), httpx.HTTPStatusError),
+                           (httpx.Response(200, json={}), ValueError),
+                           (httpx.Response(200, json={"text": "x" * 501}), ValueError)):
+        reply[0] = failing
+        try:
+            transcribe(services, "http://whisper", _wav(.5), perf)
+        except error:
+            pass
+        else:
+            raise AssertionError("failure was swallowed")
+        assert count() == 1, "a failed call is never recorded"
+
+
+def test_tts_synthesis_is_recorded_once_and_not_for_cache_hits_failures_or_warmups():
+    from types import SimpleNamespace
+    from app import speech
+    from app.main import build_synthesizer
+    from app.performance import Performance
+
+    speech.PLAYBACK_MARGIN_SECONDS = 0.0
+    perf = Performance()
+    requests = []
+    reply = [lambda: httpx.Response(200, json={"audio_base64": base64.b64encode(_wav(0.5)).decode()})]
+
+    def upstream(request):
+        requests.append(json.loads(request.content)["input"])
+        return reply[0]()
+
+    app = SimpleNamespace(state=SimpleNamespace(
+        performance=perf, services=SimpleNamespace(client=httpx.Client(transport=httpx.MockTransport(upstream)))))
+    synthesize = build_synthesizer(app, {"services": {"tts": "http://tts"}})
+    tts = lambda: perf.snapshot([])["kpis"]["services"]["tts"]  # noqa: E731
+
+    assert synthesize("Hello there.")[:4] == b"RIFF"
+    assert tts()["request_seconds"]["count"] == 1 and tts()["rtf"]["count"] == 1
+    elapsed, rtf = perf.tts_seconds.samples[-1][1], perf.tts_rtf.samples[-1][1]
+    assert elapsed > 0 and abs(rtf - elapsed / 0.5) < 1e-9, "rtf is request seconds over audio seconds"
+    synthesize.unmeasured("Warm.")
+    assert tts()["rtf"]["count"] == 1 and len(requests) == 2, "a warm-up is a call, but is not timed"
+    reply[0] = lambda: httpx.Response(500)
+    try:
+        synthesize("Fails.")
+    except httpx.HTTPStatusError:
+        pass
+    else:
+        raise AssertionError("failure was swallowed")
+    reply[0] = lambda: httpx.Response(200, json={"audio_base64": base64.b64encode(b"not wav").decode()})
+    try:
+        synthesize("Not audio.")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("invalid audio accepted")
+    assert tts()["rtf"]["count"] == 1, "failed calls are never recorded"
+
+    reply[0] = lambda: httpx.Response(200, json={"audio_base64": base64.b64encode(_wav(0.05)).decode()})
+    arbiter = speech.Arbiter(synthesize, alert_floor=0.0)
+    arbiter.start()
+    try:
+        arbiter.say("answer", "person on Camera 1", ref="c1")
+        _settle(arbiter)
+        assert tts()["rtf"]["count"] == 2
+        arbiter.say("answer", "person on Camera 1", ref="c2")
+        _settle(arbiter)
+        assert arbiter.snapshot()["last"]["cached"] is True and tts()["rtf"]["count"] == 2, \
+            "a cache hit is not a synthesis call"
+        assert requests.count("person on Camera 1,") == 1
+        before = len(requests)
+        assert arbiter.warm("Checking.")
+        deadline = time.monotonic() + 5
+        while len(requests) == before and time.monotonic() < deadline:
+            time.sleep(0.02)
+        assert len(requests) == before + 1
+        time.sleep(0.1)
+        assert tts()["rtf"]["count"] == 2, "the Arbiter's warm-up is not timed"
+    finally:
+        arbiter.close()
+
+
+def test_performance_endpoint_includes_service_kpis_measured_by_the_handheld():
+    import asyncio
+    from types import SimpleNamespace
+    from app.main import create_app
+    from app.performance import Performance
+
+    async def check():
+        app = create_app()
+        app.state.performance = Performance()
+        app.state.cfg = {"streams": [], "services": {"audio_analyzer": "http://whisper"}}
+        app.state.telemetry = types.SimpleNamespace(snapshot=lambda: {"metrics": []})
+        app.state.services = SimpleNamespace(client=httpx.Client(transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, json={"text": "Any vehicles?"}))))
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            before = (await client.get("/api/performance")).json()["data"]["kpis"]["services"]
+            assert (await client.post("/api/voice/transcribe", content=b"bad")).status_code == 422
+            assert (await client.post("/api/voice/transcribe", content=_wav(.5))).status_code == 200
+            after = (await client.get("/api/performance")).json()["data"]["kpis"]["services"]
+        return before, after
+
+    before, after = asyncio.run(check())
+    assert before["asr"]["rtfx"]["count"] == 0 and before["asr"]["rtfx"]["status"] == "no_data"
+    assert after["asr"]["rtfx"]["count"] == 1 and after["asr"]["request_seconds"]["count"] == 1, \
+        "only the successful upload is recorded"
+    assert after["asr"]["rtfx"]["source"] == "handheld" and after["tts"]["rtf"]["count"] == 0
+
+
+def test_time_to_alert_counts_only_alerts_raised_on_appearance():
+    from app.main import _latency
+    from app.performance import Performance
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ing = _ingest(tmp, min_track_observations=3)
+        alerts = _alerts(ing, str(Path(tmp) / "ingest.db"), _SaidArbiter())
+        perf = Performance()
+        ing.performance = alerts.performance = perf
+        alerts.create(ing.conn, {"class_label": "person", "stream_id": "cam1"})
+        alerts.create(ing.conn, {"class_label": "car", "dwell_seconds": 1})
+        alerts.create(ing.conn, {"class_label": "person", "stream_id": "cam2", "min_confidence": 0.95})
+        now = time.time()
+        # Measured from the first published detection (observed_at), 0.25 s ago.
+        _observe(ing, "cam1", 1, count=3, start=now - 0.25)
+        # Waits on purpose: a dwell, and a confidence reached only later.
+        _observe(ing, "cam2", 5, count=15, label="car", start=now - 10)
+        _observe(ing, "cam2", 6, count=3, start=now - 8, confidence=0.9)
+        _observe(ing, "cam2", 6, count=1, start=now - 7, confidence=0.99)
+        # The confidence is reached within admission, after the first sighting.
+        for index, confidence in enumerate((0.9, 0.9, 0.99)):
+            _observe(ing, "cam2", 7, start=now - 5 + index * 0.1, confidence=confidence)
+        # A detection time from the future is not a latency, on the KPI or the alert chip.
+        _observe(ing, "cam1", 8, count=3, start=now + 100)
+        assert ing.conn.execute("SELECT count(*) FROM rule_matches").fetchone()[0] == 5
+        measured = perf.snapshot([])["kpis"]["time_to_alert"]
+        assert measured["count"] == 1 and 0.25 <= measured["last"] < 2, measured
+        state = types.SimpleNamespace(alerts=alerts, arbiter=types.SimpleNamespace(timing=lambda ref: {}))
+        readouts = [_latency(state, match_id)["time_to_alert"] for match_id in alerts.latency]
+        # The alert chip shows time to alert only where the KPI counts it.
+        assert readouts.count(None) == 4 and min(v for v in readouts if v is not None) >= 0.25, readouts
+        ing.conn.close()
+        alerts.close()
+
+
+def test_time_to_alert_skips_grouped_matches():
+    from app.performance import Performance
+
+    with tempfile.TemporaryDirectory() as tmp:
+        ing = _ingest(tmp)
+        said = _SaidArbiter()
+        alerts = _alerts(ing, str(Path(tmp) / "ingest.db"), said)
+        perf = Performance()
+        ing.performance = alerts.performance = perf
+        alerts.create(ing.conn, {"class_label": "person", "cooldown_seconds": 60})
+        now = time.time()
+        for track in (1, 2, 3):  # three people inside one cooldown: one alert
+            _observe(ing, "cam1", track, start=now - 3 + track)
+        states = [row[0] for row in ing.conn.execute("SELECT dispatch_state FROM rule_matches")]
+        assert sorted(states) == ["grouped", "grouped", "pending"], states
+        assert len(said.said) == 1
+        assert perf.snapshot([])["kpis"]["time_to_alert"]["count"] == 1, "grouped matches are not alerts"
+        ing.conn.close()
+        alerts.close()
+
+
 # -- rules, dispatch and the audio arbiter ---------------------------
 class _SaidArbiter:
     def __init__(self):
@@ -4290,9 +4651,9 @@ def test_audio_upload_limits_and_stock_alias():
             release = asyncio.Event()
             import app.main as main_module
             original_transcribe = main_module.transcribe
-            def slow(services, url, data):
+            def slow(services, url, data, performance=None):
                 asyncio.run_coroutine_threadsafe(release.wait(), loop).result(2)
-                return original_transcribe(services, url, data)
+                return original_transcribe(services, url, data, performance)
             loop = asyncio.get_running_loop()
             main_module.transcribe = slow
             try:
@@ -4529,11 +4890,14 @@ def test_voice_acknowledgement_plays_first_and_is_separate_from_the_answer():
         # Cached by the warm-up: no second synthesis, playable at once.
         _wait_text_current(arbiter, "Checking.")
         assert calls.count("Checking.") == 1 and arbiter.snapshot()["current"]["cached"]
+        assert arbiter.snapshot()["current"]["ack"], "the browser must not time the cue as the answer"
         # The browser never confirms the cue: the answer must still be spoken whole.
         arbiter.say_answer("Two people are near the door. Both arrived recently.", generation)
         arbiter.end_answer(generation)
         for expected in ("Two people are near the door.", "Both arrived recently."):
-            assert arbiter.ack(_wait_text_current(arbiter, expected), "ended")
+            speech_id = _wait_text_current(arbiter, expected)
+            assert not arbiter.snapshot()["current"]["ack"]
+            assert arbiter.ack(speech_id, "ended")
         _settle(arbiter)
         order = [e["text"] for e in arbiter.trace if e["event"] == "playing"]
         assert order == ["Checking.", "Two people are near the door.", "Both arrived recently.",
@@ -4819,6 +5183,8 @@ def test_live_and_rule_work_leave_event_loop_responsive():
             app.state.cfg = {"db_path": db, "streams": []}
             app.state.ingest = types.SimpleNamespace(snapshot=lambda: {})
             app.state.telemetry = types.SimpleNamespace(snapshot=lambda: {"metrics": []})
+            from app.performance import Performance
+            app.state.performance = Performance()
             app.state.alerts = types.SimpleNamespace(create=operation, update=operation,
                 act=lambda *a: bool(operation(*a)), confirmed=set(), latency={}, version=0,
                 mark_in_view=lambda *a: None)
@@ -4829,7 +5195,8 @@ def test_live_and_rule_work_leave_event_loop_responsive():
             request = Request({"type": "http", "app": app, "method": "GET",
                                "path": "/api/stream", "headers": []}, receive=receive)
             batch = _live_events(request, (), False, True)
-            assert len(batch) == 2 and batch[0].startswith("event: alert")
+            assert len(batch) == 3 and batch[0].startswith("event: alert")
+            assert batch[2].startswith("event: performance")
             def slow_batch(*args):
                 operation()
                 time.sleep(.1)
@@ -5771,6 +6138,184 @@ def test_telemetry_poller_reports_unavailable_and_timestamp_units():
     ids = {m["id"]: m["value"] for m in snapshot["metrics"]}
     assert ids["memory_available_bytes"] == 250.0, ids
     assert ids["cpu_temperature_c"] == 55.0 and ids["gpu_engine_render_percent"] == 12.0, ids
+
+
+def _svc_payload(series, ts=2_000_000_000_000_000_000):
+    rows = {}
+    for index, (name, value, tags) in enumerate(series):
+        rows[str(index)] = {"name": name, "tags": {"host": "h", **tags},
+                            "fields": {"value": value}, "timestamp": ts}
+    return {"metrics": rows}
+
+
+def _svc_keys():
+    from app.telemetry import SERVICE_METRICS
+    return {svc: set(keys) for svc, keys in SERVICE_METRICS.items()}
+
+
+def test_telemetry_services_all_missing_when_series_absent():
+    from app.telemetry import normalize
+    answer = normalize(_svc_payload([("cpu_usage_idle", 90, {"cpu": "cpu-total"})]),
+                       "h", now=2_000_000_000)
+    assert set(answer["services"]) == {"chat", "asr", "tts"}
+    for svc, keys in _svc_keys().items():
+        assert answer["services"][svc]["state"] == "missing"
+        assert set(answer["services"][svc]["metrics"]) == keys
+        for metric in answer["services"][svc]["metrics"].values():
+            assert metric["state"] == "missing" and metric["value"] is None
+            assert metric["p50"] is None and metric["p95"] is None
+            assert metric["count"] is None and metric["unit"]
+    assert normalize({"metrics": {}}, "h")["services"]["chat"]["state"] == "missing"
+    assert normalize([], "h")["services"]["tts"]["state"] == "missing"
+    other = _svc_payload([("x", 1, {})])
+    assert normalize(other, "zzz")["services"]["asr"]["state"] == "missing"
+
+
+def test_telemetry_services_zero_stale_and_unknown_series():
+    from app.telemetry import normalize
+    series = [
+        ("chatqna_requests_in_flight", 0, {}),
+        ("chatqna_requests_total", 5, {"outcome": "ok"}),
+        ("chatqna_requests_total", 0, {"outcome": "error"}),
+        ("chatqna_unknown_seconds", 9, {}),
+        ("tts_mystery_total", 3, {}),
+    ]
+    answer = normalize(_svc_payload(series), "h", now=2_000_000_000)
+    chat = answer["services"]["chat"]
+    assert chat["state"] == "ok"
+    assert chat["metrics"]["in_flight"]["value"] == 0.0
+    assert chat["metrics"]["in_flight"]["state"] == "ok"
+    assert chat["metrics"]["error_rate_percent"]["value"] == 0.0
+    assert chat["metrics"]["error_rate_percent"]["state"] == "ok"
+    assert chat["metrics"]["ttft_seconds"]["state"] == "missing"
+    assert answer["services"]["tts"]["state"] == "missing"
+    assert "chatqna_unknown_seconds" not in str(answer["services"])
+
+    # Nothing counted yet is not a zero rate.
+    empty = normalize(_svc_payload([("tts_requests_total", 0, {"outcome": "ok"})]),
+                      "h", now=2_000_000_000)
+    assert empty["services"]["tts"]["metrics"]["error_rate_percent"]["value"] is None
+
+    stale = normalize(_svc_payload(series, ts=1_999_999_990_000_000_000),
+                      "h", now=2_000_000_000)
+    assert stale["services"]["chat"]["state"] == "stale"
+    assert stale["services"]["chat"]["metrics"]["in_flight"]["state"] == "stale"
+    assert stale["services"]["chat"]["metrics"]["in_flight"]["value"] == 0.0
+    assert stale["services"]["asr"]["state"] == "missing"
+
+
+def test_telemetry_services_derivations_and_error_rate():
+    from app.telemetry import normalize
+    series = [
+        ("audio_analyzer_audio_duration_seconds_sum", 60.0, {}),
+        ("audio_analyzer_audio_duration_seconds_count", 3, {}),
+        ("audio_analyzer_inference_seconds_sum", 10.0, {}),
+        ("audio_analyzer_inference_seconds_count", 3, {}),
+        ("audio_analyzer_requests_total", 7, {"outcome": "ok"}),
+        ("audio_analyzer_requests_total", 2, {"outcome": "error"}),
+        ("audio_analyzer_requests_total", 1, {"outcome": "timeout"}),
+        ("chatqna_decode_tokens_per_second_avg", 42.5, {"service_name": "chat"}),
+        ("chatqna_decode_tokens_per_second_count", 4, {"service_name": "chat"}),
+        ("tts_rtf", 0.25, {}),
+    ]
+    answer = normalize(_svc_payload(series), "h", now=2_000_000_000)
+    asr = answer["services"]["asr"]["metrics"]
+    assert asr["audio_seconds"]["value"] == 20.0
+    assert asr["model_seconds"]["value"] == 10.0 / 3
+    assert asr["model_seconds"]["count"] == 3
+    assert abs(asr["rtfx"]["value"] - 6.0) < 1e-9 and asr["rtfx"]["unit"] == "x"
+    assert asr["error_rate_percent"]["value"] == 30.0
+    assert asr["model_seconds"]["p50"] is None and asr["model_seconds"]["p95"] is None
+    chat = answer["services"]["chat"]["metrics"]["decode_tokens_per_second"]
+    assert chat["value"] == 42.5 and chat["count"] == 4 and chat["p95"] is None
+    assert answer["services"]["tts"]["metrics"]["rtf"]["value"] == 0.25
+    # Without request time there is no RTFx to invent.
+    only_audio = normalize(_svc_payload(series[:2]), "h", now=2_000_000_000)
+    assert only_audio["services"]["asr"]["metrics"]["rtfx"]["state"] == "missing"
+
+
+def test_telemetry_services_bucket_percentiles_nearest_rank():
+    from app.telemetry import normalize
+    series = [("chatqna_ttft_seconds_bucket", cum, {"le": le, "url": "http://c/metrics"})
+              for le, cum in (("0.1", 50), ("0.5", 90), ("1", 100), ("+Inf", 100))]
+    series += [("chatqna_ttft_seconds_sum", 30.0, {"url": "http://c/metrics"}),
+               ("chatqna_ttft_seconds_count", 100, {"url": "http://c/metrics"})]
+    ttft = normalize(_svc_payload(series), "h",
+                     now=2_000_000_000)["services"]["chat"]["metrics"]["ttft_seconds"]
+    assert ttft["p50"] == 0.1 and ttft["p95"] == 1.0
+    assert ttft["count"] == 100 and ttft["value"] == 0.3 and ttft["state"] == "ok"
+    # Rank beyond the last finite bucket has no finite upper bound.
+    over = [("chatqna_ttft_seconds_bucket", cum, {"le": le})
+            for le, cum in (("0.1", 10), ("+Inf", 100))]
+    over += [("chatqna_ttft_seconds_sum", 100.0, {}), ("chatqna_ttft_seconds_count", 100, {})]
+    ttft = normalize(_svc_payload(over), "h",
+                     now=2_000_000_000)["services"]["chat"]["metrics"]["ttft_seconds"]
+    assert ttft["p50"] is None and ttft["p95"] is None and ttft["count"] == 100
+    # Series split by a label are one service: added up, not the newest label set.
+    split = [("chatqna_request_seconds_bucket", cum, {"le": le, "outcome": outcome})
+             for outcome, rows in (("ok", (("1", 9), ("+Inf", 9))), ("error", (("1", 0), ("+Inf", 1))))
+             for le, cum in rows]
+    split += [("chatqna_request_seconds_sum", 4.5, {"outcome": "ok"}),
+              ("chatqna_request_seconds_count", 9, {"outcome": "ok"}),
+              ("chatqna_request_seconds_sum", 5.5, {"outcome": "error"}),
+              ("chatqna_request_seconds_count", 1, {"outcome": "error"})]
+    request = normalize(_svc_payload(split), "h",
+                        now=2_000_000_000)["services"]["chat"]["metrics"]["request_seconds"]
+    assert request["count"] == 10 and request["value"] == 1.0 and request["p50"] == 1.0, request
+    # Averages split by a label are weighted by their own counts.
+    averaged = [("chatqna_decode_tokens_per_second_avg", 20.0, {"outcome": "ok"}),
+                ("chatqna_decode_tokens_per_second_count", 3, {"outcome": "ok"}),
+                ("chatqna_decode_tokens_per_second_avg", 40.0, {"outcome": "error"}),
+                ("chatqna_decode_tokens_per_second_count", 1, {"outcome": "error"})]
+    speed = normalize(_svc_payload(averaged), "h",
+                      now=2_000_000_000)["services"]["chat"]["metrics"]["decode_tokens_per_second"]
+    assert speed["value"] == 25.0 and speed["count"] == 4, speed
+
+
+def test_telemetry_malformed_bucket_does_not_blank_host_metrics():
+    from app.telemetry import normalize
+    for tags in ({}, {"le": "oops"}, {"le": None}, {"le": "nan"}):
+        series = [("cpu_usage_idle", 90, {"cpu": "cpu-total"}),
+                  ("chatqna_ttft_seconds_bucket", 1, tags)]
+        answer = normalize(_svc_payload(series), "h", now=2_000_000_000)
+        assert answer["status"] == "ok" and answer["metrics"], tags
+        assert answer["services"]["chat"]["metrics"]["ttft_seconds"]["state"] == "missing"
+        assert answer["services"]["chat"]["state"] == "missing"
+    # A good family next to a bad bucket still reads.
+    series = [("chatqna_ttft_seconds_bucket", 1, {}),
+              ("chatqna_ttft_seconds_bucket", 100, {"le": "+Inf"}),
+              ("chatqna_ttft_seconds_sum", 30.0, {}), ("chatqna_ttft_seconds_count", 100, {})]
+    ttft = normalize(_svc_payload(series), "h",
+                     now=2_000_000_000)["services"]["chat"]["metrics"]["ttft_seconds"]
+    assert ttft["state"] == "ok" and ttft["value"] == 0.3
+
+
+def test_telemetry_service_reader_failure_keeps_host_metrics():
+    from app import telemetry
+
+    def boom(*args):
+        raise RuntimeError("boom")
+
+    original = telemetry._services
+    telemetry._services = boom
+    try:
+        answer = telemetry.normalize(
+            _svc_payload([("cpu_usage_idle", 90, {"cpu": "cpu-total"})]), "h", now=2_000_000_000)
+    finally:
+        telemetry._services = original
+    assert answer["status"] == "ok" and answer["metrics"]
+    assert answer["services"]["tts"]["state"] == "missing"
+
+
+def test_telemetry_snapshot_has_services_before_first_poll():
+    from app import telemetry
+    poller = telemetry.Telemetry(object(), "h")
+    first = poller.snapshot()
+    assert first["reason"] == "starting"
+    assert set(first["services"]) == {"chat", "asr", "tts"}
+    first["services"]["chat"]["metrics"]["ttft_seconds"]["value"] = 99
+    again = poller.snapshot()
+    assert again["services"]["chat"]["metrics"]["ttft_seconds"]["value"] is None
 
 
 def test_server_signal_stops_streams_before_uvicorn_drains_them():

@@ -98,6 +98,17 @@ def _utc(epoch: float) -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
 
 
+def _geometry(obj: dict, context: dict, meta: dict) -> dict:
+    """Box and frame size of one observation, as the alert zone check reads them."""
+    rect = obj.get("detection_rect")
+    if rect is None and all(k in obj for k in ("x", "y", "w", "h")):
+        rect = [obj.get(k) for k in ("x", "y", "w", "h")]
+    # DLSPS publishes the frame size as metadata width/height.
+    return {"detection_rect": rect,
+            "frame_width": obj.get("frame_width", context.get("frame_width", meta.get("width"))),
+            "frame_height": obj.get("frame_height", context.get("frame_height", meta.get("height")))}
+
+
 class Ingest:
     """Owns its own SQLite connection; the API threads never share this one."""
 
@@ -160,6 +171,8 @@ class Ingest:
         self.counters: Counter = Counter()
         # Rule matcher; evaluated per observation of a logical track.
         self.alerts = None
+        # Performance collector (frame rates); optional.
+        self.performance = None
         self.frames_since_commit = 0
         self.stopping = threading.Event()
         self.client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -248,6 +261,8 @@ class Ingest:
         if observed_at < self.last_observed.get(stream_id, 0.0):
             return
         self.last_observed[stream_id] = observed_at
+        if self.performance is not None:
+            self.performance.frame(stream_id, context)
 
         with self.lock:
             if stream_id in self.draining:
@@ -301,6 +316,8 @@ class Ingest:
                     and confidence >= self.predicted_confidence):
                 confidence = None
             key = (stream_id, identity[0], identity[1], tracker_id)
+            geometry = _geometry(obj, context, meta)
+            first_seen = None
             first_stamp, first_at, count = stamp, observed_at, 1
             first_frame = (context.get("frame_sequence"), context.get("source_frame_id"))
             replay = [(obj, observed_at, stamp)]
@@ -309,7 +326,8 @@ class Ingest:
                 if seed is None or observed_at - seed["last_at"] > self.gap:
                     seed = self.tentative[key] = {"stamp": stamp, "at": observed_at,
                                                   "count": 0, "peak": None, "frame": first_frame,
-                                                  "attributes": []}
+                                                  "attributes": [],
+                                                  "first": {"peak_confidence": confidence, **geometry}}
                 seed["count"] += 1
                 # Classifier output seen before admission is replayed, with its own
                 # timestamp, once the track is stored (at most min_observations entries).
@@ -324,6 +342,7 @@ class Ingest:
                 del self.tentative[key]
                 first_stamp, first_at, count = seed["stamp"], seed["at"], seed["count"]
                 first_frame, confidence = seed["frame"], seed["peak"]
+                first_seen = seed["first"]
                 replay = seed["attributes"]
             self.conn.execute(
                 """INSERT INTO tracks (stream_id, tracking_session_id, history_generation,
@@ -342,12 +361,15 @@ class Ingest:
             if key in self.parked:
                 self._attach_parked(key)
             entry = self.active.get(key)
-            if entry is None:
+            admitted = entry is None
+            if admitted:
                 self.active[key] = entry = {
                     "stream_id": stream_id, "tracker_id": tracker_id, "class_label": label,
                     "first_observed_utc": first_stamp, "observation_count": 0,
                     "peak_confidence": confidence, "confidence_freshness": FRESHNESS,
                     "first_at": first_at,
+                    # What the rules saw on the first sighting, for time to alert.
+                    "first_seen": first_seen or {"peak_confidence": confidence, **geometry},
                 }
                 if key in self.first_crop:
                     entry["first_crop_at"] = self.first_crop.pop(key)
@@ -356,14 +378,7 @@ class Ingest:
             entry["observation_count"] += count
             if confidence is not None:
                 entry["peak_confidence"] = max(entry["peak_confidence"] or 0.0, confidence)
-            rect = obj.get("detection_rect")
-            if rect is None and all(k in obj for k in ("x", "y", "w", "h")):
-                rect = [obj.get(k) for k in ("x", "y", "w", "h")]
-            entry["detection_rect"] = rect
-            # DLSPS publishes the frame size as metadata width/height.
-            for field, meta_field in (("frame_width", "width"), ("frame_height", "height")):
-                value = obj.get(field, context.get(field, meta.get(meta_field)))
-                entry[field] = value
+            entry.update(geometry)
             entry["object_touches_frame"] = bool(
                 obj.get("object_touches_frame", context.get("object_touches_frame", False)))
             if count > 1:
@@ -375,7 +390,13 @@ class Ingest:
                 if entry.get("track_id") is None:
                     entry["track_id"] = self._track_id(key)
                 if entry["track_id"] is not None:
-                    self.alerts.evaluate(self.conn, entry["track_id"], entry)
+                    # A match on the admitting observation is an appearance alert,
+                    # the case time to alert measures.
+                    entry["admitted_now"] = admitted
+                    try:
+                        self.alerts.evaluate(self.conn, entry["track_id"], entry)
+                    finally:
+                        entry.pop("admitted_now", None)
 
         self.frames_since_commit += 1
         if self.frames_since_commit >= 30:
