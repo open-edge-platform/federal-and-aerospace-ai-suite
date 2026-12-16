@@ -63,7 +63,7 @@ Follow these steps to deploy and use the application:
 2. [How To Use](./how-to-guides.md) — Operate the application: QGroundControl, the ground station, deployment modes, troubleshooting.
 3. [How to Customize](./how-to-customize.md) — Change cameras, models, pipelines, the overlay and live-search tuning.
 
-Alternatively, on an Ubuntu 24.04 target, use [Installation on Ubuntu](./installation-on-ubuntu.md)
+Alternatively, on an Ubuntu 24.04 target, use [Installation on Ubuntu](../infrastructure/uav-vision-analytics/installation-on-ubuntu.md)
 to install and start the application with the OEP CLI Installer in place of step 1.
 
 <!--hide_directive
@@ -71,7 +71,6 @@ to install and start the application with the OEP CLI Installer in place of step
 :hidden:
 
 Install UAV Vision Analytics <./install-uav-app.md>
-Installation on Ubuntu <./installation-on-ubuntu.md>
 How To Use <./how-to-guides.md>
 How To Customize <./how-to-customize.md>
 Troubleshooting <./troubleshooting.md>

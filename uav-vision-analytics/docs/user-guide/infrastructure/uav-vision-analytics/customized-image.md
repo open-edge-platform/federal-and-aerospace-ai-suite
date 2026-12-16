@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # Customized Image (Using Image Composer Tool)
 
-The [Image Composer Tool (ICT)](https://docs.openedgeplatform.intel.com/2026.3/platform-software/image-composer-tool/index.html)
+The [Image Composer Tool (ICT)](https://docs.openedgeplatform.intel.com/dev/platform-software/image-composer-tool/index.html)
 is a command-line tool for building custom Linux images from pre-built packages.
 To get a bootable RAW or ISO image, you define the target OS, packages, kernel, and disk layout.
 ICT supports multiple distributions including Ubuntu, Azure Linux, and Red Hat compatible
@@ -14,7 +14,7 @@ distros on x86_64.
 > [!NOTE]
 > This path is intended for advanced users who need fine-grained control over disk
 > layout, installed packages, and package repositories. Most users can start with the simpler
-> path, [using standard Ubuntu image](../uav-vision-analytics/installation-on-ubuntu.md).
+> path, [using standard Ubuntu image](./installation-on-ubuntu.md).
 
 This article will show you how to:
 
@@ -45,7 +45,7 @@ These packages are required before composing any image:
 sudo apt install systemd-ukify golang mmdebstrap
 ```
 
-Follow the instructions at [Image Composition Prerequisites](https://docs.openedgeplatform.intel.com/2026.3/platform-software/image-composer-tool/get-started/installation.html#image-composition-prerequisites) if you face issues installing packages using apt.
+Follow the instructions at [Image Composition Prerequisites](https://docs.openedgeplatform.intel.com/dev/platform-software/image-composer-tool/get-started/installation.html#image-composition-prerequisites) if you face issues installing packages using apt.
 
 > [!NOTE]
 > `mmdebstrap` version 0.8.x (shipped with Ubuntu OS version 22.04) has known
@@ -155,10 +155,7 @@ sudo dd if="$ICT_HOME/workspace/ubuntu-ubuntu24-x86_64/imagebuild/Default_ISO/fe
 Remove the USB stick, connect it to the target system, open the BIOS settings, and select the USB
 stick under **Boot → Boot options**. Save the changes and reboot; the automatic installation starts.
 
-After the OS is installed, configure connection and/or proxy to access Internet and wait for around ~5 minutes for automatic updates to finish. After that, install the applications with `openedge-cli`:
-
-- [Install UAV Vision Analytics on Ubuntu](../uav-vision-analytics/installation-on-ubuntu.md)
-- [Install UAV Ground Station on Ubuntu](../uav-ground-station/installation-on-ubuntu.md)
+After the OS is installed, configure connection and/or proxy to access Internet and wait for around ~5 minutes for automatic updates to finish. After that, install UAV Vision Analytics with `openedge-cli`, as described in [Installation on Ubuntu](./installation-on-ubuntu.md). Check that the target meets the [System Requirements](./system-requirements.md) before you start.
 
 ## Package curation and template customization
 

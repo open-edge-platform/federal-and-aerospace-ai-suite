@@ -25,7 +25,7 @@ application.
 
 ## Documentation
 
-- [Installation on Ubuntu](./installation-on-ubuntu.md): install and start the ground station on Ubuntu 24.04
+- [Installation on Ubuntu](../infrastructure/uav-ground-station/installation-on-ubuntu.md): install and start the ground station on Ubuntu 24.04
   with the OEP CLI Installer.
 - [Get Started](./get-started.md): deploy the ground station, connect a UAV host, and use VSS search,
   multiple UAVs, and Flight Summary.
@@ -36,7 +36,6 @@ application.
 :::{toctree}
 :hidden:
 
-Installation on Ubuntu <./installation-on-ubuntu.md>
 Get Started <./get-started.md>
 Configuration <./configuration.md>
 Release Notes <./release-notes.md>

@@ -5,28 +5,33 @@ SPDX-License-Identifier: Apache-2.0
 
 # Infrastructure Setup
 
-There are 2 ways to prepare the infrastructure needed by the UAV applications:
+Prepare the target for each UAV application by choosing a workflow: install the application on an existing Ubuntu 24.04 system with the OEP CLI Installer, or build a customized Ubuntu image with the Image Composer Tool and install it from a bootable USB. Select UAV Analytics for the UAV host that runs object detection and captioning, or UAV Ground Station for the machine that runs the browser dashboard.
 
-1. **Edgepack on Ubuntu** — on an existing Ubuntu 24.04 system, install the Edge Pack and
-   the applications with the OEP CLI Installer. See
-   [Installation on Ubuntu](./infrastructure/installation-on-ubuntu.md), which also links to the
-   [UAV Vision Analytics](./uav-vision-analytics/installation-on-ubuntu.md) and
-   [UAV Ground Station](./uav-ground-station/installation-on-ubuntu.md) installation guides.
-2. **Customized image** — build a customized Ubuntu ISO with the Image Composer Tool,
-   write it to a bootable USB, and install it on the target. See
-   [Customized Image](./infrastructure/customized-image.md).
+<!--hide_directive
+::::{grid} 1 2 2 2
+:::{grid-item-card} UAV Vision Analytics
+:class-card: homepage-card-container-big
+:link: ./infrastructure/uav-vision-analytics-infrastructure
+:link-type: doc
 
-For the hardware and software features the provisioned platform provides, see
-[Infrastructure Capabilities](./infrastructure/platform-capabilities.md). For common
-problems, see the [Troubleshooting guide](./infrastructure/troubleshooting.md).
+Prepare the UAV host that runs UAV Vision Analytics.
+:::
+:::{grid-item-card} UAV Ground Station
+:class-card: homepage-card-container-big
+:link: ./infrastructure/uav-ground-station-infrastructure
+:link-type: doc
+
+Prepare the machine that runs the UAV Ground Station dashboard.
+:::
+::::
+hide_directive-->
 
 <!--hide_directive
 :::{toctree}
 :hidden:
 
-Installation on Ubuntu <./infrastructure/installation-on-ubuntu.md>
-Customized Image <./infrastructure/customized-image.md>
-System Requirements <./get-started/system-requirements.md>
+UAV Vision Analytics <./infrastructure/uav-vision-analytics-infrastructure.md>
+UAV Ground Station <./infrastructure/uav-ground-station-infrastructure.md>
 Infrastructure Capabilities <./infrastructure/platform-capabilities.md>
 Troubleshooting <./infrastructure/troubleshooting.md>
 

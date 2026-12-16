@@ -26,7 +26,8 @@ Mission Sensing Service Blueprint demonstrates how a Time-Sensitive Networking (
 AI video workloads deterministic while the network is flooded with background traffic. This
 blueprint is a preview.
 
-The blueprint's main component is the Deterministic Threat Detection application. It uses an
+The blueprint's main component is the [Deterministic Threat Detection](./deterministic-threat-detection/index.md)
+application (see [Reference Applications](./applications.md)). It uses an
 IEEE 802.1Qbv Time-Aware Shaper (TAS), which confines the background load to its own time
 slot, so the camera traffic keeps its low latency and the tracking quality remains stable.
 A single web dashboard runs two use cases:
@@ -44,14 +45,12 @@ both use cases. With it on, they are unaffected.
 The setup requires four Linux machines and a Moxa TSN switch. For details, see
 [System Requirements](./get-started/system-requirements.md).
 
-
-
 ## Installation Guide
 
 Follow the steps below to set up and run the blueprint:
 
 1. [Infrastructure Setup](./infrastructure-setup.md) — Install the application with the OEP CLI Installer.
-2. [Deterministic Threat Detection](./deterministic-threat-detection/index.md) — Prepare the machines and the switch, then start the application.
+2. [Reference Applications](./applications.md) — Deploy and use the Deterministic Threat Detection application: prepare the machines and the switch, then start the application.
 3. [Edge Workloads and Benchmarks Guide](./benchmarking/run-edge-benchmarks.md) — Measure the platform performance of the edge node.
 
 <!--hide_directive
@@ -59,7 +58,7 @@ Follow the steps below to set up and run the blueprint:
 :hidden:
 
 Infrastructure Setup <./infrastructure-setup.md>
-Deterministic Threat Detection <./deterministic-threat-detection/index.md>
+Reference Applications <./applications.md>
 Benchmarks <./benchmarking/run-edge-benchmarks.md>
 AI Agent SKILLs <agents.md>
 Release Notes <./release-notes.md>

@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 This guide installs the Mission Sensing Service Blueprint, with the Deterministic Threat
 Detection application, on an Ubuntu 24.04 target using the
-[Open Edge Platform (OEP) CLI Installer](https://github.com/open-edge-platform/edge-ai-libraries/tree/release-2026.3.0/frameworks/oep-installer-cli)
+[Open Edge Platform (OEP) CLI Installer](https://docs.openedgeplatform.intel.com/2026.3/OEP-articles/oep-cli-installer/index.html)
 (`openedge-cli`). It is a single self-contained shell script that installs the Intel Edge Pack
 components and downloads the application without the need for manual OS image build.
 
@@ -47,6 +47,12 @@ after the reboot, continue with the application installation.
 openedge-cli install deterministic_threat_detection
 ```
 
+If `openedge-cli` is not yet installed, run the installer directly from the script instead:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/release-2026.3.0/frameworks/oep-installer-cli/rendered/openedge-cli-federal-aerospace | bash -s -- install deterministic_threat_detection
+```
+
 To install the whole profile (blueprint and application) in one step:
 
 ```bash
@@ -75,5 +81,6 @@ openedge-cli remove deterministic_threat_detection --remove-all
 
 ## Related Guides
 
+- [OEP CLI Installer guide](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html) — full installer documentation.
 - [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md) — full command reference, options, and credentials handling.
 - [System Requirements](../get-started/system-requirements.md) — host, TSN and switch preparation.

@@ -11,14 +11,14 @@ one or more of the following applications:
 - [UAV Ground Station](./uav-ground-station/index.md) — a browser dashboard that shows the live
   video, scene captions, and host utilization of one or more UAV Vision Analytics hosts. To
   install it, see
-  [Installation of the UAV Ground Station on Ubuntu](./uav-ground-station/installation-on-ubuntu.md).
+  [Installation of the UAV Ground Station on Ubuntu](./infrastructure/uav-ground-station/installation-on-ubuntu.md).
 
 <!--hide_directive
 :::{toctree}
 :hidden:
 
-UAV Vision Analytics Application <./uav-vision-analytics/index.md>
-UAV Ground Station Application <./uav-ground-station/index.md>
+UAV Vision Analytics <./uav-vision-analytics/index.md>
+UAV Ground Station <./uav-ground-station/index.md>
 
 :::
 hide_directive-->

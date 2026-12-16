@@ -61,7 +61,7 @@ sequenceDiagram
 
 ### System Requirements
 
-See [System Requirements](../../get-started/system-requirements.md) for the full list of software and hardware prerequisites.
+See [System Requirements](../../infrastructure/uav-vision-analytics/system-requirements.md) for the full list of software and hardware prerequisites.
 
 ### 1. Configure environment
 

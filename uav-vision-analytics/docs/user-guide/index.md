@@ -19,6 +19,7 @@ flight controller telemetry on a companion compute platform. It provides two app
 run on top of the Edge Node Infrastructure software - an edge computing platform, which
 enables hardware acceleration capabilities. See
 [Reference Applications](./applications.md) for documentation of:
+
 - [UAV Vision Analytics](./uav-vision-analytics/index.md) and
 - [UAV Ground Station](./uav-ground-station/index.md).
 
@@ -28,13 +29,13 @@ enables hardware acceleration capabilities. See
 
 Follow the steps below to set up and run the UAV Blueprint:
 
-1. [Infrastructure Setup](./infrastructure-setup.md) — Prepare the target with [Installation on Ubuntu](./infrastructure/installation-on-ubuntu.md) or a [Customized Image](./infrastructure/customized-image.md).
+1. [Infrastructure Setup](./infrastructure-setup.md) — Prepare the target for [UAV Analytics](./infrastructure/uav-vision-analytics-infrastructure.md) or the [UAV Ground Station](./infrastructure/uav-ground-station-infrastructure.md), with Installation on Ubuntu or a Customized Image.
 2. [Reference Applications](./applications.md) — Install, operate, and customize
    UAV Vision Analytics, and optionally add the UAV Ground Station to view the cameras from a
    separate machine.
 3. [Benchmarks](./benchmark.md) — Measure stream density and hardware utilization.
 
-Alternatively, on an Ubuntu 24.04 target, use [Installation on Ubuntu](./uav-vision-analytics/installation-on-ubuntu.md) to
+Alternatively, on an Ubuntu 24.04 target, use [Installation on Ubuntu](./infrastructure/uav-vision-analytics/installation-on-ubuntu.md) to
 install and start the UAV Vision Analytics application with the OEP CLI Installer in place of
 steps 1–2.
 
