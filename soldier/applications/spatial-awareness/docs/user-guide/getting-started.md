@@ -10,6 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 From the repository root:
 
 ```bash
+cd soldier/applications/spatial-awareness
 ./install.sh
 ```
 
@@ -40,6 +41,7 @@ changes on reruns with Intel GPU repository pins.
 Launch from desktop icon (`Scenescape Handheld`) or:
 
 ```bash
+cd soldier/applications/spatial-awareness
 ./scripts/launch-app.sh
 ```
 

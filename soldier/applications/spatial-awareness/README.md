@@ -33,9 +33,8 @@ controller, broker, and optional mapping services run on a separate edge node
 
 ## Install
 
-From application main directory:
-
 ```bash
+cd soldier/applications/spatial-awareness
 ./install.sh
 ```
 
