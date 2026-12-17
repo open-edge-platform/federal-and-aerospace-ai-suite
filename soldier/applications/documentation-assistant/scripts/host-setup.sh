@@ -20,7 +20,7 @@ require_ubuntu() {  # require_ubuntu WHAT
   local id version
   id="$(os_field ID)"; version="$(os_field VERSION_ID)"
   [[ "$id" == ubuntu ]] && dpkg --compare-versions "${version:-0}" ge 24.04 && return 0
-  die "$1 is missing and automatic setup supports Ubuntu 24.04+ only (found ${id:-unknown} ${version}). Install it manually (docs/user-guide/install.md) and re-run make prereq."
+  die "$1 is missing and automatic setup supports Ubuntu 24.04+ only (found ${id:-unknown} ${version}). Install it manually (docs/user-guide/install-doc-assistant.md) and re-run make prereq."
 }
 
 pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }

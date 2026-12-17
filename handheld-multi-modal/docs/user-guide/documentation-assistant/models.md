@@ -31,7 +31,7 @@ or if the Chat Q&A Core image contains model files.
 ## Models Used
 
 | Model | Stage | Parameters | Publisher / lineage | License | Seeded by default |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | `google/gemma-4-E2B-it` | LLM (default) | 5.1B (2.3B effective) | Google DeepMind | Apache-2.0 | Yes |
 | `microsoft/Phi-3.5-mini-instruct` | LLM | 3.8B | Microsoft | MIT | No |
 | `Intel/neural-chat-7b-v3-3` | LLM (English) | 7B | Intel, Mistral-7B-v0.1 base | Apache-2.0 | No |
@@ -46,7 +46,7 @@ in Settings.
 ## How Each Model Is Prepared
 
 | Model | Export (CPU, GPU) | NPU export |
-|---|---|---|
+| --- | --- | --- |
 | Gemma 4 E2B | `scripts/export_model.py`: text-only OpenVINO™ Intermediate Representation (IR), Neural Network Compression Framework (NNCF) INT4_ASYM, group size 128, greedy decoding | INT4_SYM channel-wise in `<model>/npu` |
 | Phi-3.5-mini, neural-chat-7b, Mistral-7B | Chat Q&A Core's optimum-intel export, INT8 | INT4 channel-wise in `<model>/npu`, created through Chat Q&A Core |
 | embeddinggemma-2 | Model-export image (`docker/model-export.Dockerfile`, no network): text-only FP32 IR. The export fails unless it matches sentence-transformers (cosine ≥ 0.999). | The same IR, compiled at [1, 512] |
@@ -63,7 +63,7 @@ CPU f32 results (worst cosine 0.99999). The values come from the `embedding:` bl
 ## NPU Constraints
 
 | Constraint | Effect |
-|---|---|
+| --- | --- |
 | Static shapes | The LLM prompt is capped at 4,096 tokens; the lowest-ranked chunks are dropped to fit. Embedding chunks are cut at 512 tokens. |
 | INT4 channel-wise LLM weights | Answers are shorter and lower in quality than on the GPU or CPU, especially for prompts above about 2,000 tokens. |
 | One NPU job at a time, with a 5 ms gap | Retrieval for another question waits until the current answer is finished. This avoids NPU MMU translation faults. |

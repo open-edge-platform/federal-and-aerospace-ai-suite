@@ -8,6 +8,10 @@ one or more of the following applications:
 - [Handheld Multi-Modal Application](./multi-modal/index.md) — a multi-modal AI operator console
   that combines live camera analytics, evidence search, mission documents, rule-based alerts,
   and voice interaction in a single browser UI. All inference runs locally on the device.
+- [Handheld User Documentation Assistant](./documentation-assistant/index.md) — an offline
+  assistant for maintenance manuals on Intel® Core™ Ultra handheld devices for uploading repair
+  manuals and asking questions in plain language. The answers are numbered procedure steps with
+  page citations, and a citation opens the manual at the cited page with its diagrams.
 - [AI Playground](./ai-playground.md) — an optional open source generative AI application
   suite for offline AI chat, code assistance, document search, image analysis, and image and
   video generation.
@@ -16,8 +20,9 @@ one or more of the following applications:
 :::{toctree}
 :hidden:
 
-Handheld Multi-Modal <multi-modal/index.md>
-AI Playground <ai-playground.md>
+Handheld Multi-Modal <./multi-modal/index.md>
+Handheld User Documentation Assistant <./documentation-assistant/index.md>
+AI Playground <./ai-playground.md>
 
 :::
 hide_directive-->

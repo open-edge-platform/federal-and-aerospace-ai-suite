@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 # Handheld User Documentation Assistant: app contract
 
 A thin app layer (backend and touch UI) on top of stock Open Edge Platform components. Read
-[docs/user-guide/architecture.md](docs/user-guide/architecture.md) before you change the
+[docs/user-guide/architecture.md](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/architecture.md) before you change the
 architecture.
 
 ## Boundaries
@@ -47,7 +47,7 @@ chatqna-core, metrics-manager, socket-proxy: internal networks, no internet
 ## Models
 
 - Use only the models in `config/models.yaml`, at their pinned revisions. Each one must be in
-  the approved register in [docs/user-guide/models.md](docs/user-guide/models.md).
+  the approved register in [docs/user-guide/models.md](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/models.md).
 - Never persist Hugging Face tokens in `.env`, configs, logs or Git.
 
 ## Devices
@@ -96,5 +96,5 @@ Backend dev: `cd backend && python3.12 -m venv .venv && .venv/bin/pip install -r
 - Report every performance number together with the hardware, models, devices and precision it
   was measured with. Use the Benchmark page or `make benchmark`, which record all of them.
 - `eval/*.jsonl` hold questions, gold pages and IDs, never manual text. `tools/validate_eval.py`
-  checks the schema (see [docs/user-guide/benchmarks.md](docs/user-guide/benchmarks.md)).
+  checks the schema (see [docs/user-guide/benchmarks.md](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/benchmarks.md)).
 - `data/`, `reports/` and `.env` are local only and are never committed.

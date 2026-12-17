@@ -19,7 +19,7 @@ The source directory is `documentation-assistant`. Code identifiers use the shor
 `doc-assistant`: the Compose project, the image and container names, and the UI package. The
 app header shows the short title "Documentation Assistant".
 
-![Ask page: a cited, step-by-step answer from an FAA handbook, with the device metrics panel showing CPU, GPU, NPU, memory and power](docs/user-guide/_assets/assistant-ui.jpg)
+![Ask page: a cited, step-by-step answer from an FAA handbook, with the device metrics panel showing CPU, GPU, NPU, memory and power](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/_assets/assistant-ui.jpg)
 
 ## Features
 
@@ -71,11 +71,11 @@ third-party-programs.md  Third-party software and model notices
 
 All images are pinned by digest in [`config/images.env`](config/images.env).
 
-[![Architecture diagram](docs/user-guide/_assets/architecture.svg)](docs/user-guide/_assets/architecture.svg)
+![Architecture diagram](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/_assets/architecture.svg)
 
 The Backend never runs inference; it calls Chat Q&A Core and Metrics Manager over their APIs.
 The running application also shows the detected platform and model placement on its
-Architecture page. See [Architecture](docs/user-guide/architecture.md) for details.
+Architecture page. See [Architecture](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/architecture.md) for details.
 
 ## Prerequisites
 
@@ -98,14 +98,14 @@ make run           # prints the URL, by default http://127.0.0.1:8090
 make               # list all commands
 ```
 
-See [Install the Application](docs/user-guide/install.md) for proxies, optional models
+See [Install the Application](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/install-doc-assistant.md) for proxies, optional models
 and uninstalling.
 
 ## Endpoints
 
 The application binds to `127.0.0.1` and has no authentication. For remote access, use an SSH
 tunnel, and read
-[Secure Configuration](docs/user-guide/access-application.md#secure-configuration) before you
+[Secure Configuration](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/access-application.md#secure-configuration) before you
 change `BIND_ADDRESS`.
 
 | Service | URL | Notes |
@@ -133,23 +133,23 @@ make test-ui-layout  UI layout checks (Playwright)
 
 ## Documentation
 
-- [User Guide](docs/user-guide/index.md)
-- [Install the Application](docs/user-guide/install.md)
-- [Access Application User Interface](docs/user-guide/access-application.md)
-- [Operator Guide](docs/user-guide/operator-guide.md)
-- [Application Operations](docs/user-guide/application-operations.md)
-- [Architecture](docs/user-guide/architecture.md)
-- [Models](docs/user-guide/models.md)
-- [Benchmarks and Evaluation](docs/user-guide/benchmarks.md)
-- [Limits and Known Limitations](docs/user-guide/limits.md)
-- [Privacy and Data Handling](docs/user-guide/privacy.md)
-- [Release Notes](docs/user-guide/release-notes.md)
+- [User Guide](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/index.md)
+- [Install the Application](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/install-doc-assistant.md)
+- [Access Application User Interface](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/access-application.md)
+- [Operator Guide](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/operator-guide.md)
+- [Application Operations](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/application-operations.md)
+- [Architecture](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/architecture.md)
+- [Models](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/models.md)
+- [Benchmarks and Evaluation](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/benchmarks.md)
+- [Limits and Known Limitations](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/limits.md)
+- [Privacy and Data Handling](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/privacy.md)
+- [Release Notes](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/release-notes.md)
 
 Demo handbooks: FAA maintenance handbooks, U.S. Government works (public domain), downloaded by
 `make demo-prereq` and not part of this repository.
 
 The application is licensed under [Apache 2.0](../../../LICENSE); models are downloaded from their
-publishers under their own licenses (see [Models](docs/user-guide/models.md)). See
+publishers under their own licenses (see [Models](../../../handheld-multi-modal/docs/user-guide/documentation-assistant/models.md)). See
 [CONTRIBUTING.md](../../../CONTRIBUTING.md) for contributions and [SECURITY.md](../../../SECURITY.md) to report a
 vulnerability. The application is intended for reference and demonstration on a single-user,
 offline device, not for production environments.
