@@ -5,6 +5,10 @@ connects to, the base viewer, the optional VSS search overlay, multi-UAV use,
 and the Flight Summary report. See [Configuration](configuration.md) for the
 full `.env` variable reference.
 
+> **Quick setup:** use the Open Edge Platform (OEP) CLI installer to install and start the
+> application in one step. Follow [Install with the OEP CLI installer](../infrastructure/uav-ground-station/installation-on-ubuntu.md)
+> and skip the manual steps below.
+
 ## Deploy the UAV Side First
 
 `uav-ground-station` is a remote *viewer* — it has nothing to show until a
