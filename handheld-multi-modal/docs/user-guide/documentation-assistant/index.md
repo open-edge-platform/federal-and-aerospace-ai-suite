@@ -42,7 +42,7 @@ device.
 
 Follow these steps to deploy and use the application:
 
-1. [Install the Application](./install.md) — Prepare the device, download the approved
+1. [Install the Application](./install-doc-assistant.md) — Prepare the device, download the approved
    models, and start the application.
 2. [Access Application User Interface](./access-application.md) — Open the touch UI locally, in
    kiosk mode, or through an SSH tunnel.
@@ -119,7 +119,7 @@ All images are pinned by digest in
 :::{toctree}
 :hidden:
 
-Install the Documentation Assistant <./install.md>
+Install the Documentation Assistant <./install-doc-assistant.md>
 Access Application User Interface <./access-application.md>
 Operator Guide <./operator-guide.md>
 Application Operations <./application-operations.md>
