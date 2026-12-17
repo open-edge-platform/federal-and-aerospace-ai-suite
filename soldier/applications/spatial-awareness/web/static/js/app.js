@@ -32,6 +32,12 @@ import {
   isDuplicateDispatchStamp,
 } from "./voice_dispatch.js?v=map-default";
 import { note as activityNote, clear as activityClear } from "./activity.js";
+import { BACKEND_TIMING, DataActivityController } from "./data_activity.js";
+
+const _dataActivity = new DataActivityController();
+let _baselineChecked = false;
+let _committedBaseline = false;
+let _mapDataSignature = "";
 
 const _ICON_PLAY = `<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
 const _ICON_STOP = `<svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>`;
@@ -306,61 +312,15 @@ function _drawDetectionOverlay() {
   }
 }
 
-async function _pollAprilTagOverlay() {
-  while (true) {
-    await new Promise((r) => setTimeout(r, _slamRunning ? 120 : 600));
-    if (!_slamRunning) {
-      if ((_aprilTagOverlay.tags || []).length) {
-        _aprilTagOverlay = { tags: [], image_width: 0, image_height: 0 };
-        _syncDetectOverlayVisibility();
-      }
-      _aprilTagUniqueStore = 0;
-      continue;
-    }
-    try {
-      const resp = await fetch("/apriltag/latest.json", { cache: "no-store" });
-      if (resp.ok) {
-        _aprilTagOverlay = await resp.json();
-        _syncDetectOverlayVisibility();
-        _drawDetectionOverlay();
-      }
-      if (backend && typeof backend.getTagAlignStatus === "function") {
-        // QWebChannel slots return a Promise. Reading it as a plain object
-        // left the accumulated count at 0, so auto-align only saw the tags
-        // in the current frame and never fired after three different IDs.
-        let st = backend.getTagAlignStatus();
-        if (st != null && typeof st.then === "function") st = await st;
-        if (st && st.ok) {
-          _aprilTagUniqueStore = Number(st.unique_tags) || 0;
-        }
-      }
-      _syncStatusPills();
-      _maybeAutoAlign();
-    } catch {
-      /* ignore */
-    }
+async function _readAprilTagOverlay(signal) {
+  const overlay = await _readUiData("/apriltag/latest.json", signal);
+  let uniqueTags = 0;
+  if (backend && typeof backend.getTagAlignStatus === "function") {
+    const st = await backend.getTagAlignStatus();
+    if (st && st.ok) uniqueTags = Number(st.unique_tags) || 0;
   }
+  return { overlay, uniqueTags };
 }
-
-async function _pollDetectionOverlay() {
-  while (true) {
-    await new Promise((r) => setTimeout(r, _detectionEnabled ? 150 : 500));
-    if (!_detectionEnabled) continue;
-    try {
-      const resp = await fetch("/detection/latest.json", { cache: "no-store" });
-      if (resp.ok) {
-        _detectionOverlay = await resp.json();
-        _updateDetectFps(_detectionOverlay);
-        _recordDetCount((_detectionOverlay.detections || []).length);
-        _drawDetectionOverlay();
-      }
-    } catch (e) {
-      console.debug("detection poll:", e.message);
-    }
-  }
-}
-_pollDetectionOverlay();
-_pollAprilTagOverlay();
 
 function _syncDetectButton() {
   const btn = document.getElementById("btn-detect");
@@ -573,8 +533,8 @@ async function _runMjpegStream() {
       }
     } catch (e) {
       console.error("MJPEG stream error:", e.message, "— reconnecting");
-      await new Promise((r) => setTimeout(r, 200));
     }
+    await new Promise((r) => setTimeout(r, BACKEND_TIMING.cameraRetryMs));
   }
 }
 _runMjpegStream();
@@ -895,7 +855,7 @@ function _s2ApplyTrackedUpdate(msg) {
 }
 
 function _s2TrackedEnabled() {
-  return !!_linkedSceneUid && !!_s2LayerState.trackedObjects;
+  return _sessionDataVisible() && !!_linkedSceneUid && !!_s2LayerState.trackedObjects;
 }
 
 function _s2TopicForLinkedScene() {
@@ -1165,7 +1125,7 @@ let _floorCalActive = false;
 let _floorCalConfirmed = false; // floor plane locked (this session or loaded from metadata)
 let _lastFloorCal = null; // last status.floor_cal, so re-syncs without an argument keep the card
 let _floorCalDoneMs = 0;
-const _FLOOR_CAL_DONE_LINGER_MS = 6000;
+const _FLOOR_CAL_DONE_LINGER_MS = BACKEND_TIMING.floorConfirmationMs;
 let _floorLevelNoted = ""; // last level mode we told the user about
 const _FLOOR_TILT_WARN_DEG = 3.0;
 
@@ -1662,17 +1622,6 @@ function _applyTelemetry(t) {
     }
   }
 }
-
-async function _pollTelemetry() {
-  try {
-    const resp = await fetch("/telemetry.json", { cache: "no-store" });
-    _applyTelemetry(await resp.json());
-  } catch (e) {
-    console.debug("telemetry poll:", e.message);
-  }
-}
-_pollTelemetry();
-setInterval(_pollTelemetry, 2000);
 
 function _aprilTagUniqueCount() {
   if (_aprilTagUniqueStore > 0) return _aprilTagUniqueStore;
@@ -2279,6 +2228,7 @@ let _baselineMesh = null; // THREE.Object3D root of the loaded glb, or null
 let _hasBaselineMesh = false;
 let _baselineView = "mesh"; // orbit shows the GLB; a live session shows points
 let _loadedGlbBytes = -1; // last-loaded glb size, to detect new baselines
+let _baselineGlbLoading = false;
 
 function _disposeBaselineMesh() {
   if (!_baselineMesh) return;
@@ -2295,12 +2245,18 @@ function _disposeBaselineMesh() {
 
 async function _loadBaselineGlb(sizeHint) {
   // Skip refetch when the on-disk glb hasn't changed.
-  if (sizeHint != null && sizeHint === _loadedGlbBytes) return;
+  if (_baselineGlbLoading || (sizeHint != null && sizeHint === _loadedGlbBytes)) return;
+  const epoch = _mapStatusEpoch;
+  _baselineGlbLoading = true;
   try {
-    const resp = await fetch("/managed_map/baseline.glb", { cache: "no-store" });
-    const buf = await resp.arrayBuffer();
+    const buf = await _readUiData("/managed_map/baseline.glb", undefined, true);
+    if (epoch !== _mapStatusEpoch || !_hasBaselineGlb) {
+      _baselineGlbLoading = false;
+      return;
+    }
     if (buf.byteLength < 64) {
       // empty / no mesh yet
+      _baselineGlbLoading = false;
       _disposeBaselineMesh();
       _loadedGlbBytes = buf.byteLength;
       _updateMeshToggle();
@@ -2311,6 +2267,8 @@ async function _loadBaselineGlb(sizeHint) {
       buf,
       "",
       (gltf) => {
+        _baselineGlbLoading = false;
+        if (epoch !== _mapStatusEpoch || !_hasBaselineGlb) return;
         _disposeBaselineMesh();
         _baselineMesh = gltf.scene;
         _baselineMesh.visible = false;
@@ -2348,11 +2306,13 @@ async function _loadBaselineGlb(sizeHint) {
         _syncMapVisibility();
       },
       (err) => {
+        _baselineGlbLoading = false;
         console.error("baseline.glb parse error:", err);
       },
     );
   } catch (e) {
-    console.debug("baseline.glb load:", e.message);
+    _baselineGlbLoading = false;
+    console.error("baseline.glb load:", e);
   }
 }
 
@@ -2614,13 +2574,23 @@ function onSceneLinkChanged(sceneUid, sceneName) {
   _syncS2ConnectionUi();
 
   _syncLinkSceneAction();
-  if (backend?.getS2MqttConfig) {
-    const cfg = backend.getS2MqttConfig() || {};
-    _s2SetMqttUrls(cfg);
-    _s2TopicPrefix = String(cfg.topic_prefix || "scenescape/regulated/scene/");
-  }
+  void _loadS2MqttConfig();
   _s2SyncTrackedSubscription();
   _syncPersistenceActions();
+}
+
+async function _loadS2MqttConfig() {
+  if (!backend?.getS2MqttConfig) return;
+  const sceneUid = _linkedSceneUid;
+  try {
+    const cfg = await backend.getS2MqttConfig();
+    if (sceneUid !== _linkedSceneUid) return;
+    _s2SetMqttUrls(cfg);
+    _s2TopicPrefix = String(cfg.topic_prefix || "scenescape/regulated/scene/");
+    _s2SyncTrackedSubscription();
+  } catch (error) {
+    console.error("Could not read Scenescape MQTT configuration:", error);
+  }
 }
 
 function onSceneMeshPoseChanged(sceneUid, translation, rotation, scale) {
@@ -2646,8 +2616,11 @@ function setupBackend(be) {
   if (be.voiceHeard) be.voiceHeard.connect(onVoiceHeard);
   // Restore link state across app restarts from persisted App Settings.
   if (be.getLinkedScene) {
-    const linked = be.getLinkedScene();
-    if (linked && linked[0]) onSceneLinkChanged(linked[0], linked[1]);
+    Promise.resolve(be.getLinkedScene())
+      .then((linked) => {
+        if (linked && linked[0]) onSceneLinkChanged(linked[0], linked[1]);
+      })
+      .catch((error) => console.error("Could not read linked scene:", error));
   }
   _syncSessionSceneTitle();
   _syncLayersButton();
@@ -2658,41 +2631,11 @@ function setupBackend(be) {
       _setRailLabel(slamBtn, "START");
     }
   }
-  if (be.getS2MqttConfig) {
-    const cfg = be.getS2MqttConfig() || {};
-    _s2SetMqttUrls(cfg);
-    _s2TopicPrefix = String(cfg.topic_prefix || "scenescape/regulated/scene/");
-    _s2SyncTrackedSubscription();
-  }
-  if (be.getS2LinkHealth) {
-    const _pollS2LinkHealth = async () => {
-      while (true) {
-        await new Promise((r) => setTimeout(r, 3000));
-        if (!backend?.getS2LinkHealth) continue;
-        try {
-          const health = backend.getS2LinkHealth() || {};
-          _s2RestAlive = !!health.rest_alive;
-          if (_s2MappingAvailable !== !!health.mapping_available) {
-            _s2MappingAvailable = !!health.mapping_available;
-            _syncPersistenceActions();
-          }
-          if (_linkedSceneUid) {
-            // Prefer the browser-side live MQTT socket; backend health is fallback.
-            _s2MqttAlive = _s2MqttConnected || !!health.mqtt_alive;
-          } else {
-            _s2MqttAlive = false;
-          }
-          _syncS2ConnectionUi();
-        } catch (e) {
-          console.debug("S2 health poll:", e.message);
-        }
-      }
-    };
-    _pollS2LinkHealth();
-  }
+  void _loadS2MqttConfig();
   if (be.getDetectionEnabled) {
-    _detectionEnabled = be.getDetectionEnabled();
-    _syncDetectButton();
+    Promise.resolve(be.getDetectionEnabled())
+      .then(onDetectionState)
+      .catch((error) => console.error("Could not read detection state:", error));
   }
   _backendReady = true;
   if (be.isFullscreen) {
@@ -2996,6 +2939,8 @@ function _resetMapDisplay() {
   _captureFrameCount = 0;
   _mapClearing = false;
   _mapStatusEpoch++;
+  _baselineChecked = false;
+  _committedBaseline = false;
   _mappingEnabled = false;
   _mapModePinned = false;
   _applyMapPresenceDefaults();
@@ -3132,6 +3077,10 @@ function onSlamState(state) {
 
   _slamProcessState = state;
   _slamRunning = state === "running";
+  if (!_slamRunning) {
+    _aprilTagOverlay = { tags: [], image_width: 0, image_height: 0 };
+    _aprilTagUniqueStore = 0;
+  }
   _syncDetectButton();
   _refreshGridVisibility();
   _syncLayersButton();
@@ -3249,13 +3198,24 @@ async function _captureSceneThumbnail() {
 }
 window.__captureSceneThumbnail = _captureSceneThumbnail;
 
-async function _updatePersistenceStatus() {
-  if (_mapClearing) return;
-  const epoch = _mapStatusEpoch;
-  try {
-    const resp = await fetch("/managed_map/status.json", { cache: "no-store" });
-    const st = await resp.json();
-    if (_mapClearing || epoch !== _mapStatusEpoch) return;
+function _updatePersistenceStatus() {
+  _syncDataActivity();
+  _dataActivity.refresh("status");
+}
+
+_dataActivity.addPoll("status", {
+  read: (signal) => _readUiData("/managed_map/status.json", signal),
+  apply(st) {
+    if (_mapClearing) return;
+    _mapDataSignature = JSON.stringify([
+      st.baseline,
+      st.session,
+      st.has_baseline,
+      st.baseline_points,
+      st.has_baseline_glb,
+      st.baseline_glb_bytes,
+      st.rtabmap_db_bytes,
+    ]);
 
     // Update event LEDs (loop closure, bundle adjustment)
     if (st.events) {
@@ -3277,6 +3237,7 @@ async function _updatePersistenceStatus() {
     _hasSavedMap =
       !!(st.has_baseline && (st.baseline_points || 0) > 0) ||
       !!(st.has_session && (st.session?.point_count || 0) > 0);
+    _committedBaseline = !!st.has_baseline;
     _hasBaselineGlb = !!st.has_baseline_glb;
     _hasRtabDb = !!st.has_rtabmap_db;
     _hasUsableRtabDb = !!st.has_usable_rtabmap_db;
@@ -3298,12 +3259,17 @@ async function _updatePersistenceStatus() {
     _syncS2ConnectionUi();
     if (prevLinkedSceneUid !== _linkedSceneUid || prevLinkedSceneName !== _linkedSceneName) {
       if (_linkedSceneUid && backend?.getS2SceneMeshPose) {
-        const pose = backend.getS2SceneMeshPose(_linkedSceneUid) || {};
-        _s2ApplyMeshPose(
-          pose.scene_mesh_translation,
-          pose.scene_mesh_rotation,
-          pose.scene_mesh_scale,
-        );
+        const sceneUid = _linkedSceneUid;
+        Promise.resolve(backend.getS2SceneMeshPose(sceneUid))
+          .then((pose) => {
+            if (sceneUid !== _linkedSceneUid) return;
+            _s2ApplyMeshPose(
+              pose.scene_mesh_translation,
+              pose.scene_mesh_rotation,
+              pose.scene_mesh_scale,
+            );
+          })
+          .catch((error) => console.error("Could not read scene mesh pose:", error));
       }
       _s2SyncTrackedSubscription();
     }
@@ -3339,11 +3305,9 @@ async function _updatePersistenceStatus() {
     else _applyMapPresenceDefaults();
     _syncPersistenceActions();
     _syncStatusPills();
-  } catch (e) {
-    console.debug("status poll:", e.message);
-  }
-}
-_updatePersistenceStatus();
+    _syncDataActivity();
+  },
+});
 _syncPersistenceActions();
 _syncViewButtons();
 _applyCameraFeedVisibility();
@@ -3438,17 +3402,6 @@ document.getElementById("btn-voice")?.addEventListener("click", (ev) => {
   ev.currentTarget.blur();
 });
 _syncVoiceButton();
-
-// Restore detection state when running outside Qt (browser-only dev)
-fetch("/detection/status.json")
-  .then((r) => (r.ok ? r.json() : null))
-  .then((st) => {
-    if (st && typeof st.enabled === "boolean") {
-      _detectionEnabled = st.enabled;
-      _syncDetectButton();
-    }
-  })
-  .catch(() => {});
 
 document.getElementById("btn-link-scene").addEventListener("click", () => {
   if (backend) backend.linkScene();
@@ -3566,12 +3519,13 @@ _syncViewPanelCheckboxes();
 _syncDetectionBoxesRow();
 _syncLayersButton();
 
+const appConfig = _readUiData("/app_config.json");
+
 // Initialise QWebChannel (injected by Qt)
 if (typeof qt !== "undefined") {
   new QWebChannel(qt.webChannelTransport, (ch) => setupBackend(ch.objects.backend));
 } else {
-  fetch("/app_config.json", { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
+  appConfig
     .then((cfg) => {
       const port = Number(cfg?.webchannel_port);
       if (!Number.isInteger(port) || port < 1) {
@@ -4015,8 +3969,7 @@ function _connectRosbridge() {
   };
 }
 let _rosbridgeEnabled = true;
-fetch("/app_config.json", { cache: "no-store" })
-  .then((r) => (r.ok ? r.json() : null))
+appConfig
   .then((cfg) => {
     _rosbridgeEnabled = cfg?.rosbridge_enabled !== false;
     const port = Number(cfg?.rosbridge_port);
@@ -4025,7 +3978,7 @@ fetch("/app_config.json", { cache: "no-store" })
       console.warn(`[rosbridge] using configured port ${port}`);
     }
   })
-  .catch(() => {})
+  .catch((error) => console.error("Could not load rosbridge configuration:", error))
   .finally(() => {
     if (_rosbridgeEnabled) setTimeout(_connectRosbridge, 1500);
   });
@@ -4044,84 +3997,166 @@ async function _loadMapColors() {
 }
 _loadMapColors();
 
-async function _pollManagedMap() {
-  while (true) {
-    const interval = _slamRunning && _locState === "tracking" ? 900 : 500;
-    await new Promise((r) => setTimeout(r, interval));
-    const epoch = _mapStatusEpoch;
-    try {
-      const base = await fetch("/managed_map/baseline.bin", { cache: "no-store" });
-      if (epoch !== _mapStatusEpoch) continue;
-      const baseBuf = await base.arrayBuffer();
-      if (epoch !== _mapStatusEpoch) continue;
-      if (baseBuf.byteLength < 12) {
-        // Empty managed map — fall back to /cloud_map.bin during an active
-        // SLAM session (backend can briefly return empty on restart).  After
-        // Stop / Clear, wipe the cached layers so blue points do not linger.
-        if (_managedMapActive || _hasBaseline) {
-          _managedMapActive = false;
-          _hasBaseline = false;
-          if (!_slamRunning) {
-            _setLayerPositions(_baselineLayer, null);
-          }
-          _syncMapVisibility();
-        }
-        _lastBaseLen = 0;
-        if (!_slamRunning) _updatePersistenceStatus();
-        continue;
+function _applyManagedMap(baseBuf) {
+  _baselineChecked = true;
+  if (baseBuf.byteLength < 12) {
+    // Empty managed map — fall back to /cloud_map.bin during an active
+    // SLAM session (backend can briefly return empty on restart).  After
+    // Stop / Clear, wipe the cached layers so blue points do not linger.
+    if (_managedMapActive || _hasBaseline) {
+      _managedMapActive = false;
+      _hasBaseline = false;
+      if (!_slamRunning) {
+        _setLayerPositions(_baselineLayer, null);
       }
+      _syncMapVisibility();
+    }
+    _lastBaseLen = 0;
+    _syncDataActivity();
+    return;
+  }
 
-      _managedMapActive = true;
-      _hasBaseline = true;
-      // Always update baseline: the server caps _live_pts at PREVIEW_MAX_POINTS so
-      // the bin's byte length can stay constant even as new geometry is mapped.
-      // _setLayerPositions handles same-length updates via in-place Float32Array.set()
-      // which is fast, so skipping the size guard here is safe.
-      _setLayerPositions(_baselineLayer, baseBuf);
-      _lastBaseLen = baseBuf.byteLength;
-      _cloudLoaded = true;
+  _managedMapActive = true;
+  _hasBaseline = true;
+  // Always update baseline: the server caps _live_pts at PREVIEW_MAX_POINTS so
+  // the bin's byte length can stay constant even as new geometry is mapped.
+  // _setLayerPositions handles same-length updates via in-place Float32Array.set()
+  // which is fast, so skipping the size guard here is safe.
+  _setLayerPositions(_baselineLayer, baseBuf);
+  _lastBaseLen = baseBuf.byteLength;
+  _cloudLoaded = true;
+  _syncMapVisibility();
+  _syncPersistenceActions();
+  _syncDataActivity();
+}
+
+function _applyCloudMap(buf) {
+  if (buf.byteLength < 12) {
+    // Keep the last good cloud while SLAM is running (restart / loop
+    // closure can briefly publish an empty cloud).  Once SLAM is idle,
+    // an empty backend means Clear Map actually cleared it.
+    if (!_slamRunning && _cloudLoaded) {
+      _setCloudPositions(null);
+      _cloudLoaded = false;
       _syncMapVisibility();
       _syncPersistenceActions();
-      if (!_slamRunning) _updatePersistenceStatus();
-    } catch (e) {
-      console.error("managed_map poll error:", e.message);
     }
+    return;
   }
+  _setCloudPositions(buf);
+  _cloudLoaded = true;
+  _syncMapVisibility();
+  _syncPersistenceActions();
 }
-_pollManagedMap();
 
-// ── RTAB-Map cloud fallback polling ───────────────────────────────────────────
-async function _pollCloudMap() {
-  while (true) {
-    await new Promise((r) => setTimeout(r, 1000));
-    // Always poll /cloud_map.bin — independent of managed-map state, Map toggle,
-    // localization state, and whether SLAM is running.  Keep the last good cloud
-    // visible when the backend briefly returns empty (e.g. during SLAM restart).
-    try {
-      const resp = await fetch("/cloud_map.bin", { cache: "no-store" });
-      const buf = await resp.arrayBuffer();
-      if (buf.byteLength < 12) {
-        // Keep the last good cloud while SLAM is running (restart / loop
-        // closure can briefly publish an empty cloud).  Once SLAM is idle,
-        // an empty backend means Clear Map actually cleared it.
-        if (!_slamRunning && _cloudLoaded) {
-          _setCloudPositions(null);
-          _cloudLoaded = false;
-          _syncMapVisibility();
-          _syncPersistenceActions();
-        }
-        continue;
-      }
-      _setCloudPositions(buf);
-      _cloudLoaded = true;
-      _syncMapVisibility();
-      _syncPersistenceActions();
-    } catch (e) {
-      console.error("cloud_map poll error:", e.message);
-    }
-  }
+function _sessionDataVisible() {
+  return !document.hidden && !isGalleryOpen();
 }
-_pollCloudMap();
+
+function _uiElementVisible(element) {
+  if (!element || !element.getClientRects().length) return false;
+  const style = getComputedStyle(element);
+  return style.visibility === "visible" && style.display !== "none";
+}
+
+function _syncDataActivity() {
+  const orbitMode = !_slamRunning && _slamProcessState !== "stopping";
+  _dataActivity.update({
+    sessionKey: _mapStatusEpoch,
+    mapSignature: _mapDataSignature,
+    sessionVisible: _sessionDataVisible(),
+    telemetryVisible: _uiElementVisible(document.getElementById("sys-telemetry")),
+    detectionEnabled: _detectionEnabled === true,
+    detectionVisible: [
+      _detCanvas,
+      document.getElementById("detect-fps"),
+      document.querySelector('[data-pill="det"]'),
+    ].some(_uiElementVisible),
+    slamRunning: _slamRunning,
+    floorCalActive: _floorCalActive,
+    floorCalElapsedMs: _floorCalDoneMs > 0 ? performance.now() - _floorCalDoneMs : null,
+    busy: _busyDepth > 0 || _slamProcessState === "stopping",
+    tracking: _locState === "tracking",
+    statusReady: _persistReady,
+    mapClearing: _mapClearing,
+    pointsVisible: _showPoints,
+    meshVisible: orbitMode && _baselineView === "mesh" && _hasBaselineMesh,
+    managedMapActive: _managedMapActive,
+    baselineChecked: _baselineChecked,
+    committedBaseline: _committedBaseline,
+    hasLinkHealth: typeof backend?.getS2LinkHealth === "function",
+  });
+}
+
+async function _readUiData(url, signal, binary = false) {
+  const response = await fetch(url, { cache: "no-store", signal });
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  return binary ? response.arrayBuffer() : response.json();
+}
+
+_dataActivity.addPoll("telemetry", {
+  read: (signal) => _readUiData("/telemetry.json", signal),
+  apply: _applyTelemetry,
+});
+_dataActivity.addPoll("baseline", {
+  read: (signal) => _readUiData("/managed_map/baseline.bin", signal, true),
+  apply: _applyManagedMap,
+});
+_dataActivity.addPoll("cloud", {
+  read: (signal) => _readUiData("/cloud_map.bin", signal, true),
+  apply: _applyCloudMap,
+});
+_dataActivity.addPoll("detection", {
+  read: (signal) => _readUiData("/detection/latest.json", signal),
+  apply(data) {
+    _detectionOverlay = data;
+    _updateDetectFps(data);
+    _recordDetCount((data.detections || []).length);
+    _drawDetectionOverlay();
+  },
+});
+_dataActivity.addPoll("apriltag", {
+  read: _readAprilTagOverlay,
+  apply: ({ overlay, uniqueTags }) => {
+    _aprilTagOverlay = overlay;
+    _aprilTagUniqueStore = uniqueTags;
+    _syncDetectOverlayVisibility();
+    _drawDetectionOverlay();
+    _syncStatusPills();
+  },
+});
+_dataActivity.addPoll("linkHealth", {
+  read: async () => backend.getS2LinkHealth(),
+  apply: (health) => {
+    _s2RestAlive = !!health.rest_alive;
+    _s2MappingAvailable = !!health.mapping_available;
+    _s2MqttAlive = !!_linkedSceneUid && (_s2MqttConnected || !!health.mqtt_alive);
+    _syncPersistenceActions();
+    _syncS2ConnectionUi();
+  },
+});
+function _syncSessionVisibility() {
+  if (!_sessionDataVisible()) _baselineChecked = false;
+  _syncDataActivity();
+  _s2SyncTrackedSubscription();
+}
+document.addEventListener("visibilitychange", _syncSessionVisibility);
+window.addEventListener("galleryvisibilitychanged", () => {
+  _mapStatusEpoch++;
+  _syncSessionVisibility();
+});
+window.addEventListener("pagehide", () => {
+  _dataActivity.stop();
+  _s2DropMqttClient();
+});
+window.addEventListener("pageshow", _syncSessionVisibility);
+window.addEventListener("resize", _syncDataActivity);
+new MutationObserver(_syncDataActivity).observe(document.body, {
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["class", "hidden", "style"],
+});
+_syncDataActivity();
 
 // ── Lost-tracking watchdog ──────────────────────────────────────────────────
 // Time-based safety net: if no GOOD /odom_info frame has arrived for
@@ -4130,12 +4165,6 @@ _pollCloudMap();
 // publishing entirely during a full blackout (no ticks => the handler never
 // runs).  That gap was why a quick cover/uncover showed "Localized" instantly:
 // detection never triggered, so the system never waited to relocalize.
-setInterval(() => {
-  const lingering =
-    _floorCalDoneMs > 0 && performance.now() - _floorCalDoneMs < _FLOOR_CAL_DONE_LINGER_MS + 500;
-  if (_slamRunning || _floorCalActive || lingering) _updatePersistenceStatus();
-}, 250);
-
 setInterval(() => {
   if (!_slamRunning) return;
   if (_floorCalProtectsTracking()) return;

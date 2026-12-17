@@ -16,6 +16,7 @@
 #   make sdl          sast + sca
 #   make test-unit    run all ROS-free tests
 #   make test-unit-light run ROS-free tests with minimal dependencies
+#   make test-unit-js run Node.js unit tests
 # Every `sast`/`sca` target runs even if an earlier one finds issues, and the
 # command exits non-zero if any of them did. Reports land in build/sast/; CodeQL
 # also writes a human-readable HTML report beside each SARIF file.
@@ -67,10 +68,10 @@ TRIVY := $(TOOLS_DIR)/trivy-$(TRIVY_VERSION)/trivy
 tracked_sources = $(filter-out tests/%,$(wildcard $(shell git ls-files $(1))))
 
 .DEFAULT_GOAL := help
-.PHONY: help venv tools check-tools format-tools check-format-tools lint fix-linter format format-check sast sca sdl bandit shellcheck gitleaks codeql pip-audit trivy clean start-dev-api test-unit test-unit-light test-venv
+.PHONY: help venv tools check-tools format-tools check-format-tools lint fix-linter format format-check sast sca sdl bandit shellcheck gitleaks codeql pip-audit trivy clean start-dev-api test-unit test-unit-light test-unit-js test-venv
 
 help:
-	@sed -n '4,18p' $(MAKEFILE_LIST) | sed 's/^# \{0,1\}//'
+	@sed -n '4,19p' $(MAKEFILE_LIST) | sed 's/^# \{0,1\}//'
 
 $(BIN)/bandit: requirements-dev.txt
 	$(PYTHON) -m venv $(VENV)
@@ -91,7 +92,10 @@ start-dev-api: $(API_DEPS_STAMP)
 test-venv:
 	@test -x "$(TEST_BIN)/python" || $(PYTHON) -m venv "$(TEST_VENV)"
 
-test-unit: test-venv
+test-unit-js: $(NODEENV_STAMP)
+	$(NODE_BIN)/node --test tests/test_*.mjs
+
+test-unit: test-venv test-unit-js
 	$(TEST_BIN)/python -m pip install --quiet -r requirements-test.txt
 	QT_QPA_PLATFORM=offscreen PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(TEST_BIN)/python -m pytest tests
 

@@ -117,6 +117,7 @@ function showGallery() {
   deviceForm?.classList.add("hidden");
   gallery?.classList.remove("hidden");
   document.body.classList.add("gallery-open");
+  window.dispatchEvent(new Event("galleryvisibilitychanged"));
   _restoreFullscreenAfterOsk();
   refreshGallery();
 }
@@ -127,6 +128,7 @@ function hideGallery() {
   form?.classList.add("hidden");
   deviceForm?.classList.add("hidden");
   document.body.classList.remove("gallery-open");
+  window.dispatchEvent(new Event("galleryvisibilitychanged"));
   _restoreFullscreenAfterOsk();
 }
 
