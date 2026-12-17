@@ -1087,6 +1087,44 @@ Confirm it reached `RUNNING` on the UAV host first (see
 [Read and Filter Detection Logs](./how-to-guides/view-detection-logs.md) or
 `make cameras-status`); VSS only indexes RTSP streams it can see.
 
+### A camera stays `reconnecting` in VSS while its pipeline is `RUNNING`
+
+**Symptom:** after a long run, one camera's card shows "timed out, retry in some seconds", VSS lists the camera as
+`reconnecting` (`Server returned 5XX Server Error reply: 'rtsp://<uav-host>:8555/<camera>'`), and the DL Streamer
+log repeats:
+
+```text
+ERROR rtspclient rtsp-client.c:1142:find_media: client ...: can't prepare media
+ERROR rtspclient rtsp-client.c:3437:handle_describe_request: client ...: no media
+```
+
+The other cameras of the same UAV host keep streaming, and the pipeline server reports every pipeline `RUNNING`.
+
+**Check** from any machine that reaches the UAV host:
+
+```bash
+curl -sk --noproxy '*' https://<uav-host>/pipelines/status | python3 -m json.tool | grep -E '"id"|"state"'
+ffprobe -rtsp_transport tcp rtsp://<uav-host>:8555/<camera> 2>&1 | grep -iE '503|Service Unavailable|Stream #'
+```
+
+A `503` on that camera's path while the pipeline is `RUNNING` is this problem.
+
+**Fix:** restart the pipeline server and start the cameras again (`make start-rtsp`, which starts the cameras when the
+vehicle is armed):
+
+```bash
+docker restart uav-va-dlstreamer-pipeline-server     # wait ~15 s, then start the cameras again
+```
+
+The ground station then re-registers the stream in VSS on its next sync.
+
+### A camera never has captions
+
+Only pipelines that run with captioning produce scene captions. A detection-only camera pipeline (for example the
+back camera in the default configuration) has no captions, so the Flight Summary reports `0` captions for it. The
+ground station's camera card shows whether a camera is captioning; see
+[Configure the Cameras](./how-to-customize/camera-management/configure-cameras.md).
+
 See the Ground Station's own
 [Get Started — VSS search](../uav-ground-station/get-started.md#vss-search)
 for the container list, and its
