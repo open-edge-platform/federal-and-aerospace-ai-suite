@@ -5,6 +5,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Release Notes: Handheld (Soldier System) Blueprint
 
+> [!NOTE]
+> For the release notes for Handheld User Documentation Assistant, see the separate
+> [release notes](./documentation-assistant/release-notes.md).
+
 ## Version 2026.3.0
 
 **Release Date**: December 10, 2026
