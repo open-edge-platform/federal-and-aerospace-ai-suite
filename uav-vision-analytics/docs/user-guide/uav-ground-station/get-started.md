@@ -5,6 +5,10 @@ connects to, the base viewer, the optional VSS search overlay, multi-UAV use,
 and the Flight Summary report. See [Configuration](configuration.md) for the
 full `.env` variable reference.
 
+> **Quick setup:** use the Open Edge Platform (OEP) CLI installer to install and start the
+> application in one step. Follow [Install with the OEP CLI installer](../infrastructure/uav-ground-station/installation-on-ubuntu.md)
+> and skip the manual steps below.
+
 ## Deploy the UAV Side First
 
 `uav-ground-station` is a remote *viewer* — it has nothing to show until a
@@ -32,7 +36,12 @@ You will need that host's IP address in the next section.
 
 There are two options to get the application source first:
 
-### Option A — Download the ZIP (Recommended)
+<!-- markdownlint-disable MD036 -->
+<!--hide_directive ::::{tab-set} hide_directive-->
+<!--hide_directive :::{tab-item} hide_directive--> **Download the ZIP (recommended)**
+<!--hide_directive :sync: zip hide_directive-->
+
+Download the compressed file and get into the directory:
 
 ```bash
 curl -OjL https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/releases/download/fedaero-latest/uav-mission-apps.zip
@@ -40,12 +49,22 @@ unzip uav-mission-apps.zip
 cd uav-ground-station
 ```
 
-### Option B — Clone the Whole Repository
+<!--hide_directive ::: hide_directive-->
+<!--hide_directive :::{tab-item} hide_directive--> **Clone the repository**
+<!--hide_directive :sync: clone hide_directive-->
+
+Clone the repository and get into the directory:
 
 ```bash
 git clone https://github.com/open-edge-platform/federal-and-aerospace-ai-suite.git --branch main
 cd federal-and-aerospace-ai-suite/uav-ground-station
 ```
+
+<!--hide_directive
+:::
+::::
+hide_directive-->
+<!-- markdownlint-enable MD036 -->
 
 Then, for either option:
 

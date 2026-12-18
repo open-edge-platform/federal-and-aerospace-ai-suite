@@ -57,6 +57,10 @@ sequenceDiagram
 
 ---
 
+> **Quick setup:** use the Open Edge Platform (OEP) CLI installer to install and start the
+> application in one step. Follow [Install with the OEP CLI installer](../../infrastructure/uav-vision-analytics/installation-on-ubuntu.md)
+> and skip the manual steps below.
+
 ## Steps to Test the Application
 
 ### System Requirements
