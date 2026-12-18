@@ -16,14 +16,14 @@ To see how to use skills, refer to [skills installation documentation](#how-to-u
 
 ### Edge-node-infrastructure-blueprint
 
-If repo is not present locally, start by cloning it:
+If the repository is not present locally, start by cloning it:
 
 ```shell
 git clone https://github.com/open-edge-platform/edge-node-infrastructure-blueprint.git
 cd edge-node-infrastructure-blueprint
 ```
 
-Following skills are in `skills` directory:
+The following skills are in the `skills` directory:
 
 | Skill | What it does |
 | --- | --- |
@@ -36,14 +36,14 @@ Following skills are in `skills` directory:
 
 ### Image-composer-tool
 
-If repo is not present locally, start by cloning it:
+If the repository is not present locally, start by cloning it:
 
 ```bash
 git clone https://github.com/open-edge-platform/image-composer-tool.git -b release/ict-2026.3
 cd image-composer-tool
 ```
 
-Following skills are in `.github/skills` directory:
+The following skills are in the `.github/skills` directory:
 
 | Skill | What it does |
 | --- | --- |

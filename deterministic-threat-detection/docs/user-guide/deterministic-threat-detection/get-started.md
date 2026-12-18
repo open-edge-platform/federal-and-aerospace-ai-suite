@@ -144,15 +144,15 @@ shown instead.
 
 ## Troubleshooting
 
-| Symptom                           | Fix                                                                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Browser shows `400 Bad Request`   | The host in the URL is not allowed; use the lab address printed by `make up`                                                    |
-| Qbv toggle disabled with a banner | Turn on **Schedule Gate** for port 1 in the switch web interface                                                                |
-| Qbv toggle disabled, read-only    | Set `SWITCH_ALLOW_WRITE=1` in `src/dashboard/.env` (the default) and run `make up` again                                        |
-| Latency stays high with Qbv on    | Check the VLAN priority maps (`ip -d link show tsn0.1` lists `egress_qos`) and PTP (`sudo ptp-profile status`)                  |
-| Basler camera detection stops     | Restart the pipeline server container (`docker stop -t 30`, wait, `docker start`) and keep the load at 100 Mbit/s or less |
-| Basler `Device::open()` fails     | Another process holds the camera. Stop the pipeline container with `docker stop -t 30`, then retry                              |
-| A start failed halfway            | Run `make down`, fix the cause, and run `make up` again. `make -C src/scene clean` also deletes the Scenescape database volumes |
+| Symptom | Fix |
+| ------- | --- |
+| Browser shows `400 Bad Request` | The host in the URL is not allowed; use the lab address printed by `make up` |
+| Qbv toggle disabled with a banner | Turn on **Schedule Gate** for port 1 in the switch web interface; see the [TSN Traffic Shaping](./how-to-guides/moxa/enable-tsn-traffic-shaping.md#steps) for details |
+| Qbv toggle disabled, read-only | Set `SWITCH_ALLOW_WRITE=1` in `src/dashboard/.env` (the default) and run `make up` again |
+| Latency stays high with Qbv on | Check the VLAN priority maps (`ip -d link show tsn0.1` lists `egress_qos`) and PTP (`sudo ptp-profile status`); see the [Create VLANs](./how-to-guides/moxa/create-vlan-on-all-machines.md) and [Configure PTP](./how-to-guides/moxa/configure-ptp-gptp.md) guides for details |
+| Basler camera detection stops | Restart the pipeline server container (`docker stop -t 30`, wait, `docker start`) and keep the load at 100 Mbit/s or less |
+| Basler `Device::open()` fails | Another process holds the camera. Stop the pipeline container with `docker stop -t 30`, then retry |
+| A start failed halfway | Run `make down`, fix the cause, and run `make up` again. `make -C src/scene clean` also deletes the Scenescape database volumes |
 | `tsn-scene-web-1` fails with `password authentication failed for user "scenescape"` | The database volumes were created with older secrets. Run `make -C src/scene clean` to delete them, then `make up SOURCE=video` (or `basler`) |
 
 ## Key References

@@ -126,6 +126,8 @@ It also sets `SWITCH_PORT=1`, the switch port machine-1 is connected to. Change 
 which is machine-2's management port) if machine-1 uses another port, and turn on **Schedule
 Gate** for that port.
 
+See also [Default Values and Assumptions](../../infrastructure/system-requirements.md#default-values-and-assumptions).
+
 ## Basler Cameras Only
 
 Configuring camera PTP, setting the switch port priority, and building the Basler-enabled

@@ -12,6 +12,13 @@ The [DL Streamer](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-librari
 **Skill location:** `<dlstreamer-repo>/.github/skills/dlstreamer-coding-agent/`
 (where `<dlstreamer-repo>` is your local clone of the [DL Streamer repository](https://github.com/open-edge-platform/dlstreamer))
 
+## Prerequisites
+
+- Docker installed and running
+- Python 3.10+
+- Network access (Docker images, model downloads, test videos)
+- Intel hardware with GPU recommended
+
 ## Quick Start
 
 1. Open Claude Code or Copilot inside your local `dlstreamer` repository
@@ -99,10 +106,12 @@ It also:
 - Downloads your test video
 - Runs the app and checks that output is valid
 
-## DLStreamer Pipelines configuration
+## DL Streamer Pipeline Configuration
 
-`<dlstreamer-repo>/.github/skills/dlstreamer-coding-agent/references/pipeline-construction.md` contains skill that describes to agent how to configure GStreamer pipeline.
-This configuration allows to change source of video (local file or RTSP stream), device that performs inference (CPU/GPU/NPU), draw bounding boxes and so on.
+`<dlstreamer-repo>/.github/skills/dlstreamer-coding-agent/references/pipeline-construction.md`
+contains the skill that describes to the agent how to configure a GStreamer pipeline.
+This configuration allows you to change the video source (local file or RTSP stream), the
+inference device (CPU/GPU/NPU), whether to draw bounding boxes, and so on.
 
 ## Supported Use Cases
 
@@ -147,10 +156,3 @@ The skill includes additional example prompts at:
 - Pose estimation
 - Safety compliance checks
 - DeepStream conversion (Python and C++)
-
-## Prerequisites
-
-- Docker installed and running
-- Python 3.10+
-- Network access (Docker images, model downloads, test videos)
-- Intel hardware with GPU recommended
