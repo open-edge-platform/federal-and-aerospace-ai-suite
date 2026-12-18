@@ -14,7 +14,7 @@ the traffic into VLANs, and runs the IEEE 802.1Qbv Time-Aware Shaper (Qbv).
 
 > [!NOTE]
 > This is a reference guide for changing the switch. For a normal installation, follow
-> [First-time setup](../../first-time-setup.md).
+> [First-time setup](../../get-started/first-time-setup.md).
 
 ## Access the Web Interface
 

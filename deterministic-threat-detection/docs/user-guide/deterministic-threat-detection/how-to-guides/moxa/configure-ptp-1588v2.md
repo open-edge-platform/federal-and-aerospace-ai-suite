@@ -32,7 +32,7 @@ Set the profile in the web interface (System > Time > Time Synchronization), or 
 ## Machines
 
 `ptp-install.sh` installs the services once with this profile as the default, as described in
-[First-time setup](../../first-time-setup.md#3-ptp-every-machine). To switch back to it later,
+[First-time setup](../../get-started/first-time-setup.md#3-ptp-every-machine). To switch back to it later,
 use the following commands:
 
 ```bash

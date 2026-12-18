@@ -22,7 +22,7 @@ run it to start the pipeline server on a network that can reach the cameras.
 ## Prepare (Once)
 
 1. Configure the cameras: [Configure Basler PTP timestamps](./configure-basler-ptp-timestamps.md).
-2. Create VLAN 3 on machine-1, as described in [First-time setup](../../first-time-setup.md).
+2. Create VLAN 3 on machine-1, as described in [First-time setup](../../get-started/first-time-setup.md).
    The cameras are in VLAN 3 on switch ports 5 and 6.
 3. Assign priority 0 to the camera ports. Untagged camera frames take the port's priority.
    Priority 3 would put the camera video in the same queue as other VLAN 3 traffic and starve

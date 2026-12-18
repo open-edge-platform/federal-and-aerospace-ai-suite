@@ -8,8 +8,9 @@ of the rest.
 ## Available Skills
 
 Skills are split into two categories:
+
 1) Skills that could be used to modify power or thermal-related knobs on running system or quickly run benchmarks to validate that settings are applied correctly and work as intended are stored in `edge-node-infrastructure-blueprint`.
-2) Skills to build or modify ISO image by modifying existing template are stored in `image-composer-tool`. 
+2) Skills to build or modify ISO image by modifying existing template are stored in `image-composer-tool`.
 
 To see how to use skills, refer to [skills installation documentation](#how-to-use-skills) later in documentation.
 
@@ -110,12 +111,12 @@ The agent responds with output like this:
 ```text
  ● Ran 1 command, used 1 tool
  Planned: LowPower → PkgWatt 10 W, burst 1.25 (PL2 12.5 W), SysWatt 10 W (psys supported), tau 28 s. Current PL1 is 30 W. Applying now       ┃
- (restarts intel_lpmd for ~2 s).  
+ (restarts intel_lpmd for ~2 s).
 
  ● Asked user Apply the LowPower profile (PkgWatt 10W, burstRatio 1.25) on this host?                                                 1m 36s ┃
    └ Apply?: true
  ● Apply LowPower and snapshot · 6s
- The machine is now on the LowPower profile, and the script exited with code 0. 
+ The machine is now on the LowPower profile, and the script exited with code 0.
  ┌──────────────────────┬─────────────────────────────────────────────────────────────────────┐
  │ Item                 │ Value                                                               │
  ├──────────────────────┼─────────────────────────────────────────────────────────────────────┤
@@ -129,7 +130,7 @@ The agent responds with output like this:
  • Config backup: the script rewrote the  intel_lpmd  config, which stays on disk. The original is saved as                                  ┃
     /usr/local/etc/intel_lpmd/intel_lpmd_config_F6_M204.xml.orig .                                                                           ┃
  • cTDP: the script also set the cTDP level to 0 (Nominal, 25 W).                                                                            ┃
- • Rollback: re-run  set_power_profile.sh  with a higher profile, or restore the  .orig  config and restart  intel_lpmd.service .    
+ • Rollback: re-run  set_power_profile.sh  with a higher profile, or restore the  .orig  config and restart  intel_lpmd.service .
 ```
 
 As it can be seen in output, agent automatically detected current settings with `PL1=30W`, selected correct `LowPower` profile and asked user if that profile could be applied to current machine. After receiving confirmation, profile was applied and agent performed validation of applied settings and confirmed that `PL1=10W` settings are configured.

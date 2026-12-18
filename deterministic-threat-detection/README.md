@@ -4,7 +4,7 @@ Shows how a Time-Sensitive Networking switch keeps AI video workloads determinis
 network is flooded with background traffic. One web dashboard, two use cases:
 
 | Use case | What it shows | Metric |
-|----------|---------------|--------|
+| -------- | ------------- | ------ |
 | **1 - Latency** | Two cameras run AI inference and publish the results over MQTT | One-way network latency per message |
 | **2 - Tracking** | SceneScape fuses two camera views into tracked people | Live HOTA score (test videos) or tracker rate (Basler cameras) |
 
@@ -18,8 +18,8 @@ with it on they are not affected.
 
 ## Quick start
 
-You need four Linux machines and a Moxa TSN switch ([System requirements](./docs/user-guide/deterministic-threat-detection/system-requirements.md)).
-Set up the machines, VLANs, PTP and the switch once: [First-time setup](./docs/user-guide/deterministic-threat-detection/first-time-setup.md).
+You need four Linux machines and a Moxa TSN switch ([System requirements](./docs/user-guide/infrastructure/system-requirements.md)).
+Set up the machines, VLANs, PTP and the switch once: [First-time setup](./docs/user-guide/deterministic-threat-detection/get-started/first-time-setup.md).
 Then, on machine-1:
 
 ```bash
@@ -52,7 +52,7 @@ explains the dashboard and what to try.
 ## Layout
 
 | Path | Runs on | What |
-|------|---------|------|
+| ---- | ------- | ---- |
 | `src/dashboard/` | machine-1 | Web UI, backend, MQTT broker |
 | `src/scene/` | machine-1 | SceneScape, DL Streamer Pipeline Server, mediamtx, nginx |
 | `src/camera-node/` | machines 2 and 3 | Test-video RTSP publishers, camera inference pipelines |
@@ -64,9 +64,9 @@ explains the dashboard and what to try.
 
 ## Documentation
 
-- [First-time setup](./docs/user-guide/deterministic-threat-detection/first-time-setup.md) (once per machine)
+- [First-time setup](./docs/user-guide/deterministic-threat-detection/get-started/first-time-setup.md) (once per machine)
 - [Get started](./docs/user-guide/deterministic-threat-detection/get-started.md)
-- [System requirements](./docs/user-guide/deterministic-threat-detection/system-requirements.md)
+- [System requirements](./docs/user-guide/infrastructure/system-requirements.md)
 - [How-to guides](./docs/user-guide/deterministic-threat-detection/how-to-guides.md): Moxa switch, PTP, Basler cameras
 - [Release notes](./docs/user-guide/deterministic-threat-detection/release-notes.md)
 

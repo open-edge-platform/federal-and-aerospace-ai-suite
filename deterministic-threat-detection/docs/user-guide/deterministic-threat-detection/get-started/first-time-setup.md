@@ -9,11 +9,11 @@ hide_directive-->
 # First-Time Setup
 
 This guide covers the steps that you run **once** per machine or on the switch. Afterward, you
-need only `make up` and `make down` from [Get started](./get-started.md). Do the steps in order:
+need only `make up` and `make down` from [Get started](../get-started.md). Do the steps in order:
 run steps 1 to 3 on every machine, steps 4 and 5 on the switch, and step 6 on machine-1.
 
 Work on machine-1, in a clone of this repository, as described in
-[Get started](./get-started.md#clone-the-project).
+[Get started](../get-started.md#clone-the-project).
 The scripts in `src/setup/` exist only there. Run them directly on machine-1. For machines 2
 to 4, copy them over with `scp` and run them with `ssh -t`. The `-t` option lets `sudo` ask
 for the password. In the commands below, `<user>` is your user name on the machines and
@@ -43,7 +43,7 @@ Docker Engine with Compose V2 must already be installed
 
 ## 2. NIC and VLANs (Every Machine)
 
-![NIC VLANS and set priority maps](./_assets/nic-vlans-priority-maps.drawio.svg).
+![NIC VLANS and set priority maps](../_assets/nic-vlans-priority-maps.drawio.svg).
 
 The `setup_tsn_nic.sh` script names the TSN NIC `tsn0`, creates `tsn0.1`, `tsn0.3`, and
 `tsn0.5`, and sets the priority maps (VLANs 1, 3, and 5 become frame priorities 1, 3, and 5).
@@ -60,7 +60,7 @@ Reboot each machine afterward (`sudo reboot`), because the NIC rename takes effe
 
 Verify that `ip -d link show tsn0.1 | grep egress_qos` lists eight mappings. The script also offers `--qos`
 (reapply the priority maps only, without an interface reset), `--find` (show the detected NIC), and `--uninstall`.
-Manual commands: [Create VLANs on all machines](./how-to-guides/moxa/create-vlan-on-all-machines.md).
+Manual commands: [Create VLANs on all machines](../how-to-guides/moxa/create-vlan-on-all-machines.md).
 
 ## 3. PTP (Every Machine)
 
@@ -79,8 +79,8 @@ sudo ptp-profile status                     # check, on each machine: offset wel
 To use IEEE 802.1AS, run `sudo ptp-profile gptp`. The switch and every machine must use the same
 profile, so set it on the switch as well, in the web interface under
 System > Time > Time Synchronization. For instructions, see
-[1588v2](./how-to-guides/moxa/configure-ptp-1588v2.md) and
-[gPTP](./how-to-guides/moxa/configure-ptp-gptp.md). The machines lock only after the switch
+[1588v2](../how-to-guides/moxa/configure-ptp-1588v2.md) and
+[gPTP](../how-to-guides/moxa/configure-ptp-gptp.md). The machines lock only after the switch
 sends PTP, so run `sudo ptp-profile status` again after step 4.
 
 ## 4. Switch VLANs
@@ -89,14 +89,14 @@ Open the switch web interface in a browser. After a reset, the switch address is
 and the password is `moxa`. Give your computer an address in `192.168.127.0/24`, for example `192.168.127.100`.
 Create VLANs 1, 3, and 5 and make ports 1 to 4 **tagged** members. For Basler cameras, also configure
 ports 5 and 6. For details, see
-[Configure VLANs on the Moxa switch](./how-to-guides/moxa/configure-vlan-on-moxa-switch.md).
+[Configure VLANs on the Moxa switch](../how-to-guides/moxa/configure-vlan-on-moxa-switch.md).
 Check: from machine-1, `ping 192.168.127.12` reaches machine-2 over VLAN 1.
 
 ## 5. Switch Time-Aware Shaper
 
 In the switch web interface, turn on **Schedule Gate** for port 1 (`SWITCH_PORT`) (Layer 2 Switching > Time-aware
 Shaper). The dashboard then adds and removes the schedule. For details, see
-[Enable TSN traffic shaping](./how-to-guides/moxa/enable-tsn-traffic-shaping.md).
+[Enable TSN traffic shaping](../how-to-guides/moxa/enable-tsn-traffic-shaping.md).
 Check: once the dashboard runs, its Qbv toggle is enabled and shows no warning banner.
 
 ## 6. Lab Configuration (Machine-1)
@@ -130,4 +130,4 @@ Gate** for that port.
 
 Configuring camera PTP, setting the switch port priority, and building the Basler-enabled
 pipeline server image are also one-time steps. For details, see
-[Integrate Basler cameras with Scenescape](./how-to-guides/basler/integrate-basler-camera-with-scenescape.md).
+[Integrate Basler cameras with Scenescape](../how-to-guides/basler/integrate-basler-camera-with-scenescape.md).

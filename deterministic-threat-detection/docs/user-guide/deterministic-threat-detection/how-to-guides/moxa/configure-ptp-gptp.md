@@ -17,7 +17,7 @@ only one profile at a time, so make sure that the switch and **all** machines us
 ## Machines
 
 Run `ptp-install.sh` once during the
-[First-time setup](../../first-time-setup.md#3-ptp-every-machine).
+[First-time setup](../../get-started/first-time-setup.md#3-ptp-every-machine).
 Then switch the profile with:
 
 ```bash
