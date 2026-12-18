@@ -43,7 +43,7 @@ fourth machine, and a toggle enables the TAS on the switch. With the shaper off,
 both use cases. With it on, they are unaffected.
 
 The setup requires four Linux machines and a Moxa TSN switch. For details, see
-[System Requirements](./get-started/system-requirements.md).
+[System Requirements](./infrastructure/system-requirements.md).
 
 ## Installation Guide
 

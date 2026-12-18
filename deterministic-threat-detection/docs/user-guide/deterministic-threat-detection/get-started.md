@@ -11,17 +11,18 @@ hide_directive-->
 This guide walks you through setting up four machines and a Moxa Time-Sensitive Networking
 (TSN) switch. Once they are ready, you can start both use cases with a single command.
 
+> [!TIP]
 > **Quick setup:** use the Open Edge Platform (OEP) CLI installer to install and start the
 > application in one step. Follow [Install with the OEP CLI installer](../infrastructure/installation-on-ubuntu.md)
 > and skip the manual steps below.
 
 ## Prerequisites
 
-- Four machines and a Moxa TSN-G5000 switch as listed in [System requirements](./system-requirements.md).
+- Four machines and a Moxa TSN-G5000 switch as listed in [System requirements](../infrastructure/system-requirements.md).
 - Machine-1 is the machine you work on. It has `git`, `make`, and Docker, and passwordless SSH
   works from it to machines 2, 3, and 4 (`ssh-copy-id <user>@<machine>`). Your user is in the
   `docker` group on all four machines. For more details, see
-  [First-time setup](./first-time-setup.md).
+  [First-time setup](./get-started/first-time-setup.md).
 
 ## Clone the Project
 
@@ -31,12 +32,12 @@ cd federal-and-aerospace-ai-suite/deterministic-threat-detection
 ```
 
 Clone it on machine-1 only: `make up` copies what the other machines need. The one-time setup scripts are
-the exception. The [First-time setup](./first-time-setup.md) guide explains how to copy them manually.
+the exception. The [First-time setup](./get-started/first-time-setup.md) guide explains how to copy them manually.
 
 ## First-Time Setup
 
 The one-time steps per machine and for the switch are described in
-[First-time setup](./first-time-setup.md). They cover SSH and Docker, NIC and VLANs,
+[First-time setup](./get-started/first-time-setup.md). They cover SSH and Docker, NIC and VLANs,
 Precision Time Protocol (PTP), switch configuration, and `lab.env`. Skip this step once the
 setup is complete.
 
@@ -98,7 +99,7 @@ Try it:
 
 3. Switch off Qbv and move **Network load** to 1000 Mbit/s. The toggle changes the switch (set
    `SWITCH_ALLOW_WRITE=0` in `src/dashboard/.env` for read-only); see
-   [First-time setup](./first-time-setup.md#6-lab-configuration-machine-1). The latency climbs
+   [First-time setup](./get-started/first-time-setup.md#6-lab-configuration-machine-1). The latency climbs
    from milliseconds to seconds, and the tracker rate and HOTA (use case 2) collapse. The
    Architecture view shows the streams stalling and frames being lost.
 
@@ -160,15 +161,14 @@ shown instead.
 - [Scenescape](https://github.com/open-edge-platform/scenescape)
 - [DL Streamer](https://github.com/open-edge-platform/dlstreamer)
 - [TrackEval (HOTA)](https://github.com/JonathonLuiten/TrackEval)
-- [First-time setup](./first-time-setup.md)
+- [First-time setup](./get-started/first-time-setup.md)
 - [How-to guides](./how-to-guides.md)
 
 <!--hide_directive
 :::{toctree}
 :hidden:
 
-system-requirements
-first-time-setup
+./get-started/first-time-setup.md
 
 :::
 hide_directive-->

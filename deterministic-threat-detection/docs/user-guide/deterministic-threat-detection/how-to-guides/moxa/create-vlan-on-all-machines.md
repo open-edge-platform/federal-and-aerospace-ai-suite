@@ -22,7 +22,7 @@ The demonstration uses three VLANs on the TSN NIC (`tsn0`):
 ## Automatic
 
 Run `setup_tsn_nic.sh` once per machine, as described in
-[First-time setup](../../first-time-setup.md#2-nic-and-vlans-every-machine).
+[First-time setup](../../get-started/first-time-setup.md#2-nic-and-vlans-every-machine).
 It renames the NIC to `tsn0`, creates `tsn0.1`, `tsn0.3`, and `tsn0.5` with the address
 `192.168.<vlan>.<id>`, and maps every frame priority to PCP = VLAN ID. Without the map, all
 frames leave with priority 0 and the switch cannot tell the traffic classes apart.

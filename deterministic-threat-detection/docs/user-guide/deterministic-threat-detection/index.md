@@ -44,9 +44,9 @@ with it on, they are unaffected.
 
 ## Learn More
 
-- [System requirements](./system-requirements.md)
-- [First-time setup](./first-time-setup.md)
+- [System requirements](../infrastructure/system-requirements.md)
 - [Get started](./get-started.md)
+  - [First-time setup](./get-started/first-time-setup.md)
 - [How-to guides](./how-to-guides.md)
 - [Release notes](./release-notes.md)
 
@@ -54,10 +54,8 @@ with it on, they are unaffected.
 :::{toctree}
 :hidden:
 
-system-requirements
-first-time-setup
-get-started
-how-to-guides
+./get-started.md
+./how-to-guides.md
 Release Notes <./release-notes.md>
 
 :::

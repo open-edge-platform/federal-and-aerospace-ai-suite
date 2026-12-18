@@ -27,7 +27,7 @@ for one inference pipeline each.
 
 ## Network Topology
 
-![Network topology: four machines, the Moxa TSN switch, optional Basler cameras, and the lab network](_assets/network-topology.svg)
+![Network topology: four machines, the Moxa TSN switch, optional Basler cameras, and the lab network](../deterministic-threat-detection/_assets/network-topology.svg)
 
 Ports 1 to 4 carry VLAN 1 (camera data, priority 1), VLAN 3 (Basler cameras), and VLAN 5 (load, priority 5).
 The dotted lab network is never shaped.
@@ -54,7 +54,7 @@ The dotted lab network is never shaped.
 
 ## Default Values and Assumptions
 
-`lab.env` holds the lab addresses (see [First-time setup](./first-time-setup.md)), but some defaults
+`lab.env` holds the lab addresses (see [First-time setup](../deterministic-threat-detection/get-started/first-time-setup.md)), but some defaults
 in the scripts and configuration files match the reference setup. To reproduce the demo without
 editing them, use the same values:
 

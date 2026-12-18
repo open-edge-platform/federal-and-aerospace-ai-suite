@@ -4,7 +4,7 @@ To set up the infrastructure for Deterministic Threat Detection, first, prepare
 the target system and install the software, as described in the steps below:
 
 1. Ensure the the host, TSN, and switch meet the
-   [minimum requirements](./get-started/system-requirements.md).
+   [minimum requirements](./infrastructure/system-requirements.md).
 2. Deploy a clean Ubuntu 24.04 OS instance.
 3. Install curl.
 4. [Install infrastructure software](./infrastructure/installation-on-ubuntu.md).
@@ -17,7 +17,7 @@ deploy Deterministic Threat Detection application.
 :::{toctree}
 :hidden:
 
-System Requirements <./get-started/system-requirements.md>
+System Requirements <./infrastructure/system-requirements.md>
 Installation on Ubuntu <./infrastructure/installation-on-ubuntu.md>
 
 :::

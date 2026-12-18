@@ -11,12 +11,12 @@ power and thermal tuning) to application-level pipeline generation with Intel DL
   agent skills for building images, provisioning, and power/thermal tuning, and how to run them
   from a developer host or directly on a provisioned target.
 
-
 <!--hide_directive
 :::{toctree}
 :hidden:
 
 DL Streamer Coding Agent Guide <infrastructure/use-dlstreamer-coding-agent.md>
 Infrastructure AI Agent Integration <infrastructure/agent-skills.md>
+
 :::
 hide_directive-->

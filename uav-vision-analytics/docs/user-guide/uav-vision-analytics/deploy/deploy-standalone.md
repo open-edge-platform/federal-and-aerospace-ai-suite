@@ -57,6 +57,7 @@ sequenceDiagram
 
 ---
 
+> [!TIP]
 > **Quick setup:** use the Open Edge Platform (OEP) CLI installer to install and start the
 > application in one step. Follow [Install with the OEP CLI installer](../../infrastructure/uav-vision-analytics/installation-on-ubuntu.md)
 > and skip the manual steps below.
@@ -130,6 +131,7 @@ make vlm-model
 
 Both targets show the model license and ask for confirmation; add `ACCEPT_LICENSE=y` to accept without the prompt.
 
+> [!NOTE]
 > See the [AI Model guide](../how-to-customize/model-and-video-management/model.md) and the [VLM Model guide](../how-to-customize/model-and-video-management/vlm-model.md) for model details.
 
 ### 3. Standalone mode (Pymavlink)

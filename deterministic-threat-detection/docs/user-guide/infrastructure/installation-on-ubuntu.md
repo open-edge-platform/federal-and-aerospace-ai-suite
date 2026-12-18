@@ -22,7 +22,7 @@ and hardware requirements, refer to
 - Sudo access on the target. The installer prompts for the sudo password unless
   `SUDO_PASSWORD` or `SUDO_ASKPASS` is set, or passwordless sudo is granted.
 - Run the install, remove and start steps on machine-1 only: `make up` copies what the other
-  machines need. See [System Requirements](../get-started/system-requirements.md) for the
+  machines need. See [System Requirements](./system-requirements.md) for the
   machines and the switch.
 
 ### Proxy configuration (Optional)
@@ -41,7 +41,7 @@ EOF
 . /etc/environment
 ```
 
-Once proxy variables are exported into console, automatic installation will use them and propagate them to installed packages. 
+Once proxy variables are exported into console, automatic installation will use them and propagate them to installed packages.
 
 ## Installing Edge Pack Components
 
@@ -101,4 +101,4 @@ openedge-cli remove deterministic_threat_detection --remove-all
 
 - [OEP CLI Installer guide](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html) — full installer documentation.
 - [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/main/frameworks/oep-installer-cli/README.md) — full command reference, options, and credentials handling.
-- [System Requirements](../get-started/system-requirements.md) — host, TSN and switch preparation.
+- [First Time Setup](../deterministic-threat-detection/get-started/first-time-setup.md) — host, TSN and switch preparation.
