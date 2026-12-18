@@ -99,6 +99,6 @@ openedge-cli remove deterministic_threat_detection --remove-all
 
 ## Related Guides
 
-- [OEP CLI Installer guide](https://docs.openedgeplatform.intel.com/dev/OEP-articles/oep-cli-installer/index.html) — full installer documentation.
+- [OEP CLI Installer guide](https://docs.openedgeplatform.intel.com/2026.3/OEP-articles/oep-cli-installer/index.html) — full installer documentation.
 - [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md) — full command reference, options, and credentials handling.
 - [First Time Setup](../deterministic-threat-detection/get-started/first-time-setup.md) — host, TSN and switch preparation.
