@@ -20,7 +20,7 @@ The infrastructure software offers a selection of advanced options for
 collecting system information and customizing performance parameters. These are documented in
 [Infrastructure capabilities](./infrastructure/platform-capabilities.md).
 
-If you have issues, see [Troubleshooting](./infrastructure/platform-capabilities.md).
+If you have issues, see [Troubleshooting](./infrastructure/troubleshooting.md).
 
 <!--hide_directive
 :::{toctree}

@@ -45,9 +45,9 @@ both use cases. With it on, they are unaffected.
 The setup requires four Linux machines and a Moxa TSN switch. For details, see
 [System Requirements](./infrastructure/system-requirements.md).
 
-## Installation Guide
+## Deployment and Usage
 
-Follow the steps below to set up and run the blueprint:
+Follow these steps to deploy the Mission Sensing Service Blueprint:
 
 1. [Infrastructure Setup](./infrastructure-setup.md) — Install the application with the OEP CLI Installer.
 2. [Reference Applications](./applications.md) — Deploy and use the Deterministic Threat Detection application: prepare the machines and the switch, then start the application.
