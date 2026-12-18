@@ -14,9 +14,9 @@ power and thermal tuning) to application-level pipeline generation with Intel DL
   slash commands that drive the UAV Mission Compute SDK stack (start, validate, capture,
   switch camera, cleanup), plus the MCP server tools exposing Anomalib, DL Streamer,
   Edge AI Suites, and live MAVLink telemetry.
-- [Vision Analytics applicatioon skills](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/tree/main/uav-vision-analytics/.github/skills)
+- [Vision Analytics application skills](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/tree/main/uav-vision-analytics/.github/skills)
   for setting up the applications and the Open Edge Platform microservices.
-- [Ground Station applicatioon skills](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-ground-station/.github/skills/uav-ground-station/SKILL.md)
+- [Ground Station application skills](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-ground-station/.github/skills/uav-ground-station/SKILL.md)
   for setting up the applications and the Open Edge Platform microservices.
 
 

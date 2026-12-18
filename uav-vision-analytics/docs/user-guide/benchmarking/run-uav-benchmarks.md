@@ -171,8 +171,6 @@ streams_<NN>/hw_samples.log  raw hardware snapshots (key=value, "---" per snapsh
 - **RTSP output and overlay are part of the load.** Cameras with `overlay: false` in the YAML are cheaper.
 - **Repeat runs.** Results vary by 10–15 % from run to run (thermal and power state). Use `-w 60` or longer and
   repeat before drawing conclusions.
-- Benchmark results vary by 10–15 % from run to run (thermal and power state). Use `-w 60` or longer and
-  repeat before drawing conclusions.
 
 ## Troubleshooting
 

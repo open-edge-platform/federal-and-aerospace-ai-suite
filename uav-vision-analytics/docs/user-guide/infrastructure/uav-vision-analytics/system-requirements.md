@@ -41,6 +41,11 @@ This section provides the hardware, software, and platform requirements to help 
 > `python3-venv` is required by `make model` to create a Python virtual environment.
 > `ffmpeg` provides `ffplay` for viewing the RTSP output stream and `ffmpeg` for recording.
 
+## Network Requirements
+
+Internet access on first start, to download packages, container images, and models. If the host uses a
+proxy, see [Proxy configuration](./installation-on-ubuntu.md#proxy-configuration-optional).
+
 <!--
 ## Compatibility Notes
 **Known Limitations**:

@@ -16,6 +16,16 @@ captioning models of UAV Vision Analytics.
 
 - Ubuntu 24.04 LTS (required by the [Installation on Ubuntu](./installation-on-ubuntu.md) path)
 
+## Minimum Requirements
+
+| Component       | Requirement                                                      |
+| --------------- | ---------------------------------------------------------------- |
+| Processor       | Intel® Core™ Ultra Processor Series 3                            |
+| Memory          | 32 GB                                                            |
+| Disk Space      | 128 GB                                                           |
+| GPU/Accelerator | Integrated GPU for the VSS search overlay and utilization charts |
+| NPU             | For the VSS search overlay and utilization charts                |
+
 ## Software Requirements
 
 **Required Software**:
@@ -48,7 +58,7 @@ The base dashboard (`make up`) does not need an accelerator. An Intel® GPU or N
 - Free ports on this machine: the dashboard (`8080`), the WebRTC relay (`8889`, `8189`), and, for
   the VSS overlay, the VSS pipeline manager (`3001`). `make up` and `make up-vss` move a port that is
   already in use to the next free one.
-- Internet access (or a configured proxy) on first start, to pull the container images and, for
+- Internet access (or a [configured proxy](./installation-on-ubuntu.md#proxy-configuration-optional)) on first start, to pull the container images and, for
   the VSS overlay, to download the embedding and detection models.
 
 ## Validation
