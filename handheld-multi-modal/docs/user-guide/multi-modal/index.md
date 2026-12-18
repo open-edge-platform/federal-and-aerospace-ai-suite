@@ -28,7 +28,6 @@ Follow these steps to deploy and use the application:
 4. [Lifecycle and Troubleshooting](./lifecycle-and-troubleshooting.md) — Start and stop commands, readiness checks, offline copy to other devices, troubleshooting, and tests.
 5. [How to Customize](./how-to-customize.md) — Change the detector device and model, tune the assistant, describe cameras, and set mission limits.
 
-
 ## Features
 
 - **Live cameras** — YOLO26s INT8 object detection (NPU) and tracking, annotated WebRTC
@@ -97,7 +96,7 @@ conversation, so the Backend adds the previous mission turn for follow-up questi
 ## Components
 
 | Service | Image | Role |
-|---------|-------|------|
+| ------- | ----- | ---- |
 | [DL Streamer Pipeline Server](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/dlstreamer-pipeline-server/index.html) | `intel/dlstreamer-pipeline-server` | Detection, tracking, annotated WebRTC, MQTT events, evidence crops |
 | [Chat Q&A Core](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/chat-question-and-answer-core/index.html) | `intel/chatqna` (OpenVINO runtime) | Mission documents and assistant answers |
 | [Audio Analyzer](https://docs.openedgeplatform.intel.com/dev/edge-ai-libraries/audio-analyzer/index.html) | `intel/audio-analyzer` | Speech-to-text (Whisper-medium, GPU) |

@@ -45,7 +45,7 @@ flowchart LR
 
    ![Moxa Time-Aware Shaper port settings](../../_assets/moxa-time-aware-shaper-port-setting.png)
 
-   or the script (run from machine-2 after `make -C src/dashboard deploy-switch`):
+   or the script (run from machine-2 after `make -C src/dashboard deploy-switch`; see [Configure the Moxa TSN Switch](./configure-moxa-switch.md#scripts)):
 
    ```bash
    python3 -I ~/moxa/tas_config.py set --port 1 --slot 90000:6,1,0 --slot 10000:5,1,0

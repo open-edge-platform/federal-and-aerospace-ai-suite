@@ -14,7 +14,7 @@ hide_directive-->
 
 ## Version 1.1.0
 
-**Release Date**: December 2026
+**Release Date**: December 10, 2026
 
 **New**:
 
