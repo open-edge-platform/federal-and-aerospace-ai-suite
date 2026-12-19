@@ -8,6 +8,9 @@ huggingface_hub[cli]>=0.34
 # GPU/NPU compatibility of the exported IR.
 ultralytics==8.4.67
 openvino>=2026.0
+# torch>=2.16 no longer exposes torch.jit.trace, which the OpenVINO converter needs.
+torch==2.8.0
+torchvision==0.23.0
 
 # Only needed for INT8 quantized export (yolo export ... int8=True)
 nncf>=3.0
