@@ -106,11 +106,19 @@ hide_directive-->
 Then, for either option, initialize the environment:
 
 ```bash
-make init                # create .env, detect GPU
+make init                # create .env, generate credentials, detect GPU
 ```
 
-> [!CAUTION]
-> Follow only **Step 0** (configure credentials) and **Step 1+2** (`make up-sim-camera`) from the [get-started guide](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-mission-compute-sdk/docs/user-guide/get-started.md) / [SDK README](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-mission-compute-sdk/README.md). Do **not** run `make apps` (SDK Step 3) — that starts the SDK's own AI vision-processor and dashboard, which is not needed here since `uav-vision-analytics` runs its own inference via DL Streamer Pipeline Server.
+`make init` needs no camera. If it stops with `make: *** [Makefile:19: init] Error 1` on a machine without
+a camera, see [`make init` stops with `Error 1`](../troubleshooting.md#make-init-in-uav-mission-compute-sdk-stops-with-error-1-no-camera-attached).
+
+> [!NOTE]
+> This page contains every SDK command you need: `make init` (above) and `make up-sim-camera` (below).
+> `make init` already generates the default credentials, so you do not have to follow the SDK
+> [get-started guide](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-mission-compute-sdk/docs/user-guide/get-started.md)
+> for this deployment. If you read it anyway, do **not** run `make apps` (its Step 3): it starts the SDK's
+> own AI vision-processor and dashboard, which you do not need because `uav-vision-analytics` runs its
+> own inference with the DL Streamer Pipeline Server.
 
 The SDK's `.env` defaults to `HOST_IP=127.0.0.1`, which binds MQTT, RTSP, and all other published ports to loopback only. Since `uav-vision-analytics` runs in a separate Docker container/network, it cannot reach loopback-bound ports. Set the SDK's `.env` to bind on all interfaces before starting it:
 
@@ -118,6 +126,14 @@ The SDK's `.env` defaults to `HOST_IP=127.0.0.1`, which binds MQTT, RTSP, and al
 sed -i 's|^HOST_IP=.*|HOST_IP=0.0.0.0|' .env
 make up-sim-camera        # start PX4, MQTT, RTSP server
 ```
+
+> [!NOTE]
+> Behind a corporate proxy, export `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`
+> (upper case) in the shell that runs `make up-sim-camera`. The SDK passes
+> them to the image build as build arguments. `NO_PROXY` must not include
+> `.intel.com` or other domains that host package repositories, otherwise
+> the build tries to reach them directly and hangs.
+> See [`make up-sim-camera` hangs while building the PX4 image](../troubleshooting.md#make-up-sim-camera-hangs-while-building-the-px4-image).
 
 ### 2. Configure environment
 
@@ -149,7 +165,7 @@ If any camera in `configs/cameras-uavsdk.yaml` has `captioning.enabled: true`, a
 make vlm-model
 ```
 
-Both targets show the model license and ask for confirmation; add `ACCEPT_LICENSE=y` to accept without the prompt.
+Both targets show the model license and ask `Proceed with the ... model download and usage? [y/N]:`. The capital `N` is the default, so pressing `Enter` declines and stops the command. Type `y` and press `Enter` to accept. To accept without the prompt, add `ACCEPT_LICENSE=y`.
 
 > [!TIP]
 > See the [AI Model guide](../how-to-customize/model-and-video-management/model.md) and the

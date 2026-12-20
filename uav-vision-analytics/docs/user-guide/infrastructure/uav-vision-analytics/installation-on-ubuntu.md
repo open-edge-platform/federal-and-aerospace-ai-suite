@@ -65,6 +65,25 @@ the installer to resume. If the system did not reboot, go to the next step.
 curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/release-2026.3.0/frameworks/oep-installer-cli/rendered/openedge-cli-federal-aerospace | bash -s -- install uncrewed_aerial_vehicle_vision_analytics
 ```
 
+The installer needs your input up to twice. Watch the terminal and respond when prompted, otherwise the
+installation waits indefinitely. Licenses you accepted before are skipped, and the sudo prompt does not
+appear if sudo needs no password:
+
+1. **Accept the model licenses.** A full-screen license screen lists the InternVL2-1B and YOLO11s
+   model licenses.
+   1. Read both licenses. Press `Tab` to switch between the list and the text pane, and use the
+      arrow keys or `PgUp`/`PgDn` to scroll to the end of each license.
+   2. When the status line shows `all 2 read`, press `Shift+A` (capital `A`; lowercase `a` is ignored)
+      to accept all licenses. Alternatively press `Tab` until the **Accept all 2 licenses** button is
+      highlighted and press `Enter`. Press `q` and then `y` to decline and exit; the installation does
+      not continue.
+   3. On the **Confirm acceptance** screen, type `accept` and press `Enter`. Press `Esc` to go back.
+2. **Enter the sudo password.** The prompt `[sudo] password for <user>:` appears at the bottom of
+   the *Installation progress* screen, while the step list (for example `system_inspection`) shows
+   `installing`. The text you type is not echoed. Enter the password and press `Enter`. To avoid
+   the prompt, set `SUDO_PASSWORD` or `SUDO_ASKPASS`, or use passwordless sudo, see
+   [Prerequisites](#prerequisites).
+
 The installer:
 
 - installs Docker, Git, Make, and the GPU and NPU runtime packages if missing;
@@ -77,10 +96,29 @@ The installer:
 > [!NOTE]
 > This step downloads and converts models, so it takes a while.
 
+The step succeeded when the installer ends with the `Installation completed` banner and no
+component is marked `failed`. If a component fails, the banner shows the failed count and the last
+lines of its log, and the log path (`~/.local/open-edge-platform/openedge-cli/<date>.logs`); see
+[Troubleshooting](#troubleshooting).
+
 After the first run, the installer saves itself as `~/.local/bin/openedge-cli`. Open a new shell (or add
 `~/.local/bin` to `PATH`) and call `openedge-cli` directly for the remaining steps.
 
-To install the whole UAV profile (blueprint, ground station, and vision analytics) instead:
+Check that the application and the models are in place:
+
+```bash
+ls ~/.local/open-edge-platform/uav-mission-compute-sdk/vision-analytics/uav-vision-analytics/resources/models/yolo11s/yolo11s_openvino_model/
+docker images | grep -i uav
+```
+
+The first command lists `yolo11s.xml` and `yolo11s.bin`, and the second lists the built UAV images.
+Then continue with [Step 3](#step-3-start-the-application).
+
+### (Optional) Install the whole UAV profile
+
+The command in this step installs UAV Vision Analytics only. Run the following command **in addition**
+only if you also want the UAV blueprint and the ground station on this machine. The profile includes
+vision analytics, so skip it if you only need vision analytics. You do not need it for the next steps.
 
 ```bash
 openedge-cli install federal_and_aerospace_ai_suite_uncrewed_aerial_vehicle
@@ -95,7 +133,8 @@ openedge-cli start uncrewed_aerial_vehicle_vision_analytics
 ```
 
 The command starts the standalone stack, waits until the services are healthy, and starts the
-cameras immediately. You do not need to arm the vehicle.
+cameras immediately. You do not need to arm the vehicle. The step succeeded when the command returns
+to the prompt without an error; then continue with Step 4 to confirm that the cameras are running.
 
 ## Step 4: Verify the Streams
 
@@ -104,7 +143,16 @@ cd ~/.local/open-edge-platform/uav-mission-compute-sdk/vision-analytics/uav-visi
 make cameras-status
 ```
 
-All three cameras should report `RUNNING` at about 30 fps. The annotated streams are published at:
+The output looks like this. All three cameras should report `RUNNING` at about 30 fps:
+
+```text
+camera          asked for (file)              running                       state     fps   matches
+front_camera    uav_object_detection_npu_gpu  uav_object_detection_npu_gpu  RUNNING   30.3  yes
+bottom_camera   uav_object_detection_npu_gpu  uav_object_detection_npu_gpu  RUNNING   30.0  yes
+back_camera     uav_object_detection_npu      uav_object_detection_npu      RUNNING   30.3  yes
+```
+
+The annotated streams are published at:
 
 ```text
 rtsp://<HOST_IP>:8555/uav-front-camera
@@ -119,6 +167,27 @@ Continue with [How-To Guides](../../uav-vision-analytics/how-to-guides.md) to vi
 ```bash
 openedge-cli stop uncrewed_aerial_vehicle_vision_analytics
 ```
+
+## Troubleshooting
+
+The installer prints the last lines of the failing component and the path of the full log
+(`~/.local/open-edge-platform/openedge-cli/<date>.logs`).
+
+### The installer seems stuck
+
+A prompt at the bottom of the screen is waiting for input: the `[sudo] password` prompt, or the
+license screens. See [Step 2](#step-2-install-uav-vision-analytics).
+
+### The installer stops with `Port 1883 is occupied`
+
+Another stack, for example the UAV Mission Compute SDK `mqtt-broker`, already uses port 1883, so the
+installer ends with `@@FAIL` after a few seconds. Stop that stack (`docker ps` shows which container
+publishes the port) and run the installer again.
+
+### Downloads fail behind a proxy
+
+See [Proxy configuration](#proxy-configuration-optional) and
+[Troubleshooting UAV Blueprint](../../uav-vision-analytics/troubleshooting.md).
 
 ## Removing Components
 

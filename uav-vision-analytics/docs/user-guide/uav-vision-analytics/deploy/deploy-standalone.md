@@ -129,7 +129,7 @@ Download and convert the VLM that writes the scene captions (InternVL2-1B, OpenV
 make vlm-model
 ```
 
-Both targets show the model license and ask for confirmation; add `ACCEPT_LICENSE=y` to accept without the prompt.
+Both targets show the model license and ask `Proceed with the ... model download and usage? [y/N]:`. The capital `N` is the default, so pressing `Enter` declines and stops the command. Type `y` and press `Enter` to accept. To accept without the prompt, add `ACCEPT_LICENSE=y`.
 
 > [!NOTE]
 > See the [AI Model guide](../how-to-customize/model-and-video-management/model.md) and the [VLM Model guide](../how-to-customize/model-and-video-management/vlm-model.md) for model details.
@@ -157,10 +157,21 @@ make cameras-status    # compare the file with the running pipelines
 ```
 
 > [!TIP]
-> To arm the drone and trigger streaming, connect with QGroundControl (QGC) and press takeoff
-> — see the [QGroundControl guide](../how-to-guides/qgroundcontrol.md) for setup and connection
-> details. Every enabled camera in `configs/cameras-pymavlink.yaml` starts together once armed
-> — see [Step 5 — View the output stream](#5-view-the-output-stream) for the RTSP URLs.
+> `make start-rtsp` stays in the foreground and prints `Vehicle Status: DISARMED → stopping cameras` while it
+> waits for the vehicle to arm. This is expected: no camera runs until the vehicle is armed.
+>
+> 1. **Arm the vehicle.** In QGroundControl (QGC), click `Takeoff` and slide to confirm. The manager sees
+>    `ARMED` and starts every enabled camera in `configs/cameras-pymavlink.yaml`. See the
+>    [QGroundControl guide](../how-to-guides/qgroundcontrol.md) for setup and connection details.
+> 2. **Check the status** in a second SSH session while `make start-rtsp` keeps running in the first:
+>
+>    ```bash
+>    cd uav-vision-analytics
+>    make cameras-status
+>    ```
+>
+>    All cameras should show `RUNNING`. See [Step 5 — View the output stream](#5-view-the-output-stream)
+>    for the RTSP URLs.
 >
 > To run the cameras right away, without arming the drone, use `pipeline_manager.py --start-now`,
 > see [Starting pipelines without arming the drone](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-vision-analytics/README.md#starting-pipelines-without-arming-the-drone).
@@ -230,15 +241,27 @@ Any of the annotated streams can be viewed with `ffplay -rtsp_transport tcp <RTS
 The stream is served over RTSP/TCP only (port 8555 is the only port published). Without
 `-rtsp_transport tcp`, ffplay negotiates UDP and the window stays blank.
 
+Run `ffplay` in a terminal of a graphical session (a desktop on this host, or an SSH session with X
+forwarding such as `ssh -X`). It opens a player window titled `Session streamed with GStreamer -
+rtsp://<HOST_IP>:8555/uav-<camera>`, and keeps running in the foreground, so open one terminal per
+stream. Press `Ctrl+C` in the terminal (or close the window) to exit.
+
 ```bash
 ffplay -rtsp_transport tcp rtsp://<HOST_IP>:8555/uav-front-camera   # one stream per camera of configs/cameras-pymavlink.yaml
 ffplay -rtsp_transport tcp rtsp://<HOST_IP>:8555/uav-bottom-camera
 ffplay -rtsp_transport tcp rtsp://<HOST_IP>:8555/uav-back-camera
 ```
 
+The terminal prints the stream information (`Stream #0:0: Video: h264 ... 1920x1080, 30 fps`), and the
+window shows the telemetry overlay and the detection boxes:
+
+![ffplay window with the front camera stream](../../_assets/uav-ffplay-front-camera.png)
+
 #### View scene captions
 
-Cameras with captioning on publish a caption on the MQTT topic `uav/caption/<camera>`:
+Cameras with captioning on publish a caption on the MQTT topic `uav/caption/<camera>`. Run this in
+another terminal on the UAV host, while the cameras are running. It prints three captions and exits;
+press `Ctrl+C` to stop earlier:
 
 ```bash
 docker exec uav-va-broker mosquitto_sub -t 'uav/caption/#' -C 3
@@ -247,6 +270,8 @@ docker exec uav-va-broker mosquitto_sub -t 'uav/caption/#' -C 3
 The annotated stream includes bounding boxes for detected objects
 (person, car, bus, truck, bicycle, and other classes)
 and a live telemetry overlay (GPS, altitude, speed, heading).
+
+![Annotated stream with detection boxes and telemetry overlay](../../_assets/uav-annotated-stream.png)
 
 #### View in the ground-station dashboard (optional)
 
@@ -264,6 +289,8 @@ detected — see the ground station's `.env`), enter the **UAV host's IP** (the 
 this application's `.env`, same as `<HOST_IP>` above) and press **Connect**. The camera cards
 appear once the cameras run (after the vehicle is armed). The ground-station machine must reach
 ports`443`, `1883` and `8555` of this host. See the [UAV Ground Station](../../uav-ground-station/get-started.md) for all options.
+
+![UAV Ground Station dashboard with three camera streams, captions, and CPU/GPU/NPU utilization](../../_assets/uav-ground-station-dashboard.png)
 
 > [!NOTE]
 > `make up` shows video, captions, Flight Summary, and per-host metrics only.
@@ -290,9 +317,12 @@ curl -k -X DELETE https://<HOST_IP>/pipelines/${INSTANCE_ID}
 
 ### 6. Stop all services
 
-Stop and remove the standalone Pymavlink stack (also removes named volumes):
+Stop and remove the standalone Pymavlink stack (also removes named volumes). Run it from the
+`uav-vision-analytics` directory, because Step 5 may have left you in another directory (for example
+`uav-ground-station`):
 
 ```bash
+cd <path-to>/uav-vision-analytics
 make pymav-down
 ```
 
