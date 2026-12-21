@@ -114,6 +114,15 @@ docker images | grep -i uav
 The first command lists `yolo11s.xml` and `yolo11s.bin`, and the second lists the built UAV images.
 Then continue with [Step 3](#step-3-start-the-application).
 
+### Install ffmpeg
+
+The installer does not install `ffmpeg`. It provides `ffplay` for viewing the RTSP streams and `ffmpeg`
+for recording them, see [System Requirements](./system-requirements.md#software-requirements). Install it with:
+
+```bash
+sudo apt-get update && sudo apt-get install -y ffmpeg
+```
+
 ### (Optional) Install the whole UAV profile
 
 The command in this step installs UAV Vision Analytics only. Run the following command **in addition**
