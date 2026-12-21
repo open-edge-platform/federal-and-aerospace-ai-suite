@@ -20,9 +20,11 @@ and hardware requirements, refer to
 - Sudo access on the target. The installer prompts for the sudo password unless
   `SUDO_PASSWORD` or `SUDO_ASKPASS` is set, or passwordless sudo is granted.
 
+See the [system requirements](./system-requirements.md) for details and the hardware requirements.
+
 ### Proxy configuration (Optional)
 
-If system needs a proxy to download packages, configure a system-wide proxy:
+If the system needs a proxy to download packages, configure a system-wide proxy:
 
 ```bash
 sudo tee -a /etc/environment <<'EOF'
@@ -36,11 +38,11 @@ EOF
 . /etc/environment
 ```
 
-Once proxy variables are exported into console, automatic installation will use them and propagate them to installed packages. 
+Once proxy variables are exported into console, automatic installation will use them and propagate them to the installed packages.
 
 ## Installing Edge Pack Components
 
-Edge Pack provides the platform-level services (EP-IPU, EP-Manageability, and EP-TSN) that the
+An Edge Pack provides the platform-level services (EP-IPU, EP-Manageability, and EP-TSN) that the
 suite blueprint runs on. Pass `--edgepack` when installing the blueprint to install them first:
 
 ```bash
@@ -50,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-librarie
 After the first run, the installer saves itself as `~/.local/bin/openedge-cli`. Open a new shell (or add
 `~/.local/bin` to `PATH`) and call `openedge-cli` directly for the remaining steps.
 
-During installation, system might reboot. After it is back online, follow instructions from installer to resume installation. If system didn't reboot or installation is done after reboot, go to [Application Installation](../multi-modal/install-multimodal.md).
+During installation, the system might reboot. After it is back online, follow instructions from the installer to resume installation. If the system did not reboot or installation is done after reboot, go to [Application Installation](../multi-modal/install-multimodal.md).
 
 ## Removing Edge Pack Components
 
@@ -67,3 +69,4 @@ openedge-cli remove federal_and_aerospace_ai_suite_handheld --remove-all
 
 - [OEP CLI Installer README](https://github.com/open-edge-platform/edge-ai-libraries/blob/release-2026.3.0/frameworks/oep-installer-cli/README.md) — full command reference, options, and credentials handling.
 - [Customized Image](./customized-image.md) — OS image build and bootable-USB provisioning path.
+- [Troubleshooting](./troubleshooting.md) — common issues and fixes.

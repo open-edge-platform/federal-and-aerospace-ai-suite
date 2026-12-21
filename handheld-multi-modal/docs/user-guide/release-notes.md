@@ -15,8 +15,8 @@ All services are Open Edge Platform microservices orchestrated by Docker Compose
 lifecycle.
 
 Note that Visual Pipeline and Platform Evaluation Tool (ViPPET), is no longer integrated with
-the blueprint. To perform benchmarking, you have to install it separately, following the
-[ViPPET installation guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation.html)
+the blueprint. To perform benchmarking with ViPPET, you have to install it separately, following the
+[ViPPET installation guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/installation.html).
 
 **New**:
 
@@ -37,7 +37,6 @@ the blueprint. To perform benchmarking, you have to install it separately, follo
 **Removed**:
 
 - OpenVINO™ Model Server, Open WebUI, and the Grafana dashboard used by the previous version.
-
 
 **Known issues and limitations**:
 
@@ -94,5 +93,5 @@ The application introduces the following features:
 - After long conversation in OpenWeb UI, `OpenVINO/Phi-3.5-mini-instruct-int4-ov` model can start responding in gibberish output instead of logical language. To fix issue, start a new session in OpenWeb UI.
 - It is not possible to select historical metrics in Grafana despite having a timepicker. Dashboards only show live metrics that are stored in buffer, which can contains metrics from last ~5 minutes.
 - Grafana metric for Whisper only appear after whole file is processed instead of appearing in realtime. Whisper itself is working as expected and performs speech-to-text in realtime, which is visible on Whisper's page.
-- [FIXED] Incorrect power readings may occur on The Infrastructure Blueprint images built with
+- (FIXED) Incorrect power readings may occur on The Infrastructure Blueprint images built with
   6.18-intel kernel, resulting in spurious analytic data.

@@ -28,7 +28,7 @@ The following skills are in the `skills` directory:
 | Skill | What it does |
 | --- | --- |
 | `set-power-profile` | Sets the platform power envelope — a named profile (LowPower 10 W, BalancedLow 15 W, BalancedHigh 20 W, Performance 25 W, MaxPerformance) or a custom PkgWatt (PL1) / SysWatt (psys) envelope with burst ratio and time window |
-| `set-thermal-profile` | Sets the thermald thermal escalation policy — generates, validates, applies, and verifies staged Fan/Processor/powerclamp trip points (cool, warm, hot, thermal-max, or custom) |
+| `set-thermal-profile` | Sets the `thermald` thermal escalation policy — generates, validates, applies, and verifies staged Fan/Processor/powerclamp trip points (cool, warm, hot, thermal-max, or custom) |
 | `monitor-power-thermal` | Monitors package temperature and RAPL power domains and logs results (`pt_mon.txt`) |
 | `generate-platform-stress` | Generates configurable CPU and integrated-GPU load with stress-ng — control worker count, per-CPU load percentage, GPU worker count, and duration |
 | `generate-openvino-stress` | Generates sustained AI inference load on CPU, GPU, or NPU using OpenVINO™ `benchmark_app` in a K3s pod or Docker container for realistic power/thermal qualification |

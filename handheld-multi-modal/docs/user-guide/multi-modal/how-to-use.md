@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 This guide describes how to use the operator console of the Handheld Multi-Modal application.
 To open the console, follow the steps in
-[Access Application User Interface](access-application.md). The red numbers in the screenshots
+[Access Application User Interface](./access-application.md). The red numbers in the screenshots
 match the numbered lists below them.
 
 The console shows the live camera and alerts on the left, the evidence and assistant on the

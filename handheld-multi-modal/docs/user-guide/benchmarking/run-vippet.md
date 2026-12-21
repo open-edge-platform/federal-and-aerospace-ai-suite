@@ -39,4 +39,3 @@ when the job completes.
    [quickstart guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/get-started/quickstart.html).
 3. Learn about the benchmarking modes in the
    [benchmarking guide](https://docs.openedgeplatform.intel.com/2026.3/edge-ai-libraries/visual-pipeline-and-platform-evaluation-tool/user-guide/benchmarking.html).
-

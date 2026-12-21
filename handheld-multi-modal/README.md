@@ -47,7 +47,7 @@ third-party-components.spdx  Software bill of materials of third-party component
 ## Stack
 
 | Service | Image | Role |
-|---------|-------|------|
+| ------- | ----- | ---- |
 | DL Streamer Pipeline Server | `intel/dlstreamer-pipeline-server` | Detection, tracking, annotated WebRTC, MQTT, crops |
 | Chat Q&A Core | `intel/chatqna` (OpenVINO runtime) | Mission documents and answers |
 | Audio Analyzer | `intel/audio-analyzer` | Speech-to-text (Whisper-medium, GPU) |
@@ -73,7 +73,7 @@ where you can follow the live video, alert, voice, and mission document flows.
 ## Prerequisites
 
 | Requirement | Notes |
-|-------------|-------|
+| ----------- | ----- |
 | Intel® GPU and NPU | `/dev/dri/renderD128` and `/dev/accel/accel0` with the Intel GPU and NPU drivers installed. |
 | Docker Engine and Docker Compose 2.24.4 or later | [Install guide](https://docs.docker.com/engine/install/). Use `docker compose` (space). |
 | GNU Make, Python 3.11 or later, curl, OpenSSL | Used by the Make lifecycle. |
@@ -113,7 +113,7 @@ access, use an SSH tunnel as described in
 [Access Application User Interface](docs/user-guide/multi-modal/access-application.md#remote-access-through-an-ssh-tunnel).
 
 | Service | URL | Notes |
-|---------|-----|-------|
+| ------- | --- | ----- |
 | Operator console | https://localhost:8443 | Through the NGINX TLS reverse proxy |
 | Architecture page | https://localhost:8443/architecture.html | Interactive service diagram |
 | TURN relay | `127.0.0.1:3478` (TCP) | Live video for tunneled browsers |

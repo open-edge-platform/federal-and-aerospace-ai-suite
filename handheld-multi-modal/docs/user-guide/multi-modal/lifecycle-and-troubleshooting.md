@@ -50,7 +50,7 @@ make clean-all CONFIRM=yes      # everything above + models, caches, TLS keys
 left to delete them, the command finishes and prints the `sudo rm -rf` command to run.
 
 | Option | Default | Meaning |
-|---|---|---|
+| --- | --- | --- |
 | `CAMERAS` | `2` | Demo cameras for `demo-up`: `1` or `2`; add more in the console |
 | `TTS_DEVICE` | `CPU` | SpeechT5 device, `CPU` or `GPU` |
 | `ASSET_ROOT` | application directory | Root for `data/` and generated `config/` |
@@ -123,7 +123,7 @@ make demo-up                                   # no Internet access needed
 ```
 
 | File | Contents |
-|---|---|
+| --- | --- |
 | `images.tar` | `docker save` of every image in `images.txt`, including the built Backend |
 | `images.txt` | The tagged images Compose uses |
 | `source.tar` | The application source (committed files when run from a Git checkout) |
@@ -147,7 +147,7 @@ on the first start.
 - **A model card shows Starting** — the service has not answered yet; on the first start it may
   still be downloading or converting its model (up to 90 minutes).
 - **Startup fails behind a proxy** — include `localhost,127.0.0.1` in `no_proxy` and `NO_PROXY`;
-  see [Configuring the Proxy](install-multimodal.md#optional-configuring-the-proxy).
+  see [Configuring the Proxy](../infrastructure/installation-on-ubuntu.md#proxy-configuration-optional).
 
 ## Tests
 
@@ -181,3 +181,8 @@ make -k test-live   # running application: test-history, test-crops-live
 - `-k` runs every check even after one fails; Make still exits non-zero.
 - `COVERAGE_OUTPUT=<dir>` writes `coverage.xml` for CI reporting, including when the
   coverage gate fails.
+
+## Related Guides
+
+- [Access Application User Interface](./access-application.md)
+- [How to Use](./how-to-use.md)

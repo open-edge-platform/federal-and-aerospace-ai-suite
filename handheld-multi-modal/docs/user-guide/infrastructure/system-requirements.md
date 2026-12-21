@@ -16,7 +16,7 @@ that runs the Handheld Multi-Modal.
 
 ## Minimum Requirements
 
-Handheld application has following requirements:
+The Handheld Multi-Modal application has the following requirements:
 
 |                 |                                        |
 | --------------- | -------------------------------------- |
@@ -27,4 +27,4 @@ Handheld application has following requirements:
 | NPU             | Required                               |
 | USB camera      | Realsense D4xx                         |
 
-USB camera is optional and could be replaced with demo videos (provided in demo scenario)
+A USB camera is optional and could be replaced with demo videos (provided in the demo scenario).
