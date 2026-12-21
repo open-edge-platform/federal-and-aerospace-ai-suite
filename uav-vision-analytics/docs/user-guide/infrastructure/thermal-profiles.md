@@ -15,7 +15,7 @@ ships a local tool that configures this policy through the Linux thermal daemon,
 - Apply a ready-made **thermal profile** (`cool`, `warm`, `hot`, `thermal-max`).
 - Set an explicit set of **custom trip points** (Fan / Processor / powerclamp).
 - Optionally add the **CHRG** (battery charge) cooling device.
-- **Disable** thermald to revert to kernel default thermal control.
+- **Disable** `thermald` to revert to kernel default thermal control.
 
 `set_thermal_profile.sh` generates, validates, applies and verifies a
 `/etc/thermald/thermal-conf.xml` with a staged escalation on the CPU package
@@ -26,8 +26,8 @@ Fan (active)  <  Processor (passive)  <  intel_powerclamp (passive)
 fans on early    cap CPU frequency       inject idle cycles (hard limit)
 ```
 
-It then makes thermald the **sole thermal authority** (a systemd drop-in that
-runs thermald with `--ignore-default-control` and **without** `--adaptive`, so
+It then makes `thermald` the **sole thermal authority** (a systemd drop-in that
+runs `thermald` with `--ignore-default-control` and **without** `--adaptive`, so
 firmware DPTF/GDDV adaptive tables do not override the trip points).
 
 > [!TIP]
@@ -36,7 +36,7 @@ firmware DPTF/GDDV adaptive tables do not override the trip points).
 > host provisioned with Infrastructure software, the same tools are available on
 > the target system at `/opt/edge/developer/tools/power-tuning/`. Either
 > `cd /opt/edge/developer` and use the relative paths as written, or prefix each
-> command with the full path (e.g.
+> command with the full path (e.g.,
 > `sudo /opt/edge/developer/tools/power-tuning/set_thermal_profile.sh --profile warm`).
 
 This thermal profile pairs with the **power envelope** from
@@ -99,7 +99,7 @@ degrees Celsius.
 | intel_powerclamp | The passive cooling device that injects idle cycles (hard limit) at the top trip. |
 | CHRG | The battery-charge cooling device; optionally added to the top trip when present (`--charge`). |
 | Tjmax | The silicon's maximum junction temperature (~110 °C); the top trip must stay below it (`< 105`). |
-| DPTF / GDDV | Firmware adaptive thermal framework/tables that would override the config unless thermald runs without `--adaptive`. |
+| DPTF / GDDV | Firmware adaptive thermal framework/tables that would override the config unless `thermald` runs without `--adaptive`. |
 
 ## Apply a Named Profile
 
@@ -150,7 +150,7 @@ tools/power-tuning/set_thermal_profile.sh --profile custom \
 | `--clamp <C>` | powerclamp (passive) trip in Celsius (custom only). |
 | `--charge` | Add the CHRG (battery charge) cooling device to the top trip, if present on this platform. |
 | `-o, --output <file>` | Write the XML to `<file>` instead of installing it. Implies no daemon changes. |
-| `--disable` | Stop thermald and disable it at boot (reverts to kernel default thermal control). |
+| `--disable` | Stop `thermald` and disable it at boot (reverts to kernel default thermal control). |
 | `-n, --dry-run` | Print the plan and generated XML; write nothing, change nothing. |
 
 ## Generate the XML Without Applying It
@@ -166,7 +166,7 @@ This writes only the XML and makes **no** daemon changes.
 
 ## Disable Thermald (Revert to Kernel Default)
 
-To fully revert to kernel default thermal control, disable thermald. This stops
+To fully revert to kernel default thermal control, disable `thermald`. This stops
 the service and disables it at boot, leaving the config and override files
 untouched:
 
@@ -182,7 +182,7 @@ sudo systemctl enable --now thermald
 
 ## Verify and Monitor
 
-After applying, confirm thermald is active and is the sole thermal authority
+After applying, confirm `thermald` is active and is the sole thermal authority
 (the effective `ExecStart` contains `--ignore-default-control` and **not**
 `--adaptive`):
 
@@ -215,12 +215,12 @@ trip.
 - **Fanless platforms:** if no `Fan` cooling device exists, the active step is
   omitted and the platform relies solely on the passive steps (frequency cap +
   idle injection).
-- **Sole thermal authority:** the systemd override runs thermald **without**
+- **Sole thermal authority:** the systemd override runs `thermald` **without**
   `--adaptive` so firmware DPTF/GDDV adaptive tables cannot override the trip
   points. If the profile seems ignored, confirm the effective `ExecStart` still
   has `--ignore-default-control` and no `--adaptive`.
 - **Config is validated first:** the script parses the generated XML in
-  thermald test-mode before installing it and aborts without changing the system
+  `thermald` test-mode before installing it and aborts without changing the system
   if it does not validate.
 - **Brief management gap:** applying a profile restarts `thermald`; if the
   script aborts mid-run it restores the previously running daemon.
@@ -234,7 +234,7 @@ reboot**:
 
 | What changes | Where it lives | Reverts on reboot? |
 | --- | --- | --- |
-| Thermal trip points | `/etc/thermald/thermal-conf.xml` | **No** — thermald re-reads it at the next boot. |
+| Thermal trip points | `/etc/thermald/thermal-conf.xml` | **No** — `thermald` re-reads it at the next boot. |
 | Sole-authority `ExecStart` | `/etc/systemd/system/thermald.service.d/override.conf` | **No** — the drop-in stays on disk. |
 
 To change the trip points, simply re-run with a different `--profile` (the script
@@ -256,7 +256,7 @@ The same tool is also driven by an agent skill (see
 
 | Skill | Purpose |
 | --- | --- |
-| `set-thermal-profile` | Generate, apply and verify a thermald thermal profile (or disable thermald). |
+| `set-thermal-profile` | Generate, apply and verify a `thermald` thermal profile (or disable `thermald`). |
 | `set-power-profile` | Cap the package/platform power so less heat is produced (apply first). |
 | `monitor-power-thermal` | Watch PkgTmp against the trip points while a load runs. |
 | `generate-platform-stress` | Drive the platform hot enough to exercise the trip points. |

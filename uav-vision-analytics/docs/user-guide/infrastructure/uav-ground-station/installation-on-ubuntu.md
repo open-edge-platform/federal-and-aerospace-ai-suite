@@ -26,9 +26,11 @@ and hardware requirements, refer to the
 - A UAV host running [UAV Vision Analytics](../uav-vision-analytics/installation-on-ubuntu.md) for the dashboard to connect to.
   It can run on a different machine (the usual case) or on this one.
 
+See the [system requirements](./system-requirements.md) for details and the hardware requirements.
+
 ### Proxy configuration (Optional)
 
-If system needs a proxy to download packages, configure a system-wide proxy:
+If the system needs a proxy to download packages, configure a system-wide proxy:
 
 ```bash
 sudo tee -a /etc/environment <<'EOF'
@@ -42,7 +44,7 @@ EOF
 . /etc/environment
 ```
 
-Once proxy variables are exported into console, automatic installation will use them and propagate them to installed packages. 
+Once proxy variables are exported into console, automatic installation will use them and propagate them to the installed packages.
 
 ## Step 1: Install the Ground Station
 

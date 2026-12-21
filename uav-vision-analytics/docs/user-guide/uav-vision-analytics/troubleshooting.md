@@ -464,7 +464,7 @@ Cannot start pipeline. gvadetect element uses model-instance-id: instnpu0
 that errored out on a prior run due to incorrect parameters.
 ```
 
-**Cause:** A previous NPU pipeline attempt failed (e.g. device not mounted,
+**Cause:** A previous NPU pipeline attempt failed (e.g., device not mounted,
 wrong driver), and DLPS keeps the model instance in a poisoned state until the
 container is restarted.
 
@@ -543,7 +543,7 @@ container then restarts in a loop, the JSON is malformed — see
 ### `make check-cameras` reports `pipeline ... is not in the pipeline server's config.json`
 
 The camera's device/VLM combination has no pipeline of the derived name
-(e.g. a live camera on `cpu`, whose pipelines ship in
+(e.g., a live camera on `cpu`, whose pipelines ship in
 `configs/config-pymavlink-realsense.json` only). Copy the pipeline into the
 loaded config and recreate the container, or change the camera's devices;
 see [Modify Pipelines — Add a pipeline](./how-to-customize/pipeline-management/modify-pipelines.md#add-a-pipeline).

@@ -29,9 +29,11 @@ and hardware requirements, refer to the
 - An Intel GPU and NPU for the default camera configuration (NPU object detection, GPU captioning).
   See the [camera configuration](../../uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md) to change devices.
 
+See the [system requirements](./system-requirements.md) for details and the hardware requirements.
+
 ### Proxy configuration (Optional)
 
-If system needs a proxy to download packages, configure a system-wide proxy:
+If the system needs a proxy to download packages, configure a system-wide proxy:
 
 ```bash
 sudo tee -a /etc/environment <<'EOF'
@@ -45,7 +47,7 @@ EOF
 . /etc/environment
 ```
 
-Once proxy variables are exported into console, automatic installation will use them and propagate them to installed packages.
+Once proxy variables are exported into console, automatic installation will use them and propagate them to the installed packages.
 
 ## Step 1: (Optional) Install the Edge Pack Components
 
@@ -135,3 +137,4 @@ openedge-cli remove uncrewed_aerial_vehicle_vision_analytics
 - [Install UAV Vision Analytics Application](../../uav-vision-analytics/install-uav-app.md): manual deployment of the Standalone and UAV Mission Compute SDK modes.
 - [Customized Image](./customized-image.md): build a customized Ubuntu image and install it from a bootable USB stick.
 - [System Requirements](./system-requirements.md): hardware and software requirements.
+- [Benchmarks](../../benchmark.md): performance tests for the platform.

@@ -153,7 +153,7 @@ Both targets show the model license and ask for confirmation; add `ACCEPT_LICENS
 
 > [!TIP]
 > See the [AI Model guide](../how-to-customize/model-and-video-management/model.md) and the
-  [VLM Model guide](../how-to-customize/model-and-video-management/vlm-model.md) for model details.
+> [VLM Model guide](../how-to-customize/model-and-video-management/vlm-model.md) for model details.
 
 ### 4. Start the uav-vision-analytics application
 
@@ -347,6 +347,9 @@ cd ../uav-mission-compute-sdk
 make down
 ```
 
+> [!TIP]
+> Want to use the Standalone (Pymavlink) mode? See how to [Switch Between Standalone and UAV Mission Compute SDK Modes](../how-to-guides/switch-deployment-mode.md).
+
 ---
 
 ## Pipelines
@@ -405,7 +408,7 @@ Each output frame carries these overlaid fields in the upper-left corner:
 
 | Document | Description |
 | --- | --- |
-| [index.md](../../index.md) | Application overview and component block diagrams |
+| [index.md](../index.md) | Application overview and component block diagrams |
 | [how-to-guides.md](../how-to-guides.md) | Operating the application: QGroundControl, ground station, deployment modes |
 | [how-to-customize.md](../how-to-customize.md) | Changing cameras, models, pipelines, overlay and search tuning |
 | [realsense-guide.md](../how-to-customize/camera-management/realsense-guide.md) | RealSense camera setup and pipelines |

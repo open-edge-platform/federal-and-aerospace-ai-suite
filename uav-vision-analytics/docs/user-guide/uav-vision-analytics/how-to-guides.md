@@ -2,9 +2,10 @@
 
 These guides cover what the application can do and how to operate it as
 shipped: viewing streams, running the ground station, deployment modes,
-testing, and troubleshooting. To change what the application does —
-cameras, models, pipelines, overlay, search tuning — see
+testing, and troubleshooting.
+To change what the application does — cameras, models, pipelines, overlay, search tuning — see
 [How to Customize](./how-to-customize.md).
+To run benchmarks, see the [Benchmark Guides](../benchmark.md).
 
 ## Ground Station
 
