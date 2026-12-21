@@ -42,7 +42,7 @@ Once proxy variables are exported into console, automatic installation will use 
 
 ## Installing Edge Pack Components
 
-An Edge Pack provides the platform-level services (EP-IPU, EP-Manageability, and EP-TSN) that the
+Edge Pack provides the platform-level services (EP-IPU, EP-Manageability, and EP-TSN) that the
 suite blueprint runs on. Pass `--edgepack` when installing the blueprint to install them first:
 
 ```bash
