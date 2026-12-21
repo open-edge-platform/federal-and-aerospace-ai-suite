@@ -10,12 +10,12 @@ Container Device Interface (CDI) enables defining specifications that allow grea
 CDI uses predefined YAML specification files in `/etc/cdi/` to describe the device files, mounts, and environment variables that are exposed to the container.
 
 | CDI Kind | Specification File | Device Names | Description |
-|----------|-----------|--------------|-------------|
-| `intel.com/gpu` | `intel.com-gpu.yaml` | `card0`, `card1`, … | Intel® GPU devices [Physical Function (PF) and SR-IOV Virtual Functions (VFs)] |
-| `intel.com/npu` | `intel.com-npu.yaml` | `npu0`   | Intel® NPU accelerator device |
+| --- | --- | --- | --- |
+| `intel.com/gpu` | `intel.com-gpu.yaml` | `card0`, `card1`, … | Intel® GPU devices (Physical Function, PF, and SR-IOV Virtual Functions, VFs) |
+| `intel.com/npu` | `intel.com-npu.yaml` | `npu0` | Intel® NPU accelerator device |
 
 > [!NOTE]
-> Depending on initialization order at boot, numbers at the end of device names could change. So intead of `/dev/dri/card0` and `/dev/dri/renderD128` you might have `/dev/dri/card1` and `/dev/dri/renderD129` - CDI will properly handle this and will regenerate YAML specification. 
+> Depending on initialization order at boot, numbers at the end of device names could change. So intead of `/dev/dri/card0` and `/dev/dri/renderD128` you might have `/dev/dri/card1` and `/dev/dri/renderD129` - CDI will properly handle this and will regenerate YAML specification.
 
 ## Prerequisites
 

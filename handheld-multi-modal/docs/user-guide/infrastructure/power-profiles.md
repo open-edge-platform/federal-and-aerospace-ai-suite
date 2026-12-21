@@ -16,12 +16,13 @@ set of local power-tuning tools that let you:
 - **Monitor** live power and package temperature.
 - **Stress** the CPU and integrated GPU to validate a profile under load.
 
+> [!TIP]
 > **On the target system:** the commands below use repository-relative paths
 > (`tools/power-tuning/…`), which work when you run them from the repo root. On a
 > host provisioned with Infrastructure software, the same tools are available on
 > the target system at `/opt/edge/developer/tools/power-tuning/`. Either
 > `cd /opt/edge/developer` and use the relative paths as written, or prefix each
-> command with the full path (e.g.
+> command with the full path (e.g.,
 > `sudo /opt/edge/developer/tools/power-tuning/set_power_profile.sh --list`).
 
 All tuning is enforced through Intel RAPL (Running Average Power Limit) and the
@@ -30,9 +31,9 @@ across a reboot:
 
 - The **RAPL power cap** (the PL1/PL2 wattage limits) is programmed into volatile
   CPU registers and **reverts automatically on reboot** to firmware defaults.
-  This is the main enforcement and the built-in safety net. The **thermald
+  This is the main enforcement and the built-in safety net. The **`thermald`
   profile also acts on these limits**: applying the profile initializes
-  thermald's RAPL cooling device and reconfigures the effective power limit from
+  `thermald`'s RAPL cooling device and reconfigures the effective power limit from
   the PPCC value embedded in the thermal profile.
 - The **`intel_lpmd` config file** is written to disk, so it **persists across a
   reboot** and is re-read by the daemon on the next boot. To undo the daemon-side
@@ -69,7 +70,7 @@ across a reboot:
   succeed while the limits are silently ignored.
   Setting names and menu paths vary by vendor. See the **BIOS Settings**
   sections in [set-power-profile skill](https://github.com/open-edge-platform/edge-node-infrastructure-blueprint/blob/main/skills/set-power-profile/SKILL.md)
-  for the full mandatory list plus optional settings (e.g. disabling firmware
+  for the full mandatory list plus optional settings (e.g., disabling firmware
   DBPM, unlocking the power-limit MSRs, and *Config Base Power* / cTDP). `sudo` access. The power scripts read/write MSRs and restart a system service,
   so they re-run themselves with `sudo`.
 - `msr` kernel module and `msr-tools` (`rdmsr` / `wrmsr`) — required to read the
@@ -92,7 +93,6 @@ across a reboot:
   sudo apt-get install -y stress-ng
   ```
 
-
 ## Power Profiles
 
 A profile is a package-power (PkgWatt) budget plus a default burst ratio. The
@@ -101,12 +101,12 @@ psys (SysWatt) domain, a matching whole-platform cap is added automatically.
 
 > [!NOTE]
 > The table below is a reference recommendation. The values can be
-> overridden with command-line parameters (e.g. `--pkgWatt`, `--sysWatt`,
+> overridden with command-line parameters (e.g., `--pkgWatt`, `--sysWatt`,
 > `--burstRatio`, `--pl1Tau`) for further tuning — see
 > [Set an Explicit Power Envelope](#set-an-explicit-power-envelope).
 
 | Profile | PkgWatt budget | Default burst ratio | Typical use |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `LowPower` | 10 W | 1.25 | Fanless / battery, mostly idle (kiosk, signage, sensor) |
 | `BalancedLow` | 15 W | 1.25 | Light interactive (basic UI, browsing) |
 | `BalancedHigh` | 20 W | 1.18 | Interactive / mixed workloads |
@@ -117,12 +117,12 @@ psys (SysWatt) domain, a matching whole-platform cap is added automatically.
 ### Terminology
 
 | Term | Meaning |
-|---|---|
+| --- | --- |
 | PkgWatt | Package power — the CPU cores plus the integrated GPU. The main limit these tools set. |
 | SysWatt | Platform power — the whole board (package plus memory, VRs, other rails). Exposed by the RAPL psys domain. **Not available on all systems:** many Core Ultra platforms do not expose a psys domain at all (any `--sysWatt` is then ignored and only the PkgWatt cap applies), and on some silicon the counter is present but frozen, so it reads `0.00`. Use PkgWatt as the reliable effective figure. |
 | PL1 | Power Limit 1 — the **sustained** power allowed over the long term. |
 | PL2 | Power Limit 2 — the **short burst** power the chip may briefly reach. `PL2 = PkgWatt × burst_ratio`. |
-| burst_ratio | The multiplier that sets the burst limit (PL2) relative to the sustained limit (PL1): `PL2 = PkgWatt × burst_ratio`. It controls how much extra power the chip may draw for short spikes before settling back to the sustained budget. `1.0` means no burst (PL2 = PL1, flat power); `1.25` allows bursts 25% above sustained (e.g. a 20 W PkgWatt budget bursts to 25 W). Higher values feel snappier under sudden load; lower values give flatter, more predictable power and temperature. |
+| burst_ratio | The multiplier that sets the burst limit (PL2) relative to the sustained limit (PL1): `PL2 = PkgWatt × burst_ratio`. It controls how much extra power the chip may draw for short spikes before settling back to the sustained budget. `1.0` means no burst (PL2 = PL1, flat power); `1.25` allows bursts 25% above sustained (e.g., a 20 W PkgWatt budget bursts to 25 W). Higher values feel snappier under sudden load; lower values give flatter, more predictable power and temperature. |
 | tau (PL1 tau) | Time window (seconds) over which PL1 is averaged — how long a burst can last before settling to PL1. |
 | cTDP Level 2 | Configurable TDP — the highest sustained power the silicon supports (the maximum you can request). |
 
@@ -131,7 +131,7 @@ psys (SysWatt) domain, a matching whole-platform cap is added automatically.
 Use `set_power_profile.sh` with `--profile`. Run from the repository root.
 On the target system, the tools are available at `/opt/edge/developer/tools/power-tuning/` —
 either `cd /opt/edge/developer` and use the relative paths as written, or prefix
-each command with the full path (e.g.
+each command with the full path (e.g.,
 `sudo /opt/edge/developer/tools/power-tuning/set_power_profile.sh --profile LowPower`):
 
 ```bash
@@ -157,6 +157,7 @@ sudo tools/power-tuning/set_power_profile.sh --profile Performance --sysWatt 35
 tools/power-tuning/set_power_profile.sh --profile Performance --dry-run
 ```
 
+> [!NOTE]
 > **`--sysWatt` is not honored on every platform.** The SysWatt cap only takes
 > effect on silicon that exposes the RAPL psys domain. On platforms without it,
 > `--sysWatt` is silently ignored and only the PkgWatt cap is enforced; on
@@ -185,7 +186,7 @@ sudo tools/power-tuning/set_power_profile.sh --pkgWatt 15 --pl1Tau 10
 ```
 
 | Option | Meaning |
-|---|---|
+| --- | --- |
 | `--pkgWatt W` | Package PL1 (sustained) target. Clamped to `[0.125 W, cTDP Level 2]` and snapped to the RAPL power-unit granularity (0.125 W). Default: Nominal TDP. |
 | `--sysWatt W` | psys/platform (SysWatt) cap. Applied only on platforms that expose the psys domain; ignored otherwise. Default: same as PkgWatt. |
 | `--burstRatio R` | Burst ratio (`>= 1.0`). `PL2 = pkgWatt × R`, clamped to cTDP Level 2. Also biases EPP/EPB toward performance. |
@@ -197,7 +198,7 @@ sudo tools/power-tuning/set_power_profile.sh --pkgWatt 15 --pl1Tau 10
 
 > [!NOTE]
 > `pt_mon.sh` is provided as a *reference* monitor. You can use it,
-> or any other power-monitoring tool you prefer (e.g. `turbostat`, `powertop`,
+> or any other power-monitoring tool you prefer (e.g., `turbostat`, `powertop`,
 > `intel_gpu_top`, a BMC/OEM utility, or reading
 > `/sys/class/powercap/intel-rapl*`). The power profile and stress steps are
 > independent of which monitor you choose.
@@ -220,7 +221,7 @@ sudo turbostat -S --interval 1 --num_iterations 60 \
 ```
 
 | Column | Meaning |
-|---|---|
+| --- | --- |
 | `PkgTmp` | CPU package temperature (°C). |
 | `PkgWatt` | Whole-package power (cores + iGPU + uncore) — the most reliable effective figure. |
 | `CorWatt` | CPU cores portion of the package. |
@@ -252,7 +253,7 @@ sudo tools/power-tuning/stress_gen.sh --gpu 8 --duration 5m
 ```
 
 | Option | Meaning |
-|---|---|
+| --- | --- |
 | `--cpus N` | Number of CPU workers, `1..nproc` (default: all CPUs). |
 | `--load P` | Per-CPU load percentage, `1..100` (default `100`). |
 | `--gpu N` | Number of stress-ng iGPU worker processes, `0..12` (default `4`; `0` disables GPU load). This is a worker count, not a GPU count. Use a maximum of `4` for a 4 Xe-core iGPU and `8` for a 12 Xe-core iGPU. |
@@ -287,7 +288,7 @@ tools/power-tuning/openvino_stress.sh --cleanup
 ```
 
 | Option | Meaning |
-|---|---|
+| --- | --- |
 | `--device cpu\|gpu\|npu` | Target accelerator (default `cpu`). |
 | `--runtime k3s\|docker` | Container runtime (default: auto-detect). |
 | `--niter N` | Iteration count; `0` = time-based (default `0`). |
@@ -347,7 +348,7 @@ temperature approaches the throttle point.
 The script changes two independent things with different lifetimes:
 
 | What changes | Where it lives | Reverts on reboot? |
-|---|---|---|
+| --- | --- | --- |
 | RAPL cap (PL1/PL2 watts) | Volatile CPU RAPL MSRs (`0x610`/`0x65C`) + powercap sysfs | **Yes** — firmware re-initializes these on every boot. |
 | `intel_lpmd` config (EPP/EPB, ITMT, active CPUs) | `intel_lpmd_config.xml` on disk (and any model-specific file it overrides) | **No** — the file stays on disk and `intel_lpmd` re-reads it at the next boot. |
 
@@ -356,7 +357,7 @@ So on reboot `intel_lpmd` **re-uses the config file the script wrote** (assuming
 a reboot — only the wattage cap is.
 
 To restore the stock daemon behavior, put the original config back. The script
-saves a one-time `.orig` backup of any model-specific file it overrides (e.g.
+saves a one-time `.orig` backup of any model-specific file it overrides (e.g.,
 `intel_lpmd_config_F6_M204.xml` on Panther Lake):
 
 ```bash
@@ -376,7 +377,7 @@ The same tools are also driven by agent skills (see
 [AI Agent Integration](agent-skills.md)):
 
 | Skill | Purpose |
-|---|---|
+| --- | --- |
 | `set-power-profile` | Apply a named power profile or set an explicit PkgWatt / SysWatt envelope. |
 | `monitor-power-thermal` | Run the live power/thermal monitor. |
 | `generate-platform-stress` | Generate configurable CPU / iGPU load. |
@@ -397,7 +398,7 @@ cd /opt/edge/developer
 copilot # or any other agent CLI which you installed and logged-in
 ```
 
-From there, prompt in natural language — e.g. *"switch this node to the
+From there, prompt in natural language — e.g., *"switch this node to the
 Performance power profile"* or *"stress all CPUs for 3 minutes and monitor
 power"* — and the agent runs the matching skill against the local
 `tools/power-tuning/` scripts.
