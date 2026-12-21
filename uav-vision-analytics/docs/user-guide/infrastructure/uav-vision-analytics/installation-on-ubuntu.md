@@ -108,10 +108,11 @@ Check that the application and the models are in place:
 
 ```bash
 ls ~/.local/open-edge-platform/uav-mission-compute-sdk/vision-analytics/uav-vision-analytics/resources/models/yolo11s/yolo11s_openvino_model/
-docker images | grep -i uav
+docker images | grep -E 'uav-vision-analytics|dlstreamer-pipeline-server'
 ```
 
-The first command lists `yolo11s.xml` and `yolo11s.bin`, and the second lists the built UAV images.
+The first command lists `yolo11s.xml` and `yolo11s.bin`. The second lists the
+`uav-vision-analytics-mavlink-router` and `dlstreamer-pipeline-server` images.
 Then continue with [Step 3](#step-3-start-the-application).
 
 ### Install ffmpeg
@@ -197,6 +198,12 @@ publishes the port) and run the installer again.
 
 See [Proxy configuration](#proxy-configuration-optional) and
 [Troubleshooting UAV Blueprint](../../uav-vision-analytics/troubleshooting.md).
+
+### The installer download fails with `HTTP 504`
+
+A proxy can answer `504 Gateway Timeout` for GitHub for a while. The command then ends at once with
+`curl: (22) The requested URL returned error: 504`. Run the same command again until the download
+succeeds. Failures while the installer downloads the models are retried automatically.
 
 ## Removing Components
 
