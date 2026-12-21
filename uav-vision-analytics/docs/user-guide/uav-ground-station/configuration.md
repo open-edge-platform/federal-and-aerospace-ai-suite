@@ -10,7 +10,7 @@ All configuration is via `.env` (see `.env.example`). See
 support and the [Release Notes](release-notes.md) for what changed per version.
 
 | Variable | Default | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | `VIZ_HOST_IP` | `127.0.0.1` (`make init` sets the host's LAN IP) | Bind address for this machine's published port |
 | `VIZ_PORT` | `8080` | Dashboard port; `make up` moves it to the next free port when this machine already uses it (for example next to the UAV Mission Compute SDK, which publishes `8080`) |
 | `VIZ_COMPANION_HOST` | `127.0.0.1` | UAV Companion Compute IP field |
@@ -63,7 +63,7 @@ stack's nginx is configured differently.
 ### VSS Search
 
 | Route | Upstream VSS call | Purpose |
-|---|---|---|
+| --- | --- | --- |
 | `GET /api/search/status` | `GET /manager/health`, `GET /manager/app/features` | Reachability + search feature flag (popup status pill) |
 | `POST /api/search` `{"query": "..."}` | `POST /manager/search/query`, `GET /manager/videos`, `GET /manager/streams` | Ranked hits, joined with filenames / live stream names |
 | `GET /api/search-video?path=<bucket>/<object>` | `GET /datastore/<bucket>/<object>` | Range-aware clip streaming (seekable `<video>`) |
@@ -82,14 +82,14 @@ curl -s -X POST http://${VIZ_HOST_IP:-127.0.0.1}:${VIZ_PORT:-8080}/api/search \
 ### Flight Summary
 
 | Route | Purpose |
-|---|---|
+| --- | --- |
 | `POST /api/summary` `{"host", "cameras": [...], "window_minutes", "max_highlights"}` | JSON report, rendered inline in the modal |
 | `GET /api/summary.pdf?host=...&cameras=a,b&window_minutes=15&max_highlights=20` | Same report as a downloadable PDF |
 
 ### Other Routes
 
 | Route | Purpose |
-|---|---|
+| --- | --- |
 | `GET /api/runtime-config` | Default host, remote HTTPS port, and the relay's WebRTC host/port for the browser |
 | `GET /api/pipeline-info`, `GET /api/detect-pipelines` | Cameras and pipelines running on the UAV host |
 | `GET /api/captions-stream`, `/api/captions-stream-multi` | Scene captions as SSE |

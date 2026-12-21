@@ -9,7 +9,6 @@ The infrastructure software offers a selection of advanced options for
 collecting system information and customizing performance parameters. See how to use this
 advanced tooling below.
 
-
 ## Collecting a Platform Report with system-info.sh
 
 `system-info.sh` is a diagnostic script for [supported Intel platform](https://docs.openedgeplatform.intel.com/2026.3/platform-software/edge-pack/get-started/system-requirements.html) systems provisioned using Infrastructure software. After provisioning, the script is available on the target system at `/opt/edge/developer/tools/system-info/`.
@@ -41,7 +40,7 @@ sudo sh -c './system-info.sh > sys-info.txt 2>&1'
 The script produces the following sections. Use this table to navigate the output.
 
 | Section | What it covers |
-|---|---|
+| --- | --- |
 | **SYSTEM INFO** | Script version, hostname, kernel, OS, uptime, `hostnamectl` output |
 | **SUPPORTED PLATFORM CHECK** | CPUID validation (family/model/stepping), microcode, Secure Boot state, platform-relevant firmware blobs (`xe`, `huc`, `gsc`, `vpu_50xx`) |
 | **CPU INFO** | `lscpu` full output, hybrid P/E/LP-E core topology and capacities, per-CPU frequency table, `intel_pstate` governor/HWP settings, cache hierarchy (L1/L2/L3), ISA flags (AVX, AVX-VNNI, AES, SHA, etc.), hardware vulnerability mitigations, live CPU usage, top 5 CPU-consuming processes, `turbostat` summary |

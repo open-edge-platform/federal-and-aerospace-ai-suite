@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 
 > [!NOTE]
 > **Scope:** This benchmarking guide applies to **Standalone Mode (Pymavlink)** only. It does
-  not cover the UAV Mission Compute SDK mode.
+> not cover the UAV Mission Compute SDK mode.
 
 This document explains how to measure the performance of the UAV Vision Analytics
 application using the `calc_stream_density.sh` benchmarking script. The script
@@ -29,8 +29,9 @@ metrics from `metrics-manager`.
 
 1. The stack is running (`make pymav-up`) and the detection model exists
    (`resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml`, `make model`). For captioning
-   scenarios the VLM must exist too (`make vlm-model`).
+   scenarios the VLM must exist too (`make vlm-model`). See how to [Deploy in Standalone Mode (Pymavlink)](../uav-vision-analytics/deploy/deploy-standalone.md).
 2. Host tools: `curl`, `jq`, `gawk`, `python3` (with PyYAML to read `configs/cameras-pymavlink.yaml`).
+   See how to [Configure Cameras](../uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md).
 3. All requests go through the `nginx` reverse proxy (`https://<HOST_IP>`, self-signed certificate, so
    the script skips certificate verification). The address is detected automatically
    (`docker port nginx`, then `HOST_IP` in `.env`).
@@ -174,6 +175,5 @@ streams_<NN>/hw_samples.log  raw hardware snapshots (key=value, "---" per snapsh
 
 ## Troubleshooting
 
-For benchmark-related troubleshooting (missing tools, connectivity issues, result anomalies, GPU/NPU
-visibility, and power readings), see the
-[Troubleshooting guide](../uav-vision-analytics/troubleshooting.md#benchmark).
+For benchmark-related troubleshooting (missing tools, connectivity issues, result anomalies,
+GPU/NPU visibility, and power readings), see the [Troubleshooting guide](../uav-vision-analytics/troubleshooting.md#benchmark).

@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 Each output frame carries a small telemetry overlay (`ALT`, `SPD`, `HDG`,
 `LAT`, `LON`, `SATS`, ...) drawn by a `gvapython` element. This tutorial walks
 through the overlay script's structure and shows how to add a new field
-(e.g. from a different MAVLink message, or a new UAVSDK MQTT topic key),
+(e.g., from a different MAVLink message, or a new UAVSDK MQTT topic key),
 modify an existing one, or remove one safely.
 
 ## Prerequisites
@@ -77,7 +77,7 @@ latest_data = {
    ```
 
    (For UAVSDK mode, add the equivalent inside `_on_message()`, keyed off the
-   relevant MQTT topic's JSON payload — e.g. `data.get("down_m_s", 0.0)` under
+   relevant MQTT topic's JSON payload — e.g., `data.get("down_m_s", 0.0)` under
    the existing `velocity` topic handler.)
 
 3. In `DrawDynamicText.process_frame()`, read it out under the lock and add
@@ -101,7 +101,7 @@ latest_data = {
 
 ### Modify an existing field
 
-Change only the formatting or source line — e.g. switching `ALT` from
+Change only the formatting or source line — e.g., switching `ALT` from
 relative to absolute altitude:
 
 ```python
