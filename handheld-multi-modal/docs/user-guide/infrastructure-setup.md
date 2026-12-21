@@ -7,7 +7,7 @@ There are 2 ways to prepare the required infrastructure:
    1. Deploy a clean Ubuntu OS instance.
    2. Install curl.
    3. [Install infrastructure software](./infrastructure/installation-on-ubuntu.md). The
-      installer will deploy an [Edge Pack](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/index.html),
+      installer will deploy [Edge Pack](https://docs.openedgeplatform.intel.com/dev/platform-software/edge-pack/index.html),
       which ensures Intel hardware compatibility and optimization.
 
 2. Recommended for deployment at scale:
