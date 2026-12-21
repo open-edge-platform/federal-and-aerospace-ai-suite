@@ -194,6 +194,24 @@ Another stack, for example the UAV Mission Compute SDK `mqtt-broker`, already us
 installer ends with `@@FAIL` after a few seconds. Stop that stack (`docker ps` shows which container
 publishes the port) and run the installer again.
 
+### The installer stops with `Refusing to overwrite a different repository or tracked local changes`
+
+Each install updates the application source in
+`~/.local/open-edge-platform/uav-mission-compute-sdk/vision-analytics` with `git`. It refuses when a
+tracked file there was edited, for example `configs/cameras-pymavlink.yaml`. It also stops with
+`Stop uncrewed_aerial_vehicle_vision_analytics before updating its source.` while the stack is
+running. Stop the stack, revert or stash the edits, and run the installer again:
+
+```bash
+openedge-cli stop uncrewed_aerial_vehicle_vision_analytics
+cd ~/.local/open-edge-platform/uav-mission-compute-sdk/vision-analytics
+git status --short --untracked-files=no
+git stash
+```
+
+Untracked files such as `.env` do not block the installer. Save a copy of your edits first if you
+want to keep them, because the installer checks out the release source again.
+
 ### Downloads fail behind a proxy
 
 See [Proxy configuration](#proxy-configuration-optional) and
