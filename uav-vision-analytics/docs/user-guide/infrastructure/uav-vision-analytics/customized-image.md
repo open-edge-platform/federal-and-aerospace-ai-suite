@@ -39,11 +39,14 @@ export ICT_HOME=$(pwd)/image-composer-tool
 
 ### Install image composition prerequisites
 
-These packages are required before composing any image:
+These packages are required before composing any image. `git` is needed for the clone step above, so install it first if it is missing:
 
 ```bash
-sudo apt install systemd-ukify golang mmdebstrap
+sudo apt install git systemd-ukify golang mmdebstrap
 ```
+
+> [!NOTE]
+> The `golang` package in Ubuntu 24.04 is Go 1.22, but Image Composer Tool release `release/ict-2026.3` requires Go 1.26.0. Go downloads the required toolchain automatically the first time it runs in the `image-composer-tool` directory, so the build host must be able to reach the Go module proxy (directly or through your proxy).
 
 Follow the instructions at [Image Composition Prerequisites](https://docs.openedgeplatform.intel.com/dev/platform-software/image-composer-tool/get-started/installation.html#image-composition-prerequisites) if you face issues installing packages using apt.
 
@@ -70,8 +73,8 @@ The default template location is `$ICT_HOME/image-templates/ubuntu24` or `$ICT_H
 export TEMPLATE="$ICT_HOME/image-templates/ubuntu24/ubuntu24-x86_64-fedaero-uncrewed-aerial-vehicle-blueprint-docker-unattended-iso.yml"
 ```
 
-In parent's `$ICT_HOME/image-templates/ubuntu24/ubuntu24-x86_64-edgepack-server-unattended-iso.yml`, set the values for `users.name` and `users.password` as desired.
-The password must contain a SHA-512 hash generated using one of the following tools:
+The template inherits its user from the parent template `$ICT_HOME/image-templates/ubuntu24/ubuntu24-x86_64-edgepack-server-unattended-iso.yml`. Its `systemConfig.users` list contains one user, `admin`, with no credential, and the build fails until you provide one. Keep the name `admin`, because the UAV template refers to it in `oepInstaller.user`. Either log in with an SSH key, by passing `--ssh-authorized-key admin=FILE` to the build command, or uncomment the `password` line under `admin` and set a SHA-512 hash.
+Generate the hash using one of the following tools:
 
 ```bash
 # Using openssl (requires `openssl` to be installed)
@@ -81,7 +84,7 @@ openssl passwd -6 'your-password-here'
 mkpasswd --method=sha-512 'your-password-here'
 ```
 
-Optionally, if image will be deployed in environment that requires proxy, open `$ICT_HOME/image-templates/ubuntu24/ubuntu24-x86_64-edgepack-server-unattended-iso.yml` file and configure proxy in `users.proxy` section.
+Optionally, if the image will be deployed in an environment that requires a proxy, uncomment the `systemConfig.proxy` section in the same parent template and set the proxy values, or pass `--http-proxy`, `--https-proxy` and `--no-proxy` to the build command. These settings are written into the deployed system. They do not change how the build host itself downloads packages: for that, the build host's standard `http_proxy`, `https_proxy` and `no_proxy` environment variables apply (see [Troubleshooting](#troubleshooting)).
 
 Adapt this template to suit your use case. The advanced customization options are discussed in the [Package curation and template customization](#package-curation-and-template-customization) section below.
 
@@ -242,6 +245,23 @@ If the build fails with errors like `failed: bad status: 404 Not Found` or 
    sudo ./image-composer-tool cache clean
    sudo rm -rf tmp/
    ```
+
+### The build stops while downloading the package list (`downloading ...`, `504 Gateway Timeout`)
+
+The first step of the build downloads the package list of the OEP Installer from `raw.githubusercontent.com`. A single failed download, for example a `504 Gateway Timeout` from a proxy, ends the build within seconds with `pre-processing failed: systemConfig.oepInstaller: downloading ...`. The download is not retried, so run the build command again. If it keeps failing, check that the host can fetch the URL from the error message, directly or through your proxy:
+
+```bash
+curl -fsSL -o /dev/null -w '%{http_code}\n' <url-from-the-error>
+```
+
+### The build fails with `i/o timeout` for a host such as `apt.repos.intel.com`
+
+The build downloads from several hosts: `raw.githubusercontent.com`, the Ubuntu archive, `apt.repos.intel.com` (the Edge Pack repository and its GPG key), and the Go module proxy. The tool uses the standard `http_proxy`, `https_proxy` and `no_proxy` environment variables. If `no_proxy` lists a domain that one of these hosts belongs to, for example `.intel.com`, the build connects to that host directly and times out on a network that only allows access through a proxy. Remove that domain from `no_proxy` for the build, so that the request goes through the proxy:
+
+```bash
+sudo -E env no_proxy=localhost,127.0.0.0/8 NO_PROXY=localhost,127.0.0.0/8 \
+  ./image-composer-tool build "$TEMPLATE"
+```
 
 ### Mirror issues
 
