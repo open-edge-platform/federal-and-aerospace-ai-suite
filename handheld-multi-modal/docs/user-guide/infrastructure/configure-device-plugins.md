@@ -13,7 +13,7 @@ The Open Edge Platform Infrastructure software pre-installs these plugins during
 This guide covers verification, pod scheduling, and common usage patterns.
 
 | Resource Name | Plugin | Hardware | Use Case |
-|---------------|--------|----------|----------|
+| ------------- | ------ | -------- | -------- |
 | `gpu.intel.com/xe` | Intel GPU device plugin | Intel Xe-based integrated/discrete GPU (including SR-IOV VFs) | Media processing, inference, rendering |
 | `npu.intel.com/accel` | Intel NPU device plugin | Intel NPU 2000/3000/4000 series | Low-power AI inference |
 

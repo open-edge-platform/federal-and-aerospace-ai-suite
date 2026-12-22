@@ -202,3 +202,4 @@ make build          Alias: start the default pymavlink stack
 - [Customized Image](docs/user-guide/infrastructure/uav-vision-analytics/customized-image.md) — Build a customized Ubuntu image for deployment at scale.
 - [Benchmarks](docs/user-guide/benchmark.md) — Measure stream density and hardware utilization.
 - [Agent SKILLs](docs/user-guide/agents.md) — AI agent skills for platform automation and DL Streamer pipeline generation.
+- [Troubleshooting](./docs/user-guide/uav-vision-analytics/troubleshooting.md)

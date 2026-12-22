@@ -53,7 +53,7 @@ sequenceDiagram
 
 > [!CAUTION]
 > `dlstreamer-pipeline-server` and `metrics-manager` no longer publish ports directly —
-  both are reachable only through `nginx` on the internal `app_network`.
+> both are reachable only through `nginx` on the internal `app_network`.
 
 ---
 
@@ -227,8 +227,8 @@ curl -k -s https://<HOST_IP>/pipelines/${INSTANCE_ID}/status | python3 -m json.t
 > pipelines only) override the pipeline's defaults — everything in
 > `parameters` is optional. To keep a per-frame detection log, add
 > `"metadata": {"type": "file", "path": "/home/pipeline-server/resources/results.jsonl", "format":
-> "json-lines"}` to `destination`. The full parameter list per pipeline, and
-> how to list every available pipeline name, is in
+> "json-lines"}` to `destination`. For details, see how to [Read and Filter Detection Logs](../how-to-guides/view-detection-logs.md).
+> The full parameter list per pipeline, and how to list every available pipeline name, is in
 > [Manage Pipelines — REST API](../how-to-customize/pipeline-management/manage-pipelines.md#rest-api).
 
 ### 5. View the output stream
@@ -306,8 +306,8 @@ ports`443`, `1883` and `8555` of this host. See the [UAV Ground Station](../../u
 > Other ways to view the stream:
 >
 > - Leverage versatile streaming media players such as VLC Player to seamlessly handle, manage, and playback the incoming streams with ease and efficiency.
-> - **QGroundControl (QGC)** — connect and view the stream directly in its video panel; see the [QGroundControl guide](../how-to-guides/qgroundcontrol.md#rtsp-stream) for connection details. For the [Step 4](#4-start-inference-pipelines)-Option A flow, connecting QGC and pressing takeoff is arms the drone and triggers the pipeline manager to starts the selected pipeline and serves the RTSP stream once the UAV is armed. If the UAV is armed without a takeoff command, PX4 SITL automatically disarms it again after a few seconds.
-> - Cameras with detection on the NPU need `NPU_DEVICE` to have been detected during `make init`; otherwise the manager skips them and says so.
+> - **QGroundControl (QGC)** — connect and view the stream directly in its video panel; see the [QGroundControl guide](../how-to-guides/qgroundcontrol.md#rtsp-stream) for connection details. For the [Step 4](#4-start-inference-pipelines)-Option A flow, connecting QGC and pressing takeoff is arms the drone and triggers the pipeline manager to starts the selected pipeline and serves the RTSP stream once the UAV is armed. If the UAV is armed without a takeoff command, PX4 SITL automatically disarms it again after a few seconds. See how to [Keep PX4 SITL Armed During Pipeline Testing](../how-to-guides/simulate-continuous-mission.md).
+> - Cameras with detection on the NPU need `NPU_DEVICE` to have been detected during `make init`; otherwise the manager skips them and says so. See also how to [Run Object Detection on the NPU](../how-to-guides/enable-npu-inference.md) for details.
 
 **Stop an individual pipeline** (only needed if you started one manually via Option B in [Step 4](#4-start-inference-pipelines)):
 
@@ -325,6 +325,9 @@ Stop and remove the standalone Pymavlink stack (also removes named volumes). Run
 cd <path-to>/uav-vision-analytics
 make pymav-down
 ```
+
+> [!TIP]
+> Want to use the UAV Mission Compute SDK Mode? See how to [Switch Between Standalone and UAV Mission Compute SDK Modes](../how-to-guides/switch-deployment-mode.md).
 
 ---
 
@@ -391,7 +394,7 @@ RealSense camera setup and pipelines details are provided in the [RealSense guid
 
 | Document | Description |
 | --- | --- |
-| [index.md](../../index.md) | Application overview and component block diagrams |
+| [index.md](../index.md) | Application overview and component block diagrams |
 | [how-to-guides.md](../how-to-guides.md) | Operating the application: QGroundControl, ground station, deployment modes |
 | [how-to-customize.md](../how-to-customize.md) | Changing cameras, models, pipelines, overlay and search tuning |
 | [benchmark.md](../../benchmark.md) | Performance benchmarking guide |

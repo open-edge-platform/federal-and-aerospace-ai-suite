@@ -22,7 +22,7 @@ set of local power-tuning tools that let you:
 > host provisioned with Infrastructure software, the same tools are available on
 > the target system at `/opt/edge/developer/tools/power-tuning/`. Either
 > `cd /opt/edge/developer` and use the relative paths as written, or prefix each
-> command with the full path (e.g.
+> command with the full path (e.g.,
 > `sudo /opt/edge/developer/tools/power-tuning/set_power_profile.sh --list`).
 
 All tuning is enforced through Intel RAPL (Running Average Power Limit) and the
@@ -31,9 +31,9 @@ across a reboot:
 
 - The **RAPL power cap** (the PL1/PL2 wattage limits) is programmed into volatile
   CPU registers and **reverts automatically on reboot** to firmware defaults.
-  This is the main enforcement and the built-in safety net. The **thermald
+  This is the main enforcement and the built-in safety net. The **`thermald`
   profile also acts on these limits**: applying the profile initializes
-  thermald's RAPL cooling device and reconfigures the effective power limit from
+  `thermald`'s RAPL cooling device and reconfigures the effective power limit from
   the PPCC value embedded in the thermal profile.
 - The **`intel_lpmd` config file** is written to disk, so it **persists across a
   reboot** and is re-read by the daemon on the next boot. To undo the daemon-side
@@ -70,7 +70,7 @@ across a reboot:
   succeed while the limits are silently ignored.
   Setting names and menu paths vary by vendor. See the **BIOS Settings**
   sections in [set-power-profile skill](https://github.com/open-edge-platform/edge-node-infrastructure-blueprint/blob/main/skills/set-power-profile/SKILL.md)
-  for the full mandatory list plus optional settings (e.g. disabling firmware
+  for the full mandatory list plus optional settings (e.g., disabling firmware
   DBPM, unlocking the power-limit MSRs, and *Config Base Power* / cTDP). `sudo` access. The power scripts read/write MSRs and restart a system service,
   so they re-run themselves with `sudo`.
 - `msr` kernel module and `msr-tools` (`rdmsr` / `wrmsr`) — required to read the
@@ -101,7 +101,7 @@ psys (SysWatt) domain, a matching whole-platform cap is added automatically.
 
 > [!NOTE]
 > The table below is a reference recommendation. The values can be
-> overridden with command-line parameters (e.g. `--pkgWatt`, `--sysWatt`,
+> overridden with command-line parameters (e.g., `--pkgWatt`, `--sysWatt`,
 > `--burstRatio`, `--pl1Tau`) for further tuning — see
 > [Set an Explicit Power Envelope](#set-an-explicit-power-envelope).
 
@@ -122,7 +122,7 @@ psys (SysWatt) domain, a matching whole-platform cap is added automatically.
 | SysWatt | Platform power — the whole board (package plus memory, VRs, other rails). Exposed by the RAPL psys domain. **Not available on all systems:** many Core Ultra platforms do not expose a psys domain at all (any `--sysWatt` is then ignored and only the PkgWatt cap applies), and on some silicon the counter is present but frozen, so it reads `0.00`. Use PkgWatt as the reliable effective figure. |
 | PL1 | Power Limit 1 — the **sustained** power allowed over the long term. |
 | PL2 | Power Limit 2 — the **short burst** power the chip may briefly reach. `PL2 = PkgWatt × burst_ratio`. |
-| burst_ratio | The multiplier that sets the burst limit (PL2) relative to the sustained limit (PL1): `PL2 = PkgWatt × burst_ratio`. It controls how much extra power the chip may draw for short spikes before settling back to the sustained budget. `1.0` means no burst (PL2 = PL1, flat power); `1.25` allows bursts 25% above sustained (e.g. a 20 W PkgWatt budget bursts to 25 W). Higher values feel snappier under sudden load; lower values give flatter, more predictable power and temperature. |
+| burst_ratio | The multiplier that sets the burst limit (PL2) relative to the sustained limit (PL1): `PL2 = PkgWatt × burst_ratio`. It controls how much extra power the chip may draw for short spikes before settling back to the sustained budget. `1.0` means no burst (PL2 = PL1, flat power); `1.25` allows bursts 25% above sustained (e.g., a 20 W PkgWatt budget bursts to 25 W). Higher values feel snappier under sudden load; lower values give flatter, more predictable power and temperature. |
 | tau (PL1 tau) | Time window (seconds) over which PL1 is averaged — how long a burst can last before settling to PL1. |
 | cTDP Level 2 | Configurable TDP — the highest sustained power the silicon supports (the maximum you can request). |
 
@@ -131,7 +131,7 @@ psys (SysWatt) domain, a matching whole-platform cap is added automatically.
 Use `set_power_profile.sh` with `--profile`. Run from the repository root.
 On the target system, the tools are available at `/opt/edge/developer/tools/power-tuning/` —
 either `cd /opt/edge/developer` and use the relative paths as written, or prefix
-each command with the full path (e.g.
+each command with the full path (e.g.,
 `sudo /opt/edge/developer/tools/power-tuning/set_power_profile.sh --profile LowPower`):
 
 ```bash
@@ -357,7 +357,7 @@ So on reboot `intel_lpmd` **re-uses the config file the script wrote** (assuming
 a reboot — only the wattage cap is.
 
 To restore the stock daemon behavior, put the original config back. The script
-saves a one-time `.orig` backup of any model-specific file it overrides (e.g.
+saves a one-time `.orig` backup of any model-specific file it overrides (e.g.,
 `intel_lpmd_config_F6_M204.xml` on Panther Lake):
 
 ```bash
@@ -398,7 +398,7 @@ cd /opt/edge/developer
 copilot # or any other agent CLI which you installed and logged-in
 ```
 
-From there, prompt in natural language — e.g. *"switch this node to the
+From there, prompt in natural language — e.g., *"switch this node to the
 Performance power profile"* or *"stress all CPUs for 3 minutes and monitor
 power"* — and the agent runs the matching skill against the local
 `tools/power-tuning/` scripts.

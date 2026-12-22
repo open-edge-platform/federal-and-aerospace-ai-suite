@@ -17,7 +17,7 @@ record of what the app detected, independent of the RTSP video stream.
   pipeline through the REST API as shown in
   [Manage Pipelines — Start a pipeline](../how-to-customize/pipeline-management/manage-pipelines.md#start-a-pipeline).
 
-## How it's configured
+## Configure Logging
 
 Add this to the start request's `destination`:
 

@@ -55,7 +55,7 @@ starts on a keyframe, decodes without errors.`
 | `-n, --frames <N>` | whole 250-frame groups | Write exactly N frames (same N for every camera) |
 | `-b, --bitrate <rate>` | `4M` | Target bitrate (`4M`, `4000k`) |
 | `-r, --fps <n>` | `30` | Output frame rate |
-| `-s, --size <WxH>` | source size | Scale and letterbox, e.g. `1920x1080` |
+| `-s, --size <WxH>` | source size | Scale and letterbox, e.g., `1920x1080` |
 | `-g, --gop <n>` | `250` | Keyframe interval |
 | `-p, --preset <name>` | `medium` | x264 preset (`ultrafast` … `veryslow`) |
 | `--no-trim` | off | Keep every frame instead of trimming to whole groups |

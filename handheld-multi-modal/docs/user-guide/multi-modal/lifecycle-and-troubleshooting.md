@@ -184,7 +184,7 @@ on the first start.
 - **A model card shows Starting** — the service has not answered yet; on the first start it may
   still be downloading or converting its model (up to 90 minutes).
 - **Startup fails behind a proxy** — include `localhost,127.0.0.1` in `no_proxy` and `NO_PROXY`;
-  see [Verify Existing Proxy](../ai-playground.md#verify-existing-proxy).
+  see [Configuring the Proxy](../infrastructure/installation-on-ubuntu.md#proxy-configuration-optional).
 
 ## Tests
 
@@ -218,3 +218,8 @@ make -k test-live   # running application: test-history, test-crops-live
 - `-k` runs every check even after one fails; Make still exits non-zero.
 - `COVERAGE_OUTPUT=<dir>` writes `coverage.xml` for CI reporting, including when the
   coverage gate fails.
+
+## Related Guides
+
+- [Access Application User Interface](./access-application.md)
+- [How to Use](./how-to-use.md)

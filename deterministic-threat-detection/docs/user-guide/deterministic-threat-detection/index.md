@@ -61,6 +61,7 @@ The application uses these Open Edge Platform (OEP) components.
   - [First-time setup](./get-started/first-time-setup.md)
 - [How-to guides](./how-to-guides.md)
 - [Release notes](./release-notes.md)
+- [Edge Workloads and Benchmarks](../benchmarking/run-edge-benchmarks.md)
 
 <!--hide_directive
 :::{toctree}

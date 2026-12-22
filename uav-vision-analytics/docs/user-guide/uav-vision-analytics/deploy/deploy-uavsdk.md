@@ -116,7 +116,7 @@ a camera, see [`make init` stops with `Error 1`](../troubleshooting.md#make-init
 > This page contains every SDK command you need: `make init` (above) and `make up-sim-camera` (below).
 > `make init` already generates the default credentials, so you do not have to follow the SDK
 > [get-started guide](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/uav-mission-compute-sdk/docs/user-guide/get-started.md)
-> for this deployment. If you read it anyway, do **not** run `make apps` (its Step 3): it starts the SDK's
+> for this deployment. If you read it anyway, do **not** run `make apps` (Step 3 there): it starts the SDK's
 > own AI vision-processor and dashboard, which you do not need because `uav-vision-analytics` runs its
 > own inference with the DL Streamer Pipeline Server.
 
@@ -169,7 +169,7 @@ Both targets show the model license and ask `Proceed with the ... model download
 
 > [!TIP]
 > See the [AI Model guide](../how-to-customize/model-and-video-management/model.md) and the
-  [VLM Model guide](../how-to-customize/model-and-video-management/vlm-model.md) for model details.
+> [VLM Model guide](../how-to-customize/model-and-video-management/vlm-model.md) for model details.
 
 ### 4. Start the uav-vision-analytics application
 
@@ -363,6 +363,9 @@ cd ../uav-mission-compute-sdk
 make down
 ```
 
+> [!TIP]
+> Want to use the Standalone (Pymavlink) mode? See how to [Switch Between Standalone and UAV Mission Compute SDK Modes](../how-to-guides/switch-deployment-mode.md).
+
 ---
 
 ## Pipelines
@@ -421,7 +424,7 @@ Each output frame carries these overlaid fields in the upper-left corner:
 
 | Document | Description |
 | --- | --- |
-| [index.md](../../index.md) | Application overview and component block diagrams |
+| [index.md](../index.md) | Application overview and component block diagrams |
 | [how-to-guides.md](../how-to-guides.md) | Operating the application: QGroundControl, ground station, deployment modes |
 | [how-to-customize.md](../how-to-customize.md) | Changing cameras, models, pipelines, overlay and search tuning |
 | [realsense-guide.md](../how-to-customize/camera-management/realsense-guide.md) | RealSense camera setup and pipelines |

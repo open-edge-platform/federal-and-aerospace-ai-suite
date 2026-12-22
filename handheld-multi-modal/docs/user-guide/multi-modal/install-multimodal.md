@@ -28,6 +28,8 @@ custom settings on a local machine.
 The Makefile detects the GPU, NPU, and asset-directory group IDs separately; they do not need
 to match.
 
+For details, see [system requirements](../infrastructure/system-requirements.md).
+
 ## Install the Application
 
 > [!TIP]
@@ -65,7 +67,7 @@ application is ready.
 
 ## Custom Deployment Options
 
-Alternatively, if you want to change settings (such as device that is used in inference) of application before startup, then use `make` instead of `openedge-cli start`.
+Alternatively, if you want to change settings (such as the device that is used in inference) of the application before startup, then use `make` instead of `openedge-cli start`.
 
 > [!NOTE]
 > The first start prompts you to accept third-party licenses from [third-party-components.spdx](https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/blob/main/handheld-multi-modal/third-party-components.spdx)
@@ -118,7 +120,7 @@ From the application directory:
 
 ```bash
 make stop                           # stop every service; nothing is deleted
-make demo-stop                      # stop every service; nothing is deleted; Stops all additional resources used by `demo-up`
+make demo-stop                      # stop every service; nothing is deleted; stops all additional resources used by `demo-up`
 make down                           # remove containers; keep models, history, and TLS keys
 make clean-all CONFIRM=yes          # also delete history, downloaded models, caches, and TLS keys
 ```

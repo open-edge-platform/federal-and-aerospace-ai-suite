@@ -29,9 +29,11 @@ and hardware requirements, refer to the
 - An Intel GPU and NPU for the default camera configuration (NPU object detection, GPU captioning).
   See the [camera configuration](../../uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md) to change devices.
 
+See the [system requirements](./system-requirements.md) for details and the hardware requirements.
+
 ### Proxy configuration (Optional)
 
-If system needs a proxy to download packages, configure a system-wide proxy:
+If the system needs a proxy to download packages, configure a system-wide proxy:
 
 ```bash
 sudo tee -a /etc/environment <<'EOF'
@@ -45,7 +47,7 @@ EOF
 . /etc/environment
 ```
 
-Once proxy variables are exported into console, automatic installation will use them and propagate them to installed packages.
+Once proxy variables are exported into console, automatic installation will use them and propagate them to the installed packages.
 
 ## Step 1: (Optional) Install the Edge Pack Components
 
@@ -65,8 +67,7 @@ the installer to resume. If the system did not reboot, go to the next step.
 curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/release-2026.3.0/frameworks/oep-installer-cli/rendered/openedge-cli-federal-aerospace | bash -s -- install uncrewed_aerial_vehicle_vision_analytics
 ```
 
-The installer needs your input up to twice. Watch the terminal and respond when prompted, otherwise the
-installation waits indefinitely. Licenses you accepted before are skipped, and the sudo prompt does not
+The installer might require your input up to twice. Watch the terminal and respond when prompted; otherwise, the installation pauses until you provide the required input. Licenses you accepted before are skipped, and the sudo prompt does not
 appear if sudo needs no password:
 
 1. **Accept the model licenses.** A full-screen license screen lists the InternVL2-1B and YOLO11s
@@ -96,7 +97,7 @@ The installer:
 > [!NOTE]
 > This step downloads and converts models, so it takes a while.
 
-The step succeeded when the installer ends with the `Installation completed` banner and no
+The step succeeds when the installer ends with the `Installation completed` banner and no
 component is marked `failed`. If a component fails, the banner shows the failed count and the last
 lines of its log, and the log path (`~/.local/open-edge-platform/openedge-cli/<date>.logs`); see
 [Troubleshooting](#troubleshooting).
@@ -143,7 +144,7 @@ openedge-cli start uncrewed_aerial_vehicle_vision_analytics
 ```
 
 The command starts the standalone stack, waits until the services are healthy, and starts the
-cameras immediately. You do not need to arm the vehicle. The step succeeded when the command returns
+cameras immediately. You do not need to arm the vehicle. The step succeeds when the command returns
 to the prompt without an error; then continue with Step 4 to confirm that the cameras are running.
 
 ## Step 4: Verify the Streams
@@ -238,3 +239,4 @@ openedge-cli remove uncrewed_aerial_vehicle_vision_analytics
 - [Install UAV Vision Analytics Application](../../uav-vision-analytics/install-uav-app.md): manual deployment of the Standalone and UAV Mission Compute SDK modes.
 - [Customized Image](./customized-image.md): build a customized Ubuntu image and install it from a bootable USB stick.
 - [System Requirements](./system-requirements.md): hardware and software requirements.
+- [Benchmarks](../../benchmark.md): performance tests for the platform.

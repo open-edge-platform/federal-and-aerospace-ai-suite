@@ -39,10 +39,10 @@ export ICT_HOME=$(pwd)/image-composer-tool
 
 ### Install image composition prerequisites
 
-These packages are required before composing any image. `git` is needed for the clone step above, so install it first if it is missing:
+These packages are required before composing any image:
 
 ```bash
-sudo apt install git systemd-ukify golang mmdebstrap
+sudo apt install systemd-ukify golang mmdebstrap
 ```
 
 > [!NOTE]

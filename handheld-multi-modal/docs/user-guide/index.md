@@ -29,7 +29,6 @@ The main application offered is [Handheld Multi-Modal](./multi-modal/index.md), 
 multi-modal AI operator console that runs entirely on the device. See
 [Reference Applications](./applications.md) for all available applications.
 
-
 ## Deployment and Usage
 
 Follow these steps to deploy the Handheld (Soldier System) Blueprint:
@@ -37,7 +36,6 @@ Follow these steps to deploy the Handheld (Soldier System) Blueprint:
 1. [Install on Ubuntu](./infrastructure/installation-on-ubuntu.md) or [Customized Image](./infrastructure/customized-image.md) — Build the OS image, flash it to a bootable USB, and validate the provisioned platform.
 2. [Reference Applications](applications.md) — Deploy and use the Handheld Multi-Modal Application or other applications.
 3. [Benchmarks](benchmarks.md) — Benchmark AI workloads across the available hardware.
-
 
 <!-- 4. [Install OEP SDKs](install-oep-sdks.md) (optional) — Verify hardware accelerators and install the OEP Vision AI SDK on the provisioned target. -->
 

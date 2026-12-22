@@ -151,9 +151,11 @@ Expected artifact:
 
 ## OS installation
 
-After ISO is created, use preferred way of installation (such as USB stick or KVM) to install it on target system. Following commands explain how to write image to USB stick:
+After ISO is created, use your preferred way of installation (such as USB stick or KVM) to
+install it on the target system. The following commands explain how to write image to USB stick:
 
-Connect USB stick to computer. Run `lsblk` to understand how USB stick is mapped to local filesystem. In this case, it is `/dev/sdb`
+Connect the USB stick to the computer. Run `lsblk` to understand how USB stick is mapped to
+a local filesystem. In this case, it is `/dev/sdb`.
 
 ```bash
 $ lsblk
@@ -164,7 +166,8 @@ sdb           8:16   1  28.7G  0 disk
 └─sdb4        8:20   1  22.5G  0 part
 ```
 
-Remove filesystem on USB stick and write ISO file. Make sure to replace `sdb` to correct path if it is different using output from previous command.
+Remove the filesystem on the USB stick and write an ISO file. Make sure to replace `sdb` with
+the correct path if it is different using output from previous command.
 
 ```bash
 sudo umount /dev/sdb* || echo "not mounted"
@@ -172,9 +175,12 @@ sudo wipefs --all /dev/sdb
 sudo dd if=$ICT_HOME/workspace/ubuntu-ubuntu24-x86_64/imagebuild/Default_ISO/fedaero-handheld-blueprint-docker-ubuntu-unattended-24.04.iso of=/dev/sdb bs=16M status=progress oflag=sync
 ```
 
-After writing is done, remove USB stick from computer, connect it to target system and go into BIOS settings of target system. Select **Boot → Boot options** and select USB stick as boot device. Save changes and reboot. After reboot, automatic installation will start.
+After writing is done, remove the USB stick from computer, connect it to target system and go
+into BIOS settings of the target system. Select **Boot → Boot options** and select the USB stick
+as the boot device. Save changes and reboot. After a reboot, automatic installation will start.
 
-After the OS is installed, configure connection and/or proxy to access Internet and wait for around ~5 minutes for automatic updates to finish. After that, follow [Deploy Application](../multi-modal/install-multimodal.md) using `openedge-cli` tool to install application.
+After the OS is installed, configure connection and/or proxy to access the Internet and wait
+for around ~5 minutes for automatic updates to finish. After that, follow [Deploy Application](../multi-modal/install-multimodal.md) using `openedge-cli` tool to install application.
 
 ## Package curation and template customization
 

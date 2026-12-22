@@ -79,3 +79,8 @@ camera addresses in `src/scene/mediamtx/mediamtx.yml` and `src/scene/.env`.
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Moxa TSN-G5000 switch              | IEEE 802.1Qbv and IEEE 1588v2/802.1AS support, Telnet management enabled (the dashboard scripts use it). Tested with TSN-G5008-2GTXSFP, firmware 2.1 |
 | Basler ace GigE cameras (optional) | Precision Time Protocol (PTP) hardware timestamps, for the Basler test only. Tested with acA1920-40GC                                                |
+
+## Next Steps
+
+Proceed to [Install infrastructure software](./installation-on-ubuntu.md) for the single
+self-contained shell script installer, or follow the manual steps outlined in the [Get Started](../deterministic-threat-detection/get-started.md) guide.

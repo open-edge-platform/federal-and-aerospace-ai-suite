@@ -8,26 +8,27 @@ of the rest.
 ## Available Skills
 
 Skills are split into two categories:
+
 1) Skills that could be used to modify power or thermal-related knobs on running system or quickly run benchmarks to validate that settings are applied correctly and work as intended are stored in `edge-node-infrastructure-blueprint`.
-2) Skills to build or modify ISO image by modifying existing template are stored in `image-composer-tool`. 
+2) Skills to build or modify ISO image by modifying existing template are stored in `image-composer-tool`.
 
 To see how to use skills, refer to [skills installation documentation](#how-to-use-skills) later in documentation.
 
 ### Edge-node-infrastructure-blueprint
 
-If repo is not present locally, start by cloning it:
+If the repository is not present locally, start by cloning it:
 
 ```shell
 git clone https://github.com/open-edge-platform/edge-node-infrastructure-blueprint.git
 cd edge-node-infrastructure-blueprint
 ```
 
-Following skills are in `skills` directory:
+The following skills are in the `skills` directory:
 
 | Skill | What it does |
 | --- | --- |
 | `set-power-profile` | Sets the platform power envelope — a named profile (LowPower 10 W, BalancedLow 15 W, BalancedHigh 20 W, Performance 25 W, MaxPerformance) or a custom PkgWatt (PL1) / SysWatt (psys) envelope with burst ratio and time window |
-| `set-thermal-profile` | Sets the thermald thermal escalation policy — generates, validates, applies, and verifies staged Fan/Processor/powerclamp trip points (cool, warm, hot, thermal-max, or custom) |
+| `set-thermal-profile` | Sets the `thermald` thermal escalation policy — generates, validates, applies, and verifies staged Fan/Processor/powerclamp trip points (cool, warm, hot, thermal-max, or custom) |
 | `monitor-power-thermal` | Monitors package temperature and RAPL power domains and logs results (`pt_mon.txt`) |
 | `generate-platform-stress` | Generates configurable CPU and integrated-GPU load with stress-ng — control worker count, per-CPU load percentage, GPU worker count, and duration |
 | `generate-openvino-stress` | Generates sustained AI inference load on CPU, GPU, or NPU using OpenVINO™ `benchmark_app` in a K3s pod or Docker container for realistic power/thermal qualification |
@@ -35,14 +36,14 @@ Following skills are in `skills` directory:
 
 ### Image-composer-tool
 
-If repo is not present locally, start by cloning it:
+If the repository is not present locally, start by cloning it:
 
 ```bash
 git clone https://github.com/open-edge-platform/image-composer-tool.git -b release/ict-2026.3
 cd image-composer-tool
 ```
 
-Following skills are in `.github/skills` directory:
+The following skills are in the `.github/skills` directory:
 
 | Skill | What it does |
 | --- | --- |
@@ -110,12 +111,12 @@ The agent responds with output like this:
 ```text
  ● Ran 1 command, used 1 tool
  Planned: LowPower → PkgWatt 10 W, burst 1.25 (PL2 12.5 W), SysWatt 10 W (psys supported), tau 28 s. Current PL1 is 30 W. Applying now       ┃
- (restarts intel_lpmd for ~2 s).  
+ (restarts intel_lpmd for ~2 s).
 
  ● Asked user Apply the LowPower profile (PkgWatt 10W, burstRatio 1.25) on this host?                                                 1m 36s ┃
    └ Apply?: true
  ● Apply LowPower and snapshot · 6s
- The machine is now on the LowPower profile, and the script exited with code 0. 
+ The machine is now on the LowPower profile, and the script exited with code 0.
  ┌──────────────────────┬─────────────────────────────────────────────────────────────────────┐
  │ Item                 │ Value                                                               │
  ├──────────────────────┼─────────────────────────────────────────────────────────────────────┤
@@ -130,7 +131,7 @@ The agent responds with output like this:
  • Config backup: the script rewrote the  intel_lpmd  config, which stays on disk. The original is saved as                                  ┃
     /usr/local/etc/intel_lpmd/intel_lpmd_config_F6_M204.xml.orig .                                                                           ┃
  • cTDP: the script also set the cTDP level to 0 (Nominal, 25 W).                                                                            ┃
- • Rollback: re-run  set_power_profile.sh  with a higher profile, or restore the  .orig  config and restart  intel_lpmd.service .    
+ • Rollback: re-run  set_power_profile.sh  with a higher profile, or restore the  .orig  config and restart  intel_lpmd.service .
 ```
 
 As it can be seen in output, agent automatically detected current settings with `PL1=30W`, selected correct `LowPower` profile and asked user if that profile could be applied to current machine. After receiving confirmation, profile was applied and agent performed validation of applied settings and confirmed that `PL1=10W` settings are configured.

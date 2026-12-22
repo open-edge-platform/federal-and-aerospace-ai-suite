@@ -38,10 +38,10 @@ safely.
 
 | Task | Read this file in the target repo first |
 | --- | --- |
-| Camera file schema, fields, which pipeline a camera selects | `docs/user-guide/how-to-customize/camera-management/configure-cameras.md` |
-| Add an Intel RealSense / USB webcam as a live camera | `docs/user-guide/how-to-customize/camera-management/realsense-guide.md` |
-| Switch a camera between file / live camera / RTSP source | `docs/user-guide/how-to-customize/model-and-video-management/change-video-source.md` |
-| Convert and use your own video footage | `docs/user-guide/how-to-customize/model-and-video-management/use-your-own-video.md` |
+| Camera file schema, fields, which pipeline a camera selects | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md` |
+| Add an Intel RealSense / USB webcam as a live camera | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/camera-management/realsense-guide.md` |
+| Switch a camera between file / live camera / RTSP source | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/model-and-video-management/change-video-source.md` |
+| Convert and use your own video footage | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/model-and-video-management/use-your-own-video.md` |
 
 These docs are the single source of truth for exact commands and file
 formats — they are generated from, and tested against, the actual shipped

@@ -31,20 +31,20 @@ above the RAPL cap.
 | cTDP | Configurable Thermal Design Power. The platform-defined range of sustained processor power; Level 2 is the highest supported target. |
 | `intel_lpmd` | Intel Low Power Mode daemon. The power-profile tool configures it to apply CPU energy-performance tuning. |
 | MSR | Model-Specific Register. Low-level CPU register used to program the RAPL power limits. |
-| PL1 | Power Limit 1. The long-term, sustained package-power limit. |
-| PL2 | Power Limit 2. The short-duration burst package-power limit above PL1. |
-| PPCC | Power Participant Capabilities Collection. The thermald configuration block that supplies a package power limit to thermald. |
 | PkgTmp | CPU package temperature reported by `turbostat`, in degrees Celsius. |
 | PkgWatt | CPU package power reported by `turbostat`; includes CPU cores, integrated GPU, and uncore power. |
+| PL1 | Power Limit 1. The long-term, sustained package-power limit. |
+| PL2 | Power Limit 2. The short-duration burst package-power limit above PL1. |
+| PPCC | Power Participant Capabilities Collection. The `thermald` configuration block that supplies a package power limit to `thermald`. |
+| psys | RAPL platform-power domain that supplies the SysWatt limit and reading when supported by the system firmware. |
 | RAPL | Running Average Power Limit. Intel hardware interface used to read and enforce package and platform power limits. |
 | SysWatt | Whole-platform power reported by `turbostat` through the optional RAPL psys domain. |
-| psys | RAPL platform-power domain that supplies the SysWatt limit and reading when supported by the system firmware. |
 
 ## Interaction and Dependency
 
 The profiles intentionally share the package RAPL PL1 setting. When applying a
 thermal profile, the script reads the current package PL1 and writes it into
-the generated thermald configuration as a PPCC maximum. thermald then applies
+the generated `thermald` configuration as a PPCC maximum. `thermald` then applies
 that value when it starts.
 
 This makes the order mandatory:
@@ -53,8 +53,8 @@ This makes the order mandatory:
 2. Apply the thermal profile.
 3. Start monitoring before running a workload or stress test.
 
-If thermal is applied first, or thermald is restarted after a later power
-change, thermald can reset the package PL1 to the PPCC value saved in its
+If thermal is applied first, or `thermald` is restarted after a later power
+change, `thermald` can reset the package PL1 to the PPCC value saved in its
 existing configuration. Applying the thermal profile again after the power
 profile refreshes that PPCC value. Always use the same order when changing the
 power target.
@@ -90,12 +90,12 @@ Validate high-power combinations under the intended workload.
 | Condition | Effective policy | Required action |
 | --- | --- | --- |
 | Power profile is applied before thermal profile | The thermal PPCC maximum is refreshed with the current RAPL PL1. | This is the required order. |
-| Thermal profile is applied before, or restarted after, a power-profile change | thermald can restore the older PPCC package cap, overriding the newly intended RAPL PL1. | Re-apply the power profile, then re-apply the thermal profile. |
+| Thermal profile is applied before, or restarted after, a power-profile change | `thermald` can restore the older PPCC package cap, overriding the newly intended RAPL PL1. | Re-apply the power profile, then re-apply the thermal profile. |
 | A `Processor` or `intel_powerclamp` trip is active | The thermal policy takes precedence for safety and reduces frequency or injects idle cycles; effective power and performance can fall below PL1. | Lower the power profile or select earlier trips if sustained throttling is unacceptable. |
 | Requested PL1 or PL2 exceeds the firmware cTDP limit | Firmware clamps the RAPL request; the lower enforced limit wins. | Adjust BIOS cTDP configuration or use the reported effective limit. |
 | `--sysWatt` is supplied but psys is unsupported | The SysWatt request is ignored; only PkgWatt is capped. | Track PkgWatt and plan to the package-power limit. |
 | SysWatt reads `0.00` on a psys-capable platform | The psys counter may be frozen even though a cap was written. | Use PkgWatt as the observable power measurement. |
-| OS restart | RAPL PL1/PL2 reset to firmware defaults while thermald PPCC remains on disk. | Re-apply power first, then thermal, before the next workload. |
+| OS restart | RAPL PL1/PL2 reset to firmware defaults while `thermald` PPCC remains on disk. | Re-apply power first, then thermal, before the next workload. |
 
 ## Prerequisites
 
@@ -109,15 +109,15 @@ Validate high-power combinations under the intended workload.
   ```
 
 - Before the first change, preserve any local configuration that is not already
-  backed up. The thermal tool's `.bak` files are replaced on each later apply.
+  backed up:
 
   ```bash
   sudo cp -a /etc/thermald/thermal-conf.xml /etc/thermald/thermal-conf.xml.before-power-thermal
   sudo cp -a /etc/systemd/system/thermald.service.d/override.conf /etc/systemd/system/thermald.service.d/override.conf.before-power-thermal
   ```
 
-  If either source file does not exist, record that fact instead of creating an
-  empty replacement. The power tool creates a one-time `.orig` backup only for
+  The thermal tool's `.bak` files are replaced on each later apply.  If either source
+  file does not exist, record that fact instead of creating an empty replacement. The power tool creates a one-time `.orig` backup only for
   model-specific `intel_lpmd` configuration files that it replaces.
 
 ## Enable Both Profiles
@@ -154,7 +154,7 @@ systemctl show thermald -p ExecStart
 cat /sys/class/powercap/intel-rapl/intel-rapl:0/constraint_0_power_limit_uw
 ```
 
-The thermald command must contain `--ignore-default-control` and must not
+The `thermald` command must contain `--ignore-default-control` and must not
 contain `--adaptive`. The RAPL value is in microwatts; compare it with the
 requested PL1 after allowing for any firmware cTDP clamp reported by the power
 script.
@@ -171,7 +171,8 @@ sudo tools/power-tuning/stress_gen.sh --gpu 12 --duration 3m
 ```
 
 > [!NOTE]
-> Use `stress_gen.sh`, `openvino_stress.sh`, an Edge Workloads and Benchmarks benchmark, or
+> Use `stress_gen.sh`, `openvino_stress.sh`, an Edge Workloads and Benchmarks benchmark
+> (see the [Guide](../benchmarking/run-edge-benchmarks.md) for details), or
 > your production workload to generate load for power and thermal profiling.
 > Choose a bounded run and use the same workload when comparing profiles.
 
@@ -191,8 +192,8 @@ The two tools manage state with different lifetimes:
 | --- | --- | --- | --- |
 | Package and psys RAPL PL1/PL2 caps | CPU MSRs and powercap state | Reset to firmware defaults. | Re-apply the intended power profile. |
 | `intel_lpmd` tuning | `intel_lpmd` configuration files | Retained and read by `intel_lpmd` at boot. | No action for retention; restore the original configuration to remove it. |
-| Thermal trip points and PPCC maximum | `/etc/thermald/thermal-conf.xml` | Retained and read when thermald starts. | Re-apply the thermal profile after the power profile to refresh PPCC with the new live PL1. |
-| thermald sole-authority setting | `/etc/systemd/system/thermald.service.d/override.conf` | Retained. | No action unless restoring the packaged thermald behavior. |
+| Thermal trip points and PPCC maximum | `/etc/thermald/thermal-conf.xml` | Retained and read when `thermald` starts. | Re-apply the thermal profile after the power profile to refresh PPCC with the new live PL1. |
+| `thermald` sole-authority setting | `/etc/systemd/system/thermald.service.d/override.conf` | Retained. | No action unless restoring the packaged `thermald` behavior. |
 | Monitoring and stress processes | Runtime processes and log file | Processes stop; log file remains. | Start a new monitor/test only when needed. |
 
 After **every OS restart**, re-apply the chosen profiles in this exact order:
@@ -202,14 +203,14 @@ sudo tools/power-tuning/set_power_profile.sh --profile BalancedHigh
 sudo tools/power-tuning/set_thermal_profile.sh --profile warm
 ```
 
-Do this even though the `intel_lpmd` and thermald files persist: the rebooted
+Do this even though the `intel_lpmd` and `thermald` files persist: the rebooted
 RAPL cap is volatile, and the thermal profile must be regenerated after the
 new cap is live. Re-run the second command after any future power-profile
-change or thermald restart that needs to use the new cap.
+change or `thermald` restart that needs to use the new cap.
 
 ## Restore Original Settings
 
-To stop using custom thermal control immediately, return thermald to kernel
+To stop using custom thermal control immediately, return `thermald` to kernel
 default thermal control:
 
 ```bash
@@ -217,7 +218,7 @@ sudo tools/power-tuning/set_thermal_profile.sh --disable
 ```
 
 To restore the previous thermal files captured by the tool's most recent
-apply, copy its backups back and restart thermald:
+apply, copy its backups back and restart `thermald`:
 
 ```bash
 sudo cp -a /etc/thermald/thermal-conf.xml.bak /etc/thermald/thermal-conf.xml
@@ -228,7 +229,7 @@ sudo systemctl restart thermald
 
 Use the `*.before-power-thermal` copies made before the first apply when the
 goal is the original local configuration rather than only the previous profile.
-If thermald was originally disabled, stop and disable it again after restoring
+If `thermald` was originally disabled, stop and disable it again after restoring
 the files.
 
 RAPL limits return to firmware defaults after a reboot. To restore the
@@ -251,3 +252,4 @@ delete an existing configuration merely to approximate a reset.
 - [Power Profiles User Guide](power-profiles.md)
 - [Thermal Profiles User Guide](thermal-profiles.md)
 - [Agent Skills](agent-skills.md)
+- [Benchmarks](../benchmark.md)

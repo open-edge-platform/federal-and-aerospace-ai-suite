@@ -37,9 +37,9 @@ compose edit is required to point a camera at a different model.
 
 | Task | Read this file in the target repo first |
 | --- | --- |
-| The bundled YOLO11s model, how `make model` produces it, where it lives | `docs/user-guide/how-to-customize/model-and-video-management/model.md` |
-| Export another Ultralytics size, or bring a custom/fine-tuned OpenVINO IR detector, point a camera at it | `docs/user-guide/how-to-customize/model-and-video-management/modify-model.md` |
-| Which field in the camera file selects a model, validation | `docs/user-guide/how-to-customize/camera-management/configure-cameras.md` |
+| The bundled YOLO11s model, how `make model` produces it, where it lives | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/model-and-video-management/model.md` |
+| Export another Ultralytics size, or bring a custom/fine-tuned OpenVINO IR detector, point a camera at it | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/model-and-video-management/modify-model.md` |
+| Which field in the camera file selects a model, validation | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md` |
 
 Read the live copy of these docs in the target repo — the exact `yolo export`
 options and pinned `ultralytics` version are maintained there and can change
@@ -75,7 +75,7 @@ between app releases; do not hardcode a remembered command.
   hangs or TLS-fails behind a corporate proxy, the fix is exporting
   `http_proxy`/`https_proxy`/`no_proxy` in that shell (and trusting the
   proxy's root CA if it does TLS inspection), not a Docker build arg; see
-  `docs/user-guide/how-to-guides/troubleshooting.md#make-model--make-vlm-model-fail-behind-a-corporate-proxy`.
+  `uav-vision-analytics/docs/user-guide/uav-vision-analytics/troubleshooting.md#make-model--make-vlm-model-fail-behind-a-corporate-proxy`.
 - Never invent export flags — use exactly what `model.md`/`modify-model.md`
   in the target repo specifies (e.g. `dynamic=True opset=18 imgsz=640
   half=True`), since these are tuned for the pipelines' expectations.
