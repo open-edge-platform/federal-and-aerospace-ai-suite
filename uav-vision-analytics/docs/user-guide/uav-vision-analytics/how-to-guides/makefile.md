@@ -56,7 +56,11 @@ this avoids the manual `.env` edit.
 
 ### `make model`
 
-Both `make model` and `make vlm-model` show the model license and ask for confirmation first (`[y/N]`). The capital `N` is the default, so type `y` and press `Enter` to accept; `Enter` alone declines. Set `ACCEPT_LICENSE=y` to accept without the prompt. See how to [Manage the Detection Model](../how-to-customize/model-and-video-management/model.md) for details.ralytics, and exports it to OpenVINO™ FP16 IR format.
+Both `make model` and `make vlm-model` show the model license and ask for confirmation first (`[y/N]`). The capital `N` is the default, so type `y` and press `Enter` to accept; `Enter` alone declines. Set `ACCEPT_LICENSE=y` to accept without the prompt. See how to [Manage the Detection Model](../how-to-customize/model-and-video-management/model.md) for details.
+
+Creates a Python virtual environment under `resources/venv/`, installs
+dependencies from `resources/requirements.txt`, downloads the `yolo11s.pt`
+checkpoint from Ultralytics, and exports it to OpenVINO™ FP16 IR format.
 
 > [!NOTE]
 > `make pymav-up` **checks for the model** before starting containers.
