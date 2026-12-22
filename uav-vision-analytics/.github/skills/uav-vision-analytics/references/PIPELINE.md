@@ -188,7 +188,7 @@ INSTANCE_ID=$(curl -k -s -X POST \
   -H "Content-Type: application/json" \
   -d '{
     "destination": {
-      "metadata": {"type": "file", "path": "/tmp/results.jsonl", "format": "json-lines"},
+      "metadata": {"type": "file", "path": "/home/pipeline-server/resources/results.jsonl", "format": "json-lines"},
       "frame":    {"type": "rtsp", "path": "{{RTSP_PATH}}"}
     },
     "parameters": {

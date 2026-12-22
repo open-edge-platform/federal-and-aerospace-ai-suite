@@ -37,9 +37,9 @@ overlay.
 
 | Task | Read this file in the target repo first |
 | --- | --- |
-| Every tunable `VSS_*` setting, its default, and its effect/trade-off | `uav-vision-analytics/docs/user-guide/how-to-customize/search-tuning/vss-search-tuning.md` (documents `uav-ground-station/.env`) |
-| What live search is and how it's enabled | `uav-vision-analytics/docs/user-guide/how-to-guides/vss-live-search.md` |
-| Symptom-specific troubleshooting (one stream dominating, full-result-count every time, footage never searchable) | `uav-vision-analytics/docs/user-guide/how-to-guides/troubleshooting.md#vss-live-search` |
+| Every tunable `VSS_*` setting, its default, and its effect/trade-off | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/search-tuning/vss-search-tuning.md` (documents `uav-ground-station/.env`) |
+| What live search is and how it's enabled | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-guides/vss-live-search.md` |
+| Symptom-specific troubleshooting (one stream dominating, full-result-count every time, footage never searchable) | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/troubleshooting.md#vss-live-search` |
 | Current values, required-vs-optional variables | `uav-ground-station/.env.example` (template) and the live `uav-ground-station/.env` |
 
 Read the live copy of the tuning doc and `.env`/`.env.example` in the target

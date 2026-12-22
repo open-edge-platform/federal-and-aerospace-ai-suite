@@ -35,8 +35,8 @@ edit is needed — captioning is selected per camera in `configs/cameras-*.yaml`
 
 | Task | Read this file in the target repo first |
 | --- | --- |
-| Bundled model, required OpenVINO IR format, `make vlm-model`, `optimum-cli` export, applying a model to a camera | `docs/user-guide/how-to-customize/model-and-video-management/vlm-model.md` |
-| `captioning:` block fields (device, model, prompt, max_new_tokens) and validation | `docs/user-guide/how-to-customize/camera-management/configure-cameras.md` |
+| Bundled model, required OpenVINO IR format, `make vlm-model`, `optimum-cli` export, applying a model to a camera | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/model-and-video-management/vlm-model.md` |
+| `captioning:` block fields (device, model, prompt, max_new_tokens) and validation | `uav-vision-analytics/docs/user-guide/uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md` |
 
 Read the live copy in the target repo — the default model id, weight format,
 and download-script pin can change between app releases; do not hardcode a
@@ -79,7 +79,7 @@ remembered `make vlm-model` invocation.
   corporate proxy, the fix is exporting `http_proxy`/`https_proxy`/`no_proxy`
   in that shell (and trusting the proxy's root CA if it does TLS inspection),
   never `curl -k`/`--insecure` against the download host; see
-  `docs/user-guide/how-to-guides/troubleshooting.md#make-model--make-vlm-model-fail-behind-a-corporate-proxy`.
+  `uav-vision-analytics/docs/user-guide/uav-vision-analytics/troubleshooting.md#make-model--make-vlm-model-fail-behind-a-corporate-proxy`.
 - Never set `captioning.device: npu` under any circumstance.
 - Do not touch `configs/config-*.json` — captioning model selection is a
   camera-file change (`captioning.model`/`captioning.device`); the pipeline
