@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 services:
 
   broker:
@@ -36,7 +38,7 @@ services:
 
   mavlink-router:
     build:
-      context: ../uav-mission-compute-sdk/infra/px4-sim/mavlink-router
+      context: ./configs/mavlink-router
       dockerfile: Dockerfile
       args:
         http_proxy:  ${http_proxy:-}

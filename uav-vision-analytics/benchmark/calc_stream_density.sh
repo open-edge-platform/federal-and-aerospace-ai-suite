@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 # ==============================================================================
 # UAV Vision Analytics - Stream Density Benchmark
 #
@@ -186,7 +188,8 @@ api()        { curl -k -s --connect-timeout 5 --max-time 30 "$@"; }
 get_status() { api "${BASE_URL}/pipelines/status"; }
 
 if [ "${LIST_ONLY:-false}" == "true" ]; then
-    api "${BASE_URL}/pipelines" | jq -r '.[].version' | sort
+    PIPELINES_JSON=$(api "${BASE_URL}/pipelines") || { echo "[ERROR] Cannot reach the pipeline server at ${BASE_URL}" >&2; exit 1; }
+    jq -r '.[].version' <<< "$PIPELINES_JSON" | sort || { echo "[ERROR] ${BASE_URL}/pipelines did not return a pipeline list" >&2; exit 1; }
     exit 0
 fi
 

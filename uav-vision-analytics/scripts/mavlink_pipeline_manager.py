@@ -21,6 +21,7 @@ Usage:
 """
 
 import argparse
+import fcntl
 import json
 import os
 import queue
@@ -65,6 +66,19 @@ RTSP_PROBE_RETRIES = 3
 RTSP_PROBE_TIMEOUT = 5
 HOST_IP        = os.getenv("HOST_IP", "127.0.0.1")
 RTSP_PORT      = os.getenv("RTSP_PORT", "8555")
+# One manager per container: a second one POSTs the same stream paths and the pipeline server aborts the running cameras.
+LOCK_FILE      = os.getenv("PIPELINE_MANAGER_LOCK", "/tmp/pipeline_manager.lock")
+
+
+def _single_instance_lock():
+    """An exclusive lock held while this process lives (the OS drops it on exit or crash); None when another manager has it."""
+    handle = open(LOCK_FILE, "a+")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
 
 
 def log(message: str) -> None:
@@ -207,7 +221,7 @@ def start_cameras(plans: list) -> None:
     running_instances.clear()
     npu_device = os.getenv("NPU_DEVICE", "/dev/null")
     for plan in plans:
-        if plan.pipeline.startswith("uav_object_detection_npu") and npu_device == "/dev/null":
+        if plan.pipeline.startswith(("uav_object_detection_npu", "uav_camera_npu")) and npu_device == "/dev/null":
             log(f"[pipeline] Skipping camera '{plan.camera_id}': NPU_DEVICE not available.")
             continue
         if plan.source_url and not rtsp_available(plan.source_url):
@@ -426,6 +440,11 @@ def main() -> int:
     if args.status:
         return show_status(args.config)
 
+    lock = _single_instance_lock()
+    if lock is None:
+        log("[pipeline] Another pipeline manager is running in this container, or is still stopping its cameras (stop it with"
+            " Ctrl+C, wait for it to finish); a second one would abort the running cameras. `--status` shows what runs.")
+        return 3
     _install_signal_handlers()
     active = ActiveConfig(args.config)
     active.refresh(force=True)

@@ -36,7 +36,7 @@ Container names use the prefix `uav-va-` (vision analytics), for example `uav-va
 | ------- | ----- | ---- |
 | `broker` | `eclipse-mosquitto:2.0.22` | MQTT broker for telemetry and pipeline events |
 | `px4` | `px4io/px4-sitl:v1.18.0-beta1-660-g61907962c9` | PX4 SITL flight controller simulation |
-| `mavlink-router` | Built from `uav-mission-compute-sdk/infra/px4-sim/mavlink-router` | Routes MAVLink telemetry between PX4 and the pipeline server; publishes UDP `14551` for a remote QGroundControl |
+| `mavlink-router` | Built from `configs/mavlink-router/Dockerfile` | Routes MAVLink telemetry between PX4 and the pipeline server; publishes UDP `14551` for a remote QGroundControl |
 | `dlstreamer-pipeline-server` | `intel/dlstreamer-pipeline-server:2026.3.0-ubuntu24` (+ `pymavlink`) | Core inference engine — YOLO11s detection and telemetry overlay |
 | `metrics-manager` | `intel/metrics-manager:2026.3.0` | Host platform (CPU/GPU) metrics |
 | `nginx` | `nginx:1.27-alpine` | Reverse proxy for HTTPS, RTSP and MQTT |
@@ -111,7 +111,7 @@ The cameras come from [`configs/cameras-pymavlink.yaml`](configs/cameras-pymavli
 detect objects, whether a VLM writes scene captions (device, model, prompt) and whether detections are drawn on the stream.
 The shipped file has three cameras (`front_camera`, `bottom_camera`, `back_camera`), detection on the NPU and captions from
 the VLM on the GPU, so arming the vehicle is all that is needed. After editing the file, `make check-cameras` validates
-it, `make start-rtsp` (or disarm and arm again) applies it, and `make cameras-status` compares the file with what is
+it, `make start-rtsp` (stop the running one first; or disarm and arm again) applies it, and `make cameras-status` compares the file with what is
 running. See [Configure the Cameras](docs/user-guide/uav-vision-analytics/how-to-customize/camera-management/configure-cameras.md).
 
 Streams are published as `rtsp://<HOST_IP>:8555/uav-<camera>` (for example `uav-front-camera`) and the captions of a

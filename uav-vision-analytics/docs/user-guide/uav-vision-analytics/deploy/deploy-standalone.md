@@ -123,6 +123,10 @@ Download and export the YOLO11s detection model to OpenVINO™ FP16 IR:
 make model
 ```
 
+If `make model` fails with a `torch.jit.trace` error (a package downloaded from a release tag without the `torch` pin), run
+`echo 'torch<2.16' >> resources/requirements.txt && rm -rf resources/venv` and then `make model` again; see
+[troubleshooting](../troubleshooting.md).
+
 Download and convert the VLM that writes the scene captions (InternVL2-1B, OpenVINO™ IR for the CPU and the GPU). The shipped `configs/cameras-pymavlink.yaml` turns captions on for two cameras, so this step is needed for the default setup:
 
 ```bash
@@ -316,7 +320,7 @@ All of them publish RTSP on `:8555`. The camera pipelines for the CPU and GPU ar
 ([Configure the cameras](../how-to-customize/camera-management/configure-cameras.md)).
 
 > [!NOTE]
-> **Using different or your own aerial footage:** each camera of `configs/cameras-pymavlink.yaml` plays its own file from `resources/videos/` (`uav_sample_front.avi`, `uav_sample_bottom.avi`, `uav_sample_back.avi`). Convert your footage with `scripts/convert_video.sh` and set `video:` for the camera, see [Use Your Own Videos](../how-to-customize/model-and-video-management/use-your-own-video.md). The file is only read when a pipeline starts, so there is no need to stop the stack: restart the cameras (`make start-rtsp`, or disarm and arm again).
+> **Using different or your own aerial footage:** each camera of `configs/cameras-pymavlink.yaml` plays its own file from `resources/videos/` (`uav_sample_front.avi`, `uav_sample_bottom.avi`, `uav_sample_back.avi`). Convert your footage with `scripts/convert_video.sh` and set `video:` for the camera, see [Use Your Own Videos](../how-to-customize/model-and-video-management/use-your-own-video.md). The file is only read when a pipeline starts, so there is no need to stop the stack: restart the cameras (stop the running `make start-rtsp` with Ctrl+C and start it again, or disarm and arm again).
 
 ---
 

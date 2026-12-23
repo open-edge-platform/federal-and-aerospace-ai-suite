@@ -139,7 +139,7 @@ cd ../uav-vision-analytics && make uavsdk-up
 Executes `pipeline_manager.py` inside the running `uav-va-dlstreamer-pipeline-server` container. It monitors the MAVLink
 ARMED/DISARMED state and starts/stops one inference pipeline per camera of `configs/cameras-pymavlink.yaml`, each with
 **RTSP frame output** on port `:8555` (`rtsp://<HOST_IP>:8555/uav-<camera>`). The file is read when the manager starts
-and again at every arming, so after an edit you either run `make start-rtsp` again or disarm and arm. `CAMERAS=<file>`
+and again at every arming, so after an edit you either stop the running one (Ctrl+C) and run `make start-rtsp` again, or disarm and arm (a second manager is refused while one runs). `CAMERAS=<file>`
 uses another configuration file.
 
 ```bash

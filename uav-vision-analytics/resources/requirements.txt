@@ -7,6 +7,8 @@ huggingface_hub[cli]>=0.34
 # to run correctly on CPU, GPU, and NPU. Do not upgrade without re-verifying
 # GPU/NPU compatibility of the exported IR.
 ultralytics==8.4.67
+# torch 2.16 has no torch.jit.trace, which the OpenVINO exporter needs: `make model` fails on a fresh virtualenv.
+torch>=2.5,<2.16
 openvino>=2026.0
 
 # Only needed for INT8 quantized export (yolo export ... int8=True)

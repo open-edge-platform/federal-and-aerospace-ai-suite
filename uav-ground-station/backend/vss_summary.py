@@ -391,7 +391,7 @@ async def summary(req: SummaryRequest):
 
 @router.get("/api/summary.pdf")
 async def summary_pdf(
-    host: str = Query(..., min_length=1, max_length=253),
+    host: str = Query(..., min_length=1, max_length=253, pattern=HOST_PATTERN),
     cameras: str = Query(..., description="comma-separated camera names, e.g. uav-front-camera,uav-rear-camera"),
     window_minutes: int = Query(DEFAULT_WINDOW_MINUTES, ge=MIN_WINDOW_MINUTES, le=MAX_WINDOW_MINUTES),
     max_highlights: int = Query(DEFAULT_MAX_HIGHLIGHTS, ge=1, le=MAX_HIGHLIGHTS_CAP),

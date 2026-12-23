@@ -38,6 +38,22 @@ sudo apt install python3-venv
 make model
 ```
 
+### `make model` fails on a fresh install — `torch.jit.trace` / export error
+
+**Cause:** `ultralytics` pulls the newest `torch`. `torch` 2.16 has no `torch.jit.trace`, which the OpenVINO exporter needs. Packages
+downloaded from a release tag or the `fedaero-latest` ZIP before the pin was added in `resources/requirements.txt` do not hold `torch` back.
+
+**Resolution:** add the pin to `resources/requirements.txt`, remove the virtual environment that `make model` created and run it again:
+
+```bash
+cd uav-vision-analytics
+echo 'torch<2.16' >> resources/requirements.txt
+rm -rf resources/venv
+make model
+```
+
+A fresh install then resolves `torch` 2.15 with a matching `torchvision`. A clone of the `release-2026.3.0` branch already has the pin.
+
 ### `make pymav-up` fails — pip install cannot reach PyPI
 
 **Symptom:**
@@ -401,6 +417,19 @@ SDK's MediaMTX:
 ```bash
 cd uav-mission-compute-sdk
 docker compose up -d --no-deps --force-recreate mediamtx
+```
+
+### The pipeline server exits with `Segmentation fault` when a pipeline with an RTSP source starts
+
+On a host behind a proxy, a pipeline that reads an RTSP stream (UAV Mission Compute SDK mode, or `rtsp_url` in a
+manual REST request) crashes the pipeline server if the stream's host is not in `no_proxy`. The container stops and
+`docker logs uav-va-dlstreamer-pipeline-server` ends with `Segmentation fault (core dumped) python3 -m src`.
+The stack adds `host.docker.internal` and `HOST_IP` to `no_proxy` itself, so the default URLs work. For any other host
+(another IP or a hostname in `rtsp_url`), add it to `no_proxy` and recreate the container:
+
+```bash
+export no_proxy="$no_proxy,<RTSP_HOST>"
+make uavsdk-down && make uavsdk-up
 ```
 
 ### No telemetry overlay on stream (all zeros)
