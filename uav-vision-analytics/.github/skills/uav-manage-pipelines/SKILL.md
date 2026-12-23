@@ -6,8 +6,8 @@ description: >-
   pipeline manager, the REST API directly, or by editing an element's
   properties / parameter schema / adding a pipeline in configs/config-*.json.
   USE FOR: "start/stop a pipeline by hand", "what pipelines are running",
-  "change the detection threshold", "a pipeline fails to start / 400 from
-  the REST API", "add a new parameter to a pipeline", "the captioning branch
+  "change the detection threshold", "a pipeline fails to start / an error
+  from the REST API", "add a new parameter to a pipeline", "the captioning branch
   needs a different frame rate". DO NOT USE FOR: declaring which camera uses
   which pipeline (that's a configs/cameras-*.yaml edit — use
   `uav-manage-cameras`), swapping a model file (use `uav-change-detection-
@@ -142,7 +142,7 @@ payload.
    to how it's being run (interactive `make start-rtsp`, or `docker exec -d
    ... --start-now` for non-interactive validation), and `make
    cameras-status` shows the affected camera(s) running the updated pipeline.
-4. For a new parameter: a start request setting it is accepted (no `400`),
+4. For a new parameter: a start request setting it is accepted (no 4xx/5xx error),
    and the resulting pipeline behaves as expected (verified via RTSP output,
    MQTT metadata, or the detection log as appropriate).
 5. No pipeline name/path regression for cameras not in scope of the change.

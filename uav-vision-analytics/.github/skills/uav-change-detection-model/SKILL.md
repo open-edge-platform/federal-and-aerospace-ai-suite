@@ -106,5 +106,5 @@ between app releases; do not hardcode a remembered command.
 3. `make cameras-status` (once armed) shows the camera's pipeline running.
 4. `ffplay -rtsp_transport tcp rtsp://<HOST_IP>:8555/uav-<id>` shows boxes/labels reflecting the
    new model's classes (or the detection log, see `view-detection-logs.md`).
-5. No `400` from the REST API when a pipeline is (re)started with the new
+5. No 4xx/5xx error from the REST API when a pipeline is (re)started with the new
    `detection_model` parameter.

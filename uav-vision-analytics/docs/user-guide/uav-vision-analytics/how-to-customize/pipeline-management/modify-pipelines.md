@@ -109,8 +109,8 @@ The shipped pipelines expose:
 | `uav_camera_<det>[_<vlm>]` | as the file-source pipelines, with `device`, `camera_width`, `camera_height`, `camera_fps` instead of `video` |
 
 Each value is checked against its `pattern`; a request that does not match
-is rejected with `400` (for example `detection_model` must be an `.xml` under
-`/home/pipeline-server/resources/models/`).
+is rejected and no pipeline starts (the pipeline server answers `500 Unexpected error`; for example
+`detection_model` must be an `.xml` under `/home/pipeline-server/resources/models/`).
 
 ## Add a pipeline
 
