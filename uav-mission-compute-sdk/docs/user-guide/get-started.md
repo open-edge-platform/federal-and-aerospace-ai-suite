@@ -171,6 +171,24 @@ curl -X POST http://localhost:8080/action/arm
 
 ## Troubleshooting
 
+**`make init` stops with `Error 1` on a machine without a camera** — the RealSense detection runs
+`v4l2-ctl --list-devices`, which exits with `1` when there is no `/dev/video*` device. The credentials and GPU
+settings are already in `.env`; a camera is not needed for the simulated cameras. Run the remaining step by hand
+and continue:
+```bash
+bash infra/scripts/harden-permissions.sh
+```
+
+**`make up-sim-camera` hangs while building the `px4` image behind a corporate proxy** — the build receives only the
+upper-case `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` variables. Export them in the shell that runs the target, and
+keep package repository domains (for example `.intel.com`) out of `NO_PROXY`:
+```bash
+export HTTP_PROXY=http://proxy.example.com:911
+export HTTPS_PROXY=http://proxy.example.com:911
+export NO_PROXY=localhost,127.0.0.1,::1
+make down && make up-sim-camera
+```
+
 **USB camera not found** — verify your device path and update `.env`:
 ```bash
 v4l2-ctl --list-devices

@@ -41,7 +41,14 @@ rtsp://<HOST_IP>:8555/uav-back-camera
 
 > [!NOTE]
 > Make sure `make start-rtsp` is running in the DL Streamer Pipeline Server container before
-> attempting to connect QGroundControl to the RTSP stream.
+> attempting to connect QGroundControl to the RTSP stream. Start it from the
+> `uav-vision-analytics` directory and keep that terminal open:
+>
+> ```bash
+> make start-rtsp
+> ```
+>
+> Confirm the cameras are running with `make cameras-status` in a second terminal.
 
 ## Connect QGroundControl from another machine
 

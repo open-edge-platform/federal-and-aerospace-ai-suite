@@ -131,6 +131,49 @@ GPU_DEVICE=/dev/dri/card1
 GPU_RENDER_DEVICE=/dev/dri/renderD128
 ```
 
+### `make init` in `uav-mission-compute-sdk` stops with `Error 1` (no camera attached)
+
+**Symptom:**
+
+```text
+.env created
+Generated default credentials in .env
+✅ GPU devices detected. Adding to .env:
+...
+make: *** [Makefile:19: init] Error 1
+```
+
+**Cause:** The RealSense detection runs `v4l2-ctl --list-devices`, which exits with `1` when the machine has no
+`/dev/video*` device. The recipe runs with `pipefail`, so `make init` stops before it hardens the `.env`
+permissions. A camera is not needed for the simulated cameras.
+
+**Resolution:** The credentials and GPU settings are already in `.env`; run the remaining step by hand and
+continue:
+
+```bash
+bash infra/scripts/harden-permissions.sh
+```
+
+### `make up-sim-camera` hangs while building the PX4 image
+
+**Symptom:** `make up-sim-camera` stays on the `px4` image build and never finishes, on a host behind a
+corporate proxy. The build output stops at the `RUN` step that installs `wget gpg ca-certificates` and downloads
+`https://repositories.intel.com/gpu/intel-graphics.key`, right after `Processing triggers for libc-bin`.
+
+**Cause:** The SDK passes `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` (upper case) to the image build as build
+arguments. Lower-case `http_proxy` variables are not used, and a `NO_PROXY` that contains `.intel.com` or another
+domain that hosts package repositories makes the build try to reach those hosts directly, which hangs.
+
+**Resolution:** Export the upper-case variables in the shell that runs the target, and keep package
+repository domains out of `NO_PROXY`:
+
+```bash
+export HTTP_PROXY=http://proxy.example.com:911
+export HTTPS_PROXY=http://proxy.example.com:911
+export NO_PROXY=localhost,127.0.0.1,::1
+make down && make up-sim-camera
+```
+
 ### `ffplay: command not found`
 
 **Symptom:**
