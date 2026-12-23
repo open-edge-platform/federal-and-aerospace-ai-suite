@@ -403,6 +403,19 @@ cd uav-mission-compute-sdk
 docker compose up -d --no-deps --force-recreate mediamtx
 ```
 
+### The pipeline server exits with `Segmentation fault` when a pipeline with an RTSP source starts
+
+On a host behind a proxy, a pipeline that reads an RTSP stream (UAV Mission Compute SDK mode, or `rtsp_url` in a
+manual REST request) crashes the pipeline server if the stream's host is not in `no_proxy`. The container stops and
+`docker logs uav-va-dlstreamer-pipeline-server` ends with `Segmentation fault (core dumped) python3 -m src`.
+The stack adds `host.docker.internal` and `HOST_IP` to `no_proxy` itself, so the default URLs work. For any other host
+(another IP or a hostname in `rtsp_url`), add it to `no_proxy` and recreate the container:
+
+```bash
+export no_proxy="$no_proxy,<RTSP_HOST>"
+make uavsdk-down && make uavsdk-up
+```
+
 ### No telemetry overlay on stream (all zeros)
 
 **Pymavlink mode:** Confirm `mavlink-router` is running and forwarding MAVLink from PX4:

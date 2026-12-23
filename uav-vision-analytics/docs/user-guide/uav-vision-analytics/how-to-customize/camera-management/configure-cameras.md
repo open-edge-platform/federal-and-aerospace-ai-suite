@@ -83,7 +83,7 @@ Each pipeline is tuned for its detection device, so the file chooses a pipeline 
    Use `make check-cameras CAMERAS=/path/to/other.yaml` for another file.
 
 2. **Apply it.** `make start-rtsp` reads the file when it starts **and again every time the vehicle is armed**, so
-   after an edit either start `make start-rtsp` again or disarm and arm. The manager prints what it found:
+   after an edit either stop it (Ctrl+C) and start `make start-rtsp` again, or disarm and arm (a second manager is refused while one runs). The manager prints what it found:
 
    - an edit while disarmed is loaded immediately (`[config] cameras-pymavlink.yaml: 3 camera(s) enabled` and the table);
    - an edit that is not valid is refused and the previous configuration stays (`[config] ... has errors, keeping the

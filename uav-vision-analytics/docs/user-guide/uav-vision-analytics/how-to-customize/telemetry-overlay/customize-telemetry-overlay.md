@@ -52,6 +52,17 @@ latest_data = {
 
 ## Steps
 
+### Discover which telemetry fields are available
+
+Before adding a field, list the MAVLink messages the vehicle actually sends
+with `mavlink_listener.py`. It prints each message type with its fields and
+values, and can filter by type or write to a file:
+
+```bash
+docker exec -it uav-va-dlstreamer-pipeline-server \
+  python3 /home/pipeline-server/scripts/mavlink_listener.py --filter VFR_HUD
+```
+
 ### Add a new field
 
 **Example: add vertical climb rate (`VFR_HUD.climb`) in Pymavlink mode.**
