@@ -3,7 +3,7 @@
 #
 # Standalone deterministic threat detection (HOTA) application.
 # SceneScape + DLStreamer Pipeline Server reading two RTSP streams published
-# by tsn-machine-2 / tsn-machine-3 over the TSN VLAN.
+# by machine-2 / machine-3 over the TSN VLAN.
 
 name: tsn-scene
 

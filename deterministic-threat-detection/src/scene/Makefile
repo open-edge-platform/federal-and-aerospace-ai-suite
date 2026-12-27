@@ -20,10 +20,9 @@ HOST_IP ?= $(or $(shell ip -4 -o addr show dev $(TSN_IFACE) 2>/dev/null | awk '{
 SVC ?=
 # Address of this machine on the lab network (default route), advertised for WebRTC
 LAB_IP ?= $(shell ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($$i=="src") print $$(i+1)}')
-# Remote RTSP cameras (host:camera pairs), started in lockstep over ssh by ../camera-node/streams/start-synced-streams.sh
+# Remote RTSP cameras, started in lockstep over ssh by ../camera-node/streams/start-synced-streams.sh.
+# The hosts come from lab.env (SSH_USER, M2_LAB_IP, M3_LAB_IP); override with STREAM_HOSTS="host:camera ..."
 STREAMS ?= 1
-STREAM_HOSTS ?= tsn-machine-2:Cam_x1_0 tsn-machine-3:Cam_x2_0
-export STREAM_HOSTS
 # Hosts the web UI accepts (Django ALLOWED_HOSTS). '*' = any host/IP; restrict with make up ALLOWED_HOSTS=a,b
 ALLOWED_HOSTS ?= *
 

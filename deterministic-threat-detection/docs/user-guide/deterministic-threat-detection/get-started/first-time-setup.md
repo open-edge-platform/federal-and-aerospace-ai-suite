@@ -38,8 +38,9 @@ sudo usermod -aG docker <user>                                   # machine-1
 ssh -t <user>@<machine-2 lab address> 'sudo usermod -aG docker <user>'   # machines 2 to 4
 ```
 
-Docker Engine with Compose V2 must already be installed
-([install guide](https://docs.docker.com/engine/install/ubuntu/)).
+Docker Engine with Compose V2 must already be installed on machines 1 to 3, and Docker Engine on machine-4
+([install guide](https://docs.docker.com/engine/install/ubuntu/)). If the machines reach the internet through a
+proxy, give the Docker daemon the same proxy (a `docker.service.d` systemd drop-in), or image pulls fail.
 
 ## 2. NIC and VLANs (Every Machine)
 
@@ -114,11 +115,15 @@ file explain each entry:
 
 ```bash
 cp lab.env.example lab.env
-make -C src/dashboard deploy-switch SWITCH_HOST=<user>@<machine-2 lab address>
+make -C src/dashboard deploy-switch
 ```
 
 The switch scripts run from machine-2, so the switch is never reached over the shaped port.
-`deploy-switch` copies them to `~/moxa` on machine-2.
+`deploy-switch` copies them to `~/moxa` on machine-2 (`SSH_USER` at `M2_LAB_IP`; pass
+`SWITCH_HOST=<user>@<host>` to use another host). The same entries give `make up` the SSH targets
+of the camera machines. The SceneScape camera addresses are not in `lab.env`: if your VLAN 1
+addresses differ from `192.168.127.12` and `.13`, change them in `src/scene/.env` and
+`src/scene/mediamtx/mediamtx.yml`.
 
 The first `make up` creates `src/dashboard/.env`. It sets `SWITCH_ALLOW_WRITE=1`, so the
 dashboard can toggle Qbv; set it to `0` and run `make up` again for read-only.

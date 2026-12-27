@@ -12,9 +12,10 @@ This guide walks you through setting up four machines and a Moxa Time-Sensitive 
 (TSN) switch. Once they are ready, you can start both use cases with a single command.
 
 > [!TIP]
-> **Quick setup:** use the Open Edge Platform (OEP) CLI installer to install and start the
-> application in one step. Follow [Install with the OEP CLI installer](../infrastructure/installation-on-ubuntu.md)
-> and skip the manual steps below.
+> **Quick setup:** use the Open Edge Platform (OEP) CLI installer to place the application on
+> machine-1. Follow [Install with the OEP CLI installer](../infrastructure/installation-on-ubuntu.md),
+> then continue with the first-time setup and `make up` below to prepare the machines and the switch
+> and to start the application.
 
 ## Prerequisites
 

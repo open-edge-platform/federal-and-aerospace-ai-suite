@@ -11,14 +11,15 @@
 # stream identifies each frame.
 #
 # Environment overrides:
-#   STREAM_HOSTS="tsn-machine-2:Cam_x1_0 tsn-machine-3:Cam_x2_0"   host:camera pairs
+#   STREAM_HOSTS="<user>@<machine-2 lab address>:Cam_x1_0 <user>@<machine-3 lab address>:Cam_x2_0"   host:camera pairs
+#                  (default: SSH_USER, M2_LAB_IP and M3_LAB_IP from lab.env)
 #   MEDIA_DIR=<dir with <cam>_1k_sei.ts>   LEAD=20 (seconds before start)
 #   VLAN_IF=tsn0.1 (interface whose IP is printed)   RTSP_PORT=8554   REMOTE_DIR=synced-stream
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../lib/label.sh"
-STREAM_HOSTS=${STREAM_HOSTS:-"tsn-machine-2:Cam_x1_0 tsn-machine-3:Cam_x2_0"}
+STREAM_HOSTS=${STREAM_HOSTS:-${SSH_USER:+${M2_LAB_IP:+${M3_LAB_IP:+"$SSH_USER@$M2_LAB_IP:Cam_x1_0 $SSH_USER@$M3_LAB_IP:Cam_x2_0"}}}}
 MEDIA_DIR=${MEDIA_DIR:-$HERE/../../data/media}
 LEAD=${LEAD:-20}
 VLAN_IF=${VLAN_IF:-tsn0.1}
@@ -28,6 +29,7 @@ IMAGE=${IMAGE:-bluenviron/mediamtx:1.19.2-ffmpeg}
 
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=5)
 die() { echo "error: $*" >&2; exit 1; }
+[ -n "$STREAM_HOSTS" ] || die "no camera hosts: set SSH_USER, M2_LAB_IP and M3_LAB_IP in lab.env, or STREAM_HOSTS"
 
 each() {  # each <fn>: run fn <host> <cam> for every pair
   local fn=$1 pair
