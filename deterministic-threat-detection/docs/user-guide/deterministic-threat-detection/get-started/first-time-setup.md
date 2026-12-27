@@ -122,8 +122,8 @@ The switch scripts run from machine-2, so the switch is never reached over the s
 `deploy-switch` copies them to `~/moxa` on machine-2 (`SSH_USER` at `M2_LAB_IP`; pass
 `SWITCH_HOST=<user>@<host>` to use another host). The same entries give `make up` the SSH targets
 of the camera machines. The SceneScape camera addresses are not in `lab.env`: if your VLAN 1
-addresses differ from `192.168.127.12` and `.13`, change them in `src/scene/.env` and
-`src/scene/mediamtx/mediamtx.yml`.
+addresses differ from the reference setup, change `CAMERA1_HOST` and `CAMERA2_HOST` in
+`src/scene/.env` and the `source` URLs in `src/scene/mediamtx/mediamtx.yml`.
 
 The first `make up` creates `src/dashboard/.env`. It sets `SWITCH_ALLOW_WRITE=1`, so the
 dashboard can toggle Qbv; set it to `0` and run `make up` again for read-only.
