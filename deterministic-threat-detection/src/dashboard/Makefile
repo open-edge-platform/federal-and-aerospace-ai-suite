@@ -3,14 +3,15 @@
 #
 # The shared dashboard: web UI + backend + the MQTT broker for the camera results.
 #   make up | down | status | logs     build and run broker + backend (docker compose)
-#   make deploy-switch                 copy the Moxa scripts to the control host (machine-2)
+#   make deploy-switch [SWITCH_HOST=user@host]   copy the Moxa scripts to the control host (machine-2, from lab.env)
 #   make fake                          feed the dashboard with fake inference messages
 #   make test                          unit tests (throwaway venv)
 #   make dev-backend                   run the backend from source (simulated controls)
 # ../../Makefile starts everything.
 
 SHELL := /bin/bash
-SWITCH_HOST ?= tsndemo@10.106.147.105
+-include ../../lab.env
+SWITCH_HOST ?= $(if $(and $(SSH_USER),$(M2_LAB_IP)),$(SSH_USER)@$(M2_LAB_IP))
 LAB_IP ?= $(shell ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($$i=="src") print $$(i+1)}')
 
 .PHONY: env up down status logs deploy-switch fake test dev-backend
@@ -34,6 +35,7 @@ logs:
 	docker compose logs --tail=100 -f
 
 deploy-switch:
+	@[ -n "$(SWITCH_HOST)" ] || { echo "set SSH_USER and M2_LAB_IP in lab.env, or SWITCH_HOST=<user>@<host>"; exit 1; }
 	ssh -o BatchMode=yes $(SWITCH_HOST) 'mkdir -p ~/moxa'
 	scp -o BatchMode=yes ../switch/get_port_mode.py ../switch/tas_config.py ../switch/port_priority.py $(SWITCH_HOST):moxa/
 

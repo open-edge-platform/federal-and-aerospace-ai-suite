@@ -16,7 +16,7 @@
 #   video   (default) two test videos, served as RTSP "cameras" by machine-2 and machine-3. HOTA is shown.
 #   basler  two Basler GigE cameras on switch ports 5 and 6 (GenICam, PTP timestamps). The tracker rate
 #           is shown; HOTA is not (no ground truth). Prepare the cameras first, see
-#           docs/user-guide/how-to-guides/basler/.
+#           docs/user-guide/deterministic-threat-detection/how-to-guides/basler/.
 #   Pass SOURCE=basler on every `make up` (the default is video); the dashboard diagram follows it. Use case 1 is the same
 #   for both and always needs the test-video streams on machine-2/3.
 # STREAMS: 1 (default) starts the test-video streams. Do not set 0, not even with SOURCE=basler:

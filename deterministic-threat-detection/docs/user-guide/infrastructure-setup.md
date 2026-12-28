@@ -1,3 +1,11 @@
+<!--hide_directive
+```{eval-rst}
+.. meta::
+   :description: Prepare the target system and install the infrastructure software for Deterministic Threat Detection.
+   :keywords: infrastructure setup, Ubuntu 24.04, Time-Sensitive Networking, TSN, installation
+```
+hide_directive-->
+
 # Infrastructure Setup
 
 To set up the infrastructure for Deterministic Threat Detection, first, prepare

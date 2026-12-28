@@ -35,8 +35,9 @@ The dotted lab network is never shaped.
 ## Software
 
 - Ubuntu 24.04
-- Docker Engine with Docker Compose V2 on all machines, so that `docker compose` works
-  (not only the legacy `docker-compose`). For installation instructions, see the
+- Docker Engine on all machines. Machines 1, 2, and 3 also need Docker Compose V2, so that `docker compose`
+  works (not only the legacy `docker-compose`). Machine-4 needs no Compose plugin: machine-1 drives its
+  Docker engine over SSH. For installation instructions, see the
   [installation guide](https://docs.docker.com/engine/install/ubuntu/).
 - `git` and `make` on machine-1
 - `linuxptp` and NetworkManager (installed or used by the setup scripts)
@@ -54,8 +55,8 @@ The dotted lab network is never shaped.
 
 ## Default Values and Assumptions
 
-`lab.env` holds the lab addresses (see [First-time setup](../deterministic-threat-detection/get-started/first-time-setup.md)), but some defaults
-in the scripts and configuration files match the reference setup. To reproduce the demo without
+`lab.env` holds the lab addresses (see [First-time setup](../deterministic-threat-detection/get-started/first-time-setup.md)), but the Scenescape
+camera addresses and some other defaults in the configuration files match the reference setup. To reproduce the demo without
 editing them, use the same values:
 
 | Item                          | Value                                                                  | Where it is set                                                  |
@@ -65,13 +66,13 @@ editing them, use the same values:
 | Load VLAN 5 addresses         | machine-1 `192.168.5.11`, machine-4 `192.168.5.14`                    | `lab.env`                                                        |
 | Basler VLAN 3                 | cameras `192.168.3.17` and `.18` on switch ports 5 and 6, `tsn0.3` on machine-1 | `src/scene/.env`, `BASLER_PORTS`                          |
 | NIC interface                 | `tsn0` on every machine, with `tsn0.1`, `tsn0.3`, and `tsn0.5` VLAN interfaces | `src/setup/setup_tsn_nic.sh`, `TSN_IFACE` in `src/scene/Makefile` |
-| SSH user and key              | The same user on machines 2, 3, and 4, with key-based login           | `SSH_USER` in `lab.env`; `EDGE_HOSTS` in `src/camera-node/pipeline/deploy.sh` and `SWITCH_HOST` in `src/dashboard/Makefile` default to the reference lab's user and addresses |
+| SSH user and key              | The same user on machines 2, 3, and 4, with key-based login           | `SSH_USER` in `lab.env`; the camera hosts and the switch control host are `SSH_USER` at `M2_LAB_IP` and `M3_LAB_IP`, and can be overridden with `EDGE_HOSTS`, `STREAM_HOSTS`, and `SWITCH_HOST` |
 | Camera 1 and camera 2         | machine-2 publishes `Cam_x1_0`, machine-3 publishes `Cam_x2_0`        | `EDGE_HOSTS`, `STREAM_HOSTS`                                     |
 | Qbv                           | Schedule Gate on for the machine-1 port, schedule `90000:6,1,0 10000:5,1,0` | `SWITCH_SCHEDULE` in the dashboard                         |
 | Basler cameras                | serials `23117381` and `23117382`, 15 frames per second               | `src/scene/.env`                                                 |
 
-If your lab differs, set `EDGE_HOSTS` and `SWITCH_HOST` on the command line, and change the two
-camera addresses in `src/scene/mediamtx/mediamtx.yml` and `src/scene/.env`.
+If your lab differs, change the two camera addresses in `src/scene/mediamtx/mediamtx.yml` and `src/scene/.env`.
+The SSH targets come from `lab.env`.
 
 ## Hardware
 

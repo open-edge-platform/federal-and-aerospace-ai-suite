@@ -12,7 +12,8 @@
 # results travel over the TSN VLAN, to MQTT_HOST:MQTT_PORT on machine-1.
 #
 # Environment overrides:
-#   EDGE_HOSTS="tsndemo@10.106.147.105:Cam_x1_0 tsndemo@10.106.147.201:Cam_x2_0"
+#   EDGE_HOSTS="<user>@<machine-2 lab address>:Cam_x1_0 <user>@<machine-3 lab address>:Cam_x2_0"
+#               (default: SSH_USER, M2_LAB_IP and M3_LAB_IP from lab.env)
 #   MQTT_HOST=<M1_TSN_IP from lab.env, else 192.168.127.11>  MQTT_PORT=1884  STREAMS=1  REMOTE_DIR=camera-pipeline
 #   IMAGE=intel/dlstreamer-pipeline-server:2026.3.0-ubuntu24
 set -euo pipefail
@@ -20,7 +21,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../lib/label.sh"
 ROOT=$(cd "$HERE/../../.." && pwd)
-EDGE_HOSTS=${EDGE_HOSTS:-"tsndemo@10.106.147.105:Cam_x1_0 tsndemo@10.106.147.201:Cam_x2_0"}
+EDGE_HOSTS=${EDGE_HOSTS:-${SSH_USER:+${M2_LAB_IP:+${M3_LAB_IP:+"$SSH_USER@$M2_LAB_IP:Cam_x1_0 $SSH_USER@$M3_LAB_IP:Cam_x2_0"}}}}
 MQTT_HOST=${MQTT_HOST:-${M1_TSN_IP:-192.168.127.11}}
 MQTT_PORT=${MQTT_PORT:-1884}
 STREAMS=${STREAMS:-1}
@@ -30,6 +31,7 @@ MODELS=$ROOT/src/data/models
 
 SSH=(ssh -o BatchMode=yes -o ConnectTimeout=5 -o StrictHostKeyChecking=accept-new)
 die() { echo "error: $*" >&2; exit 1; }
+[ -n "$EDGE_HOSTS" ] || die "no camera hosts: set SSH_USER, M2_LAB_IP and M3_LAB_IP in lab.env, or EDGE_HOSTS"
 
 each() { local fn=$1 pair; for pair in $EDGE_HOSTS; do "$fn" "${pair%:*}" "${pair##*:}"; done; }
 

@@ -4,7 +4,7 @@ SceneScape `hota-scene` fed by two RTSP "cameras" published over the TSN VLAN
 (`rtsp://192.168.127.12:8554/Cam_x1_0`, `rtsp://192.168.127.13:8554/Cam_x2_0`).
 Part of the repository: it uses `../camera-node` (streams) and `../data` (models) and the shared dashboard in `../dashboard`.
 Run it on its own with `make up` in this folder, or start everything with `make up` in the repository root
-(see [Get started](../../docs/user-guide/deterministic-threat-detection/get-started.md); do the [first-time setup](../../docs/user-guide/deterministic-threat-detection/first-time-setup.md) first).
+(see [Get started](../../docs/user-guide/deterministic-threat-detection/get-started.md); do the [first-time setup](../../docs/user-guide/deterministic-threat-detection/get-started/first-time-setup.md) first).
 
 ## Services
 ntpserver, broker, pgserver, web, scene-loader (one-shot appdata import), scene (controller),
@@ -26,7 +26,7 @@ make up SOURCE=video STREAMS=0   # skip the remote streams (also for down/clean)
 Log in at `https://<machine-1 lab address>/` (or `https://localhost/` on machine-1) as `admin`; the password is in `secrets/supass`.
 The certificate is self-signed: accept the browser warning.
 `make up` starts the RTSP publishers (`../camera-node/streams/`: mediamtx + ffmpeg over ssh, same start time on both
-hosts; needs passwordless ssh and docker on `STREAM_HOSTS`, default `tsn-machine-2:Cam_x1_0 tsn-machine-3:Cam_x2_0`). Change
+hosts; needs passwordless ssh and docker on `STREAM_HOSTS`, by default machine-2 and machine-3 at `SSH_USER`, `M2_LAB_IP` and `M3_LAB_IP` from `lab.env`). Change
 camera hosts in `.env` and `mediamtx/mediamtx.yml` if they differ.
 
 ## Notes
