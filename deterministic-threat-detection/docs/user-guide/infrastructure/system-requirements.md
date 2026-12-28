@@ -55,7 +55,7 @@ The dotted lab network is never shaped.
 
 ## Default Values and Assumptions
 
-`lab.env` holds the lab addresses (see [First-time setup](../deterministic-threat-detection/get-started/first-time-setup.md)), but the SceneScape
+`lab.env` holds the lab addresses (see [First-time setup](../deterministic-threat-detection/get-started/first-time-setup.md)), but the Scenescape
 camera addresses and some other defaults in the configuration files match the reference setup. To reproduce the demo without
 editing them, use the same values:
 
