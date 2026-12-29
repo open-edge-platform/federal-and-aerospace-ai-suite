@@ -55,7 +55,7 @@ init:
 	fi
 	@if command -v v4l2-ctl >/dev/null 2>&1; then \
 		sed -i '/^RS_VIDEO[0-9]*=/d;/^RS_MEDIA[0-9]*=/d' .env; \
-		RS_NODES="$$(v4l2-ctl --list-devices 2>/dev/null | awk '/RealSense/{grab=1;next} /^$$/{grab=0} grab && /\/dev\//{print $$1}')"; \
+		RS_NODES="$$({ v4l2-ctl --list-devices 2>/dev/null || true; } | awk '/RealSense/{grab=1;next} /^$$/{grab=0} grab && /\/dev\//{print $$1}')"; \
 		if [ -n "$$RS_NODES" ]; then \
 			echo "✅ RealSense camera detected. Adding device nodes to .env:"; \
 			i=0; j=0; \
