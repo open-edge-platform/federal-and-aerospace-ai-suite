@@ -48,6 +48,7 @@ support and the [Release Notes](release-notes.md) for what changed per version.
 | `VSS_PREVIEW_CACHE_MB` | `1024` | Disk budget for cached previews in `uav-gs-backend` |
 | `VSS_PREVIEW_PREWARM` | `3` | Top results transcoded as soon as a search returns |
 | `CAPTION_BUFFER_SIZE` | `1000` | Maximum scene captions kept per (host, camera) for the Flight Summary report |
+| `VSS_MCP_GATEWAY_PORT` / `UAV_MCP_PORT` | `12345` / `3003` | Host ports (bound to `VIZ_HOST_IP`) of the VSS MCP server and the UAV MCP server started by `make up-hermes`; moved to the next free port when taken. Neither has authentication. See [Query UAV Footage with a Hermes Agent](hermes-agent.md) |
 | `CAPTION_LOG_IDLE_TTL_SECONDS` | `120` | Drop a (host, camera) caption subscriber after this many seconds of not being observed captioning |
 | `VSS_MAX_RESULTS` | `50` | Most results the search popup lists. Also `video-search`'s `AGGREGATION_MAX_RESULTS` (top non-overlapping time windows VSS keeps **per query**): an unscoped search issues one query per UAV host and per camera (see [VSS Search](get-started.md#vss-search)) and merges them, so the API response can hold up to this many per camera. The dashboard lists the top `VSS_MAX_RESULTS` after its UAV/Camera filters are applied, and the response's `max_results` field reports the value |
 | `VSS_LIVE_STREAM_MAX_CONCURRENT` | `8` | Live streams VSS indexes at once (one per UAV camera); feeds beyond it show as `queued` in the live-index panel |

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: (C) 2026 Intel Corporation
 # SPDX-License-Identifier: Apache-2.0
 
-.PHONY: help init build _build_if_changed up up-vss _check_vss_env down down-vss clean-vss-index delete-vss-volumes logs
+.PHONY: help init build _build_if_changed up up-vss up-hermes _check_vss_env down down-vss down-hermes clean-vss-index delete-vss-volumes logs
 
 ifneq (,$(wildcard .env))
   include .env
@@ -128,7 +128,8 @@ up: init _build_if_changed ## Start the ground-station viewer + mediamtx relay s
 down: ## Stop and remove the ground-station viewer + mediamtx relay sidecar
 	docker compose -f docker-compose.yml -f docker-compose-mediamtx.yml down -v
 
-VSS_COMPOSE = docker compose -f docker-compose.yml -f docker-compose-mediamtx.yml -f docker-compose-vss.yml
+# HERMES=1 (set by up-hermes/down-hermes) adds VSS's MCP server and the Flight Summary MCP tool.
+VSS_COMPOSE = docker compose -f docker-compose.yml -f docker-compose-mediamtx.yml -f docker-compose-vss.yml $(if $(HERMES),-f docker-compose-hermes.yml)
 
 VSS_REQUIRED_VARS = VSS_MINIO_USER VSS_MINIO_PASSWORD VSS_POSTGRES_USER VSS_POSTGRES_PASSWORD VSS_EMBEDDING_MODEL DATAPREP_DETECTION_MODEL
 
@@ -185,10 +186,11 @@ _set_vss_device:
 	fi
 
 up-vss: init _set_vss_device _check_vss_env _build_if_changed ## Relay mode + VSS search containers (enables Live Natural Language Search). DEVICE=CPU|GPU|NPU|all to pick the inference device
-	@$(RESOLVE_PORTS) VSS_MANAGER_PORT:3001
+	@$(RESOLVE_PORTS) VSS_MANAGER_PORT:3001 $(if $(HERMES),VSS_MCP_GATEWAY_PORT:12345 UAV_MCP_PORT:3003)
 	@set -a; . ./.env; set +a; \
 	$(VSS_COMPOSE) up -d --no-build && \
-	echo "" && echo "✅ UAV ground station is up. Open the dashboard at: http://$$VIZ_HOST_IP:$${VIZ_PORT:-8080}"
+	echo "" && echo "✅ UAV ground station is up. Open the dashboard at: http://$$VIZ_HOST_IP:$${VIZ_PORT:-8080}"$(if $(HERMES), && \
+	echo "   MCP: http://$$VIZ_HOST_IP:$${VSS_MCP_GATEWAY_PORT:-12345}/mcp (VSS)  http://$$VIZ_HOST_IP:$${UAV_MCP_PORT:-3003}/mcp (UAV)")
 
 down-vss: ## Stop the relay + VSS stack, keeping indexed footage/embeddings
 	$(VSS_COMPOSE) down
@@ -210,6 +212,12 @@ delete-vss-volumes: ## DELETE ALL VSS volumes incl. downloaded models (asks firs
 		read ans; case "$$ans" in [yY]|[yY][eE][sS]) ;; *) echo "Aborted."; exit 1;; esac; \
 	fi
 	$(VSS_COMPOSE) down -v
+
+up-hermes: HERMES = 1
+up-hermes: up-vss ## up-vss plus the MCP servers for a Hermes agent (hermes-skills/README.md)
+
+down-hermes: HERMES = 1
+down-hermes: down-vss ## down-vss including the MCP servers
 
 logs: ## Tail logs from all running containers
 	docker compose -f docker-compose.yml -f docker-compose-mediamtx.yml logs -f
