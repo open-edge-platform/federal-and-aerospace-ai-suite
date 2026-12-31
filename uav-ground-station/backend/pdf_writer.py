@@ -32,12 +32,49 @@ _FONT_BOLD = "/F2"
 # ASCII range -- used to wrap text without a real font-metrics library. Falls
 # back to 556 (average) for characters outside this table.
 _HELVETICA_WIDTHS = {
-    " ": 278, "!": 278, '"': 355, "#": 556, "$": 556, "%": 889, "&": 667, "'": 191,
-    "(": 333, ")": 333, "*": 389, "+": 584, ",": 278, "-": 333, ".": 278, "/": 278,
-    "0": 556, "1": 556, "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556,
-    "8": 556, "9": 556, ":": 278, ";": 278, "<": 584, "=": 584, ">": 584, "?": 556,
-    "@": 1015, "[": 278, "\\": 278, "]": 278, "^": 469, "_": 556, "`": 333, "{": 334,
-    "|": 260, "}": 334, "~": 584,
+    " ": 278,
+    "!": 278,
+    '"': 355,
+    "#": 556,
+    "$": 556,
+    "%": 889,
+    "&": 667,
+    "'": 191,
+    "(": 333,
+    ")": 333,
+    "*": 389,
+    "+": 584,
+    ",": 278,
+    "-": 333,
+    ".": 278,
+    "/": 278,
+    "0": 556,
+    "1": 556,
+    "2": 556,
+    "3": 556,
+    "4": 556,
+    "5": 556,
+    "6": 556,
+    "7": 556,
+    "8": 556,
+    "9": 556,
+    ":": 278,
+    ";": 278,
+    "<": 584,
+    "=": 584,
+    ">": 584,
+    "?": 556,
+    "@": 1015,
+    "[": 278,
+    "\\": 278,
+    "]": 278,
+    "^": 469,
+    "_": 556,
+    "`": 333,
+    "{": 334,
+    "|": 260,
+    "}": 334,
+    "~": 584,
 }
 for _c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
     _HELVETICA_WIDTHS[_c] = 667
@@ -163,7 +200,7 @@ class PdfReport:
             size = 10
             prefix = "- " if block.kind == "bullet" else ""
             lines = _wrap(prefix + block.text, size, CONTENT_WIDTH - indent)
-            for i, line in enumerate(lines):
+            for line in lines:
                 ensure_space(14)
                 x = MARGIN + indent
                 ops.append((x, y, _FONT_REGULAR, size, line))
@@ -181,12 +218,8 @@ class PdfReport:
             objects.append(body)
             return len(objects)
 
-        font_regular_id = add_object(
-            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
-        )
-        font_bold_id = add_object(
-            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"
-        )
+        font_regular_id = add_object(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>")
+        font_bold_id = add_object(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>")
 
         page_ids = []
         content_ids = []
@@ -207,19 +240,15 @@ class PdfReport:
                 stream_parts.append("0.7 0.7 0.7 RG 0.75 w")
                 stream_parts.append(f"{x0:.2f} {y0:.2f} m {x1:.2f} {y1:.2f} l S")
             stream = "\n".join(stream_parts).encode("latin-1", errors="replace")
-            content_id = add_object(
-                f"<< /Length {len(stream)} >>\nstream\n".encode("latin-1") + stream + b"\nendstream"
-            )
+            content_id = add_object(f"<< /Length {len(stream)} >>\nstream\n".encode("latin-1") + stream + b"\nendstream")
             content_ids.append(content_id)
             # Page object id reserved, filled in once we know the Pages id.
             page_ids.append(add_object(b""))  # placeholder
 
         pages_id = add_object(b"")  # placeholder, filled below
         kids = " ".join(f"{pid} 0 R" for pid in page_ids)
-        objects[pages_id - 1] = (
-            f"<< /Type /Pages /Kids [{kids}] /Count {len(page_ids)} >>".encode("latin-1")
-        )
-        for pid, cid in zip(page_ids, content_ids):
+        objects[pages_id - 1] = f"<< /Type /Pages /Kids [{kids}] /Count {len(page_ids)} >>".encode("latin-1")
+        for pid, cid in zip(page_ids, content_ids, strict=True):
             objects[pid - 1] = (
                 f"<< /Type /Page /Parent {pages_id} 0 R "
                 f"/MediaBox [0 0 {PAGE_WIDTH} {PAGE_HEIGHT}] "

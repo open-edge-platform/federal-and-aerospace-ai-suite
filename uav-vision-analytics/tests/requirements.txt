@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# Test runner
+pytest==9.2.0
+pytest-timeout==2.4.0
+pytest-cov==7.1.0
+
+# Same versions as the applications, so the tests exercise what ships
+pyyaml==6.0.4
+pydantic==2.11.7
+requests==2.34.2
+httpx==0.28.1
+fastapi==0.133.1
+starlette==1.3.1
+paho-mqtt==2.1.0
+uvicorn[standard]==0.37.0
+
+# Style checks (make lint)
+ruff==0.17.8
+shellcheck-py==0.12.0.1
+actionlint-py==1.7.12.25

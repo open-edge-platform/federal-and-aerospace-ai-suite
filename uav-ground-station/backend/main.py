@@ -25,6 +25,7 @@ never starts/stops pipelines on the remote stack.
 """
 
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -65,8 +66,7 @@ def _remote_tls_verify():
     set, otherwise the system CAs.
     """
     if os.environ.get("REMOTE_TLS_VERIFY", "false").strip().lower() not in ("1", "true", "yes", "on"):
-        logging.getLogger("viz-backend").warning(
-            "REMOTE_TLS_VERIFY is off: UAV host TLS certificates are not verified")
+        logging.getLogger("viz-backend").warning("REMOTE_TLS_VERIFY is off: UAV host TLS certificates are not verified")
         return False
     ca_bundle = os.environ.get("REMOTE_TLS_CA_BUNDLE", "").strip()
     if ca_bundle:
@@ -114,7 +114,31 @@ _PIPELINE_NAME = re.compile(r"^uav_(?:object_detection|camera)_(cpu|gpu|npu)(?:_
 # any other camera follows, alphabetically.
 CAMERA_ORDER = [w.strip().lower() for w in os.environ.get("CAMERA_ORDER", "front,bottom,back").split(",") if w.strip()]
 
-app = FastAPI(title="UAV Vision Analytics - Remote Viewer")
+_background_tasks: set = set()
+
+
+def _spawn(coro) -> asyncio.Task:
+    """Run `coro` in the background, holding a reference until it ends (the loop keeps only weak ones)."""
+    task = asyncio.ensure_future(coro)
+    _background_tasks.add(task)
+    task.add_done_callback(_background_tasks.discard)
+    return task
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """Background work that lives as long as the server: the session keep-warm loop (held, so it is never garbage
+    collected, and cancelled on shutdown)."""
+    keepwarm = asyncio.create_task(_sessions_keepwarm_loop())
+    try:
+        yield
+    finally:
+        keepwarm.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await keepwarm
+
+
+app = FastAPI(title="UAV Vision Analytics - Remote Viewer", lifespan=_lifespan)
 
 
 def _remote_base(host: str) -> str:
@@ -215,7 +239,12 @@ async def _instances_with_requests(client: httpx.AsyncClient, base: str, running
     instances = resp.json()
     if not isinstance(instances, list):
         return []
-    instances = sorted(instances, key=lambda inst: (0 if inst.get("state") == "RUNNING" else 1, -(inst.get("start_time") or 0)))
+
+    def start_time(inst: dict) -> float:
+        value = inst.get("start_time")
+        return value if isinstance(value, (int, float)) else 0
+
+    instances = sorted((i for i in instances if isinstance(i, dict)), key=lambda inst: (0 if inst.get("state") == "RUNNING" else 1, -start_time(inst)))
     found = []
     for inst in instances:
         if running_only and inst.get("state") != "RUNNING":
@@ -226,7 +255,9 @@ async def _instances_with_requests(client: httpx.AsyncClient, base: str, running
         detail_resp = await client.get(f"{base}/pipelines/{inst_id}")
         if detail_resp.status_code != 200:
             continue
-        found.append((inst, (detail_resp.json().get("request") or {})))
+        detail = detail_resp.json()
+        request = detail.get("request") if isinstance(detail, dict) else None
+        found.append((inst, request if isinstance(request, dict) else {}))
     return found
 
 
@@ -309,11 +340,6 @@ async def _sessions_keepwarm_loop():
             await asyncio.sleep(_SESSION_KEEPWARM_INTERVAL_SECONDS)
 
 
-@app.on_event("startup")
-async def _start_sessions_keepwarm():
-    asyncio.ensure_future(_sessions_keepwarm_loop())
-
-
 @app.post("/api/sessions")
 async def upsert_session(req: SessionUpsert, active: bool = Query(True)):
     global _active_host
@@ -392,7 +418,7 @@ async def pipeline_info(host: str = Query(..., pattern=HOST_PATTERN), camera: st
                 # this (host, camera) -- cheap to call on every poll; it's a
                 # no-op unless the subscriber doesn't exist yet or the topic
                 # changed.
-                asyncio.ensure_future(caption_log.note_active(host, camera, record["mqtt_topic"]))
+                _spawn(caption_log.note_active(host, camera, record["mqtt_topic"]))
     except (httpx.HTTPError, ValueError) as exc:
         logger.warning("pipeline-info lookup failed for host=%s camera=%s: %s", host, camera, exc)
     return info
@@ -486,7 +512,7 @@ async def metrics_stream_multi(hosts: str = Query(...)):
     if not host_list:
         raise HTTPException(status_code=400, detail="hosts must be a non-empty comma-separated list")
     for h in host_list:
-        if not HOST_PATTERN_RE.match(h):
+        if not HOST_PATTERN_RE.fullmatch(h):
             raise HTTPException(status_code=400, detail=f"invalid host: {h}")
 
     queue: asyncio.Queue = asyncio.Queue(maxsize=200)
@@ -509,8 +535,10 @@ async def metrics_stream_multi(hosts: str = Query(...)):
                                 if not line.startswith("data:"):
                                     continue
                                 try:
-                                    payload = json.loads(line[len("data:"):].strip())
+                                    payload = json.loads(line[len("data:") :].strip())
                                 except json.JSONDecodeError:
+                                    continue
+                                if not isinstance(payload, dict):
                                     continue
                                 payload["host"] = host
                                 await queue.put(payload)
@@ -556,7 +584,7 @@ async def captions_stream_multi(host: str = Query(..., pattern=HOST_PATTERN), to
     if not topic_list:
         raise HTTPException(status_code=400, detail="topics must be a non-empty comma-separated list")
     for t in topic_list:
-        if not TOPIC_PATTERN_RE.match(t):
+        if not TOPIC_PATTERN_RE.fullmatch(t):
             raise HTTPException(status_code=400, detail=f"invalid topic: {t}")
     return await _captions_stream_impl(host, topic_list)
 
@@ -591,7 +619,7 @@ async def _captions_stream_impl(host: str, topics: list):
         # stall every other request while a broker is unreachable.
         await loop.run_in_executor(None, lambda: client.connect(host, REMOTE_MQTT_PORT, keepalive=30))
     except OSError as exc:
-        raise HTTPException(status_code=502, detail=f"Cannot reach MQTT broker at {host}:{REMOTE_MQTT_PORT}: {exc}")
+        raise HTTPException(status_code=502, detail=f"Cannot reach MQTT broker at {host}:{REMOTE_MQTT_PORT}: {exc}") from exc
 
     client.loop_start()
 
@@ -650,7 +678,7 @@ async def relay_path(host: str = Query(..., pattern=HOST_PATTERN), camera: str =
             resp.raise_for_status()
     except httpx.HTTPError as exc:
         logger.warning("relay-path config failed for host=%s camera=%s: %s", host, camera, exc)
-        raise HTTPException(status_code=502, detail=f"Cannot configure local mediamtx relay: {exc}")
+        raise HTTPException(status_code=502, detail=f"Cannot configure local mediamtx relay: {exc}") from exc
     return {"path": path_name}
 
 
@@ -672,8 +700,10 @@ async def relay_status(host: str = Query(..., pattern=HOST_PATTERN), camera: str
             data = resp.json()
     except httpx.HTTPError as exc:
         logger.warning("relay-status check failed for host=%s camera=%s: %s", host, camera, exc)
-        raise HTTPException(status_code=502, detail=f"Cannot reach local mediamtx: {exc}")
-    return {"path": path_name, "exists": True, "ready": bool(data.get("ready"))}
+        raise HTTPException(status_code=502, detail=f"Cannot reach local mediamtx: {exc}") from exc
+    except ValueError:
+        raise HTTPException(status_code=502, detail="Local mediamtx returned an invalid response") from None
+    return {"path": path_name, "exists": True, "ready": bool(data.get("ready")) if isinstance(data, dict) else False}
 
 
 # VSS natural-language search proxy (separate VSS Compose stack) -- see vss_search.py.

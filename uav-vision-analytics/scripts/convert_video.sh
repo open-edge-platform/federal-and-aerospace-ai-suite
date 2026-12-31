@@ -121,7 +121,7 @@ else
     IMAGE="$(grep -E '^DLSTREAMER_PIPELINE_SERVER_IMAGE=' "${ENV_FILE}" | head -1 | cut -d= -f2-)"
   fi
   if [[ -z "${IMAGE}" ]]; then
-    IMAGE="$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 'dlstreamer-pipeline-server' || true)"
+    IMAGE="$(docker images --format '{{.Repository}}:{{.Tag}}' | grep 'dlstreamer-pipeline-server' | head -n1 || true)"
   fi
   [[ -n "${IMAGE}" ]] || { err "ffmpeg not found and no DL Streamer image available. Install ffmpeg (sudo apt-get install -y ffmpeg)."; exit 1; }
   MODE="docker (${IMAGE})"

@@ -1,39 +1,29 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
 import threading
-from pymavlink import mavutil
+
 from gstgva import VideoFrame
+from pymavlink import mavutil
 
 lock = threading.Lock()
 
-latest_data = {
-    "altitude": 0.0,
-    "speed": 0.0,
-    "heading": 0.0,
-    "latitude": 0.0,
-    "longitude": 0.0,
-    "gps_altitude": 0.0,
-    "gps_fix": 0,
-    "satellites": 0
-}
+latest_data = {"altitude": 0.0, "speed": 0.0, "heading": 0.0, "latitude": 0.0, "longitude": 0.0, "gps_altitude": 0.0, "gps_fix": 0, "satellites": 0}
 
 
 class MavlinkReceiver(threading.Thread):
-
     def __init__(self):
         super().__init__(daemon=True)
         self.running = True
 
     def run(self):
 
-        master = mavutil.mavlink_connection(
-            "udp:0.0.0.0:14541"
-        )
+        master = mavutil.mavlink_connection("udp:0.0.0.0:14541")
 
         print("Waiting for heartbeat...")
         master.wait_heartbeat()
         print("Heartbeat received")
 
         while self.running:
-
             msg = master.recv_match(blocking=True, timeout=1)
 
             if msg is None:
@@ -42,12 +32,10 @@ class MavlinkReceiver(threading.Thread):
             msg_type = msg.get_type()
 
             with lock:
-
                 #
                 # Relative altitude, speed, heading
                 #
                 if msg_type == "GLOBAL_POSITION_INT":
-
                     latest_data["altitude"] = msg.relative_alt / 1000.0
                     latest_data["heading"] = msg.hdg / 100.0
 
@@ -55,14 +43,12 @@ class MavlinkReceiver(threading.Thread):
                 # Ground speed
                 #
                 elif msg_type == "VFR_HUD":
-
                     latest_data["speed"] = msg.groundspeed
 
                 #
                 # GPS
                 #
                 elif msg_type == "GPS_RAW_INT":
-
                     latest_data["latitude"] = msg.lat / 1e7
                     latest_data["longitude"] = msg.lon / 1e7
                     latest_data["gps_altitude"] = msg.alt / 1000.0
@@ -74,8 +60,7 @@ class MavlinkReceiver(threading.Thread):
 
 
 class DrawDynamicText:
-
-    def __init__(self,  name="PyMAVLink Telemetry Overlay"):
+    def __init__(self, name="PyMAVLink Telemetry Overlay"):
         self.frame_number = 0
         self.receiver = MavlinkReceiver()
         self.receiver.start()
@@ -86,15 +71,12 @@ class DrawDynamicText:
         self.frame_number += 1
 
         with lock:
-
             altitude = latest_data["altitude"]
             speed = latest_data["speed"]
             heading = latest_data["heading"]
 
             latitude = latest_data["latitude"]
             longitude = latest_data["longitude"]
-            gps_altitude = latest_data["gps_altitude"]
-            gps_fix = latest_data["gps_fix"]
             satellites = latest_data["satellites"]
 
             lines = [
@@ -105,26 +87,17 @@ class DrawDynamicText:
                 f"HDG   : {heading:.1f}",
                 f"LAT   : {latitude:.7f}",
                 f"LON   : {longitude:.7f}",
-                f"SATS  : {satellites}"
+                f"SATS  : {satellites}",
             ]
 
             y = 20
-
-        width = frame.video_info().width
-        height = frame.video_info().height
 
         #
         # Add a small ROI in the upper-left corner.
         # gvawatermark draws the ROI label.
         #
         for line in lines:
-            roi = frame.add_region(
-                10,
-                y,
-                1,
-                1,
-                line
-            )
+            roi = frame.add_region(10, y, 1, 1, line)
             roi.confidence = 1.0
             y += 22
 

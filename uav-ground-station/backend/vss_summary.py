@@ -77,10 +77,55 @@ MAX_HIGHLIGHTS_CAP = 100
 TOP_KEYWORDS = 10
 
 _STOPWORDS = {
-    "a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "of", "in", "on", "at",
-    "to", "for", "and", "or", "with", "it", "its", "this", "that", "there", "here", "over", "near",
-    "as", "by", "from", "into", "onto", "than", "then", "also", "while", "which", "appears", "seems",
-    "visible", "shows", "showing", "shown", "scene", "image", "frame", "video", "appear", "appearing",
+    "a",
+    "an",
+    "the",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "being",
+    "of",
+    "in",
+    "on",
+    "at",
+    "to",
+    "for",
+    "and",
+    "or",
+    "with",
+    "it",
+    "its",
+    "this",
+    "that",
+    "there",
+    "here",
+    "over",
+    "near",
+    "as",
+    "by",
+    "from",
+    "into",
+    "onto",
+    "than",
+    "then",
+    "also",
+    "while",
+    "which",
+    "appears",
+    "seems",
+    "visible",
+    "shows",
+    "showing",
+    "shown",
+    "scene",
+    "image",
+    "frame",
+    "video",
+    "appear",
+    "appearing",
 }
 _WORD_RE = re.compile(r"[a-zA-Z][a-zA-Z'-]{2,}")
 
@@ -141,7 +186,9 @@ def _downsample(scenes: list, budget: int) -> list:
     Always keeps the first and last scene so the report's timeline always
     spans the full window.
     """
-    if len(scenes) <= budget or budget <= 0:
+    if budget <= 0:
+        return []
+    if len(scenes) <= budget:
         return list(scenes)
     if budget == 1:
         return [max(scenes, key=lambda s: (s.end_ts - s.start_ts, s.occurrences))]
@@ -189,7 +236,7 @@ class SearchContext(BaseModel):
 
 
 class SummaryRequest(BaseModel):
-    host: str = Field(..., min_length=1, max_length=253)
+    host: str = Field(..., min_length=1, max_length=253, pattern=HOST_PATTERN)
     cameras: list[str] = Field(..., min_length=1, max_length=16)
     window_minutes: int = Field(DEFAULT_WINDOW_MINUTES, ge=MIN_WINDOW_MINUTES, le=MAX_WINDOW_MINUTES)
     max_highlights: int = Field(DEFAULT_MAX_HIGHLIGHTS, ge=1, le=MAX_HIGHLIGHTS_CAP)
@@ -202,10 +249,14 @@ class SummaryRequest(BaseModel):
         return self.cameras
 
 
-def build_summary(host: str, cameras: list, window_minutes: int,
-                   max_highlights: int = DEFAULT_MAX_HIGHLIGHTS,
-                   search_context: Optional[SearchContext] = None,
-                   now: Optional[float] = None) -> dict:
+def build_summary(
+    host: str,
+    cameras: list,
+    window_minutes: int,
+    max_highlights: int = DEFAULT_MAX_HIGHLIGHTS,
+    search_context: Optional[SearchContext] = None,
+    now: Optional[float] = None,
+) -> dict:
     """Pure (apart from reading caption_log's buffers) report builder --
     the part of this module worth unit testing directly.
 
@@ -215,6 +266,7 @@ def build_summary(host: str, cameras: list, window_minutes: int,
     the most captions -- and its own highlights stay in their own
     chronological run, in the order ``cameras`` was given.
     """
+    cameras = list(dict.fromkeys(cameras))  # a camera listed twice is one camera
     now = time.time() if now is None else now
     since = now - window_minutes * 60
 
@@ -235,7 +287,7 @@ def build_summary(host: str, cameras: list, window_minutes: int,
     # that have fewer scenes than their base share) redistributed to the
     # busiest remaining cameras so a quiet camera doesn't waste slots a
     # chattier one could use.
-    base_share = max(1, max_highlights // max(1, len(cameras)))
+    base_share = max_highlights // max(1, len(cameras))  # 0 with more cameras than highlights: the busiest get them
     highlights_by_camera: dict = {}
     cameras_by_volume = sorted(cameras, key=lambda c: len(per_camera_scenes.get(c, [])), reverse=True)
     remaining_budget = max_highlights
@@ -272,10 +324,7 @@ def build_summary(host: str, cameras: list, window_minutes: int,
     else:
         span_desc = f"{window_minutes} minute" + ("s" if window_minutes != 1 else "")
         camera_desc = cameras[0] if len(cameras) == 1 else f"{len(cameras)} cameras ({', '.join(cameras)})"
-        overview = (
-            f"Over the last {span_desc}, {camera_desc} produced {total_captions} scene caption(s), "
-            f"condensed into {total_scenes} distinct scene(s)."
-        )
+        overview = f"Over the last {span_desc}, {camera_desc} produced {total_captions} scene caption(s), condensed into {total_scenes} distinct scene(s)."
         if top_keywords:
             overview += f" Recurring subjects: {', '.join(top_keywords)}."
 
@@ -391,7 +440,7 @@ async def summary(req: SummaryRequest):
 
 @router.get("/api/summary.pdf")
 async def summary_pdf(
-    host: str = Query(..., min_length=1, max_length=253),
+    host: str = Query(..., min_length=1, max_length=253, pattern=HOST_PATTERN),
     cameras: str = Query(..., description="comma-separated camera names, e.g. uav-front-camera,uav-rear-camera"),
     window_minutes: int = Query(DEFAULT_WINDOW_MINUTES, ge=MIN_WINDOW_MINUTES, le=MAX_WINDOW_MINUTES),
     max_highlights: int = Query(DEFAULT_MAX_HIGHLIGHTS, ge=1, le=MAX_HIGHLIGHTS_CAP),
@@ -406,7 +455,7 @@ async def summary_pdf(
         pdf_bytes = _render_pdf(report)
     except Exception:
         logger.exception("summary.pdf: render failed")
-        raise HTTPException(status_code=500, detail="Failed to render PDF report")
+        raise HTTPException(status_code=500, detail="Failed to render PDF report") from None
     safe_cameras = "-".join(re.sub(r"[^A-Za-z0-9_-]", "_", c) for c in camera_list)
     filename = f"uav-summary-{host}-{safe_cameras}.pdf"
     return Response(

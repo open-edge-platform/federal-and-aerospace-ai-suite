@@ -84,8 +84,8 @@ class _Subscriber:
 
     def stop(self) -> None:
         if self._client is not None:
+            self._client.disconnect()  # while the network loop runs, so the DISCONNECT packet is sent
             self._client.loop_stop()
-            self._client.disconnect()
             self._client = None
 
     def _on_connect(self, client, _userdata, _flags, reason_code, _properties=None):
@@ -112,8 +112,7 @@ class _Subscriber:
             if not text:
                 text = payload.get("caption") or payload.get("text") or payload.get("message")
         if not text:
-            logger.debug("caption-log: dropped message on %s with no recognizable caption text: %s",
-                         self.topic, str(payload)[:200])
+            logger.debug("caption-log: dropped message on %s with no recognizable caption text: %s", self.topic, str(payload)[:200])
             return
         entry = CaptionEntry(ts=time.time(), text=str(text), raw=payload if isinstance(payload, dict) else {})
 

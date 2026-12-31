@@ -51,7 +51,7 @@ curl -k -s https://<HOST_IP>/api/v1/metrics/latest | head -3
 2. **Requests** — each stream is started with the same request the pipeline manager sends for a camera
    (`detection_model`, `detection_instance_id`, captioner parameters, `h264` RTSP output). All streams of a run
    share **one detection model instance** (`inst<det>_<model>`) and, with captioning, **one VLM instance**
-   (`instvlm_<device>_<model>_t<tokens>`), exactly as the application does.
+   (`instvlm_<device>_<model>_t<tokens>`), as the cameras of the application share theirs.
 3. **Search** — exponential doubling (1, 2, 4, 8 …) up to `-m`, then bisect between the last passing and the
    first failing stream count. A count passes when **every** stream sustains at least `-t` FPS and all
    streams stay `RUNNING`.

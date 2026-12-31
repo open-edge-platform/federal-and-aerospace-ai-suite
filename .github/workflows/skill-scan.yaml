@@ -45,11 +45,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Find all .github/skills and skills directories
+      # Only directories that hold at least one <skill>/SKILL.md: a folder merely named "skills"
+      # (such as the test tier uav-vision-analytics/tests/skills) is not a skill collection, and the
+      # scanner's changed-skills step exits 1 when the last changed entry under its path is not a skill.
+      - name: Find all skill directories
         id: find-paths
         run: |
-          paths=$( { find . -path '*/.github/skills' -type d; find . -path '*/skills' -type d; } \
-            | sed 's|^\./||' \
+          paths=$(find . -path ./.git -prune -o -type f -path '*/skills/*/SKILL.md' -print \
+            | sed -E 's|^\./||; s|/[^/]+/SKILL\.md$||' \
             | sort -u \
             | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "matrix=$paths" >> "$GITHUB_OUTPUT"

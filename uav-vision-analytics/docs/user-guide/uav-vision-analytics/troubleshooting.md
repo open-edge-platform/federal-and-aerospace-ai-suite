@@ -588,6 +588,15 @@ If they stay at zero, see
 Only a pipeline started by hand with a `destination.metadata` block writes
 one; the camera-file manager does not add it. See [Read and Filter Detection Logs](./how-to-guides/view-detection-logs.md).
 
+### Pipeline with a detection log goes to `ERROR` at once
+
+The server log (`docker logs uav-va-dlstreamer-pipeline-server`) shows
+`Error opening file` or `Permission denied` for the `destination.metadata.path`:
+the pipeline server cannot write the folder. Use a path in
+`/home/pipeline-server/resources/logs/`, which `make pymav-up` creates writable.
+If the folder was created another way, run `chmod 1777 resources/logs` in
+`uav-vision-analytics/`.
+
 ## Cameras & Video
 
 ### `make check-cameras` reports `video not found`

@@ -69,7 +69,9 @@ init: ## Create .env from template, auto-detect the host IP, and auto-detect GPU
 			sed -i "s|^GPU_DEVICE=.*|GPU_DEVICE=$$GPU_CARD|" .env; \
 			sed -i "s|^GPU_RENDER_DEVICE=.*|GPU_RENDER_DEVICE=$$GPU_RENDER|" .env; \
 		else \
-			echo "⚠  No Intel GPU found at /dev/dri/ — set GPU_DEVICE and GPU_RENDER_DEVICE in .env manually."; \
+			echo "⚠  No Intel GPU found at /dev/dri/ — defaulting GPU_DEVICE=/dev/null (GPU pipelines will not work)."; \
+			sed -i "s|^GPU_DEVICE=.*|GPU_DEVICE=/dev/null|" .env; \
+			sed -i "s|^GPU_RENDER_DEVICE=.*|GPU_RENDER_DEVICE=/dev/null|" .env; \
 		fi; \
 		NPU_DEV=$$(ls -1 /dev/accel/accel* 2>/dev/null | head -1); \
 		if [ -n "$$NPU_DEV" ]; then \
@@ -167,6 +169,9 @@ model: LICENSE_NAME = YOLO11s
 model: LICENSE_BY = Ultralytics
 model: LICENSE_URL = https://github.com/ultralytics/ultralytics/blob/main/LICENSE
 model: _confirm_model_license _check_venv_pkg ## Download YOLO11s (COCO-pretrained) and export to OpenVINO FP16
+	@python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' || { \
+		echo "❌ 'make model' needs Python 3.12 or newer (found $$(python3 -V 2>&1)): the pinned export packages have no wheels for older versions."; \
+		exit 1; }
 	@echo "[model] Creating virtualenv..."
 	python3 -m venv $(VENV)
 	@echo "[model] Installing dependencies..."
@@ -212,7 +217,7 @@ vlm-model: _confirm_model_license _fetch_vlm_download_script ## Download/convert
 pymav-build: _check_model ## (Re)build the locally built pymavlink images (requires network access)
 	docker compose -f $(COMPOSE_PYMAV) build
 
-pymav-up: _check_model _check_certs _device_gids ## Start standalone pymavlink stack; builds images only if missing, so it runs offline afterwards
+pymav-up: _check_model _check_certs _device_gids _log_dir ## Start standalone pymavlink stack; builds images only if missing, so it runs offline afterwards
 	@if ! docker image inspect $(DLSTREAMER_PIPELINE_SERVER_IMAGE)-pymavlink uav-vision-analytics-mavlink-router:local >/dev/null 2>&1; then \
 		echo "[pymav-up] Locally built images not found — building (requires network access)..."; \
 		docker compose -f $(COMPOSE_PYMAV) build; \
@@ -222,12 +227,17 @@ pymav-up: _check_model _check_certs _device_gids ## Start standalone pymavlink s
 pymav-down: ## Stop and remove pymavlink stack (includes volumes)
 	docker compose -f $(COMPOSE_PYMAV) down -v
 
+# The pipeline server runs as its own user (uid 1999) and cannot write the checked-out resources/ folder.
+# Detection logs (destination.metadata) go to resources/logs/: writable by every user, sticky like /tmp.
+_log_dir:
+	@mkdir -p resources/logs && chmod 1777 resources/logs
+
 _device_gids: # Record the group IDs of the GPU/NPU/camera devices in .env (used by group_add)
 	@./scripts/update_device_gids.sh
 
 # ── UAV Mission Compute SDK stack ──────────────────────────────────────────────────────────────
 
-uavsdk-up: _check_model _check_certs _device_gids ## Start UAV Mission Compute SDK stack (requires uav-mission-compute-sdk running first)
+uavsdk-up: _check_model _check_certs _device_gids _log_dir ## Start UAV Mission Compute SDK stack (requires uav-mission-compute-sdk running first)
 	docker compose -f $(COMPOSE_SDK) up -d
 
 uavsdk-down: ## Stop and remove UAV Mission Compute SDK stack (includes volumes)

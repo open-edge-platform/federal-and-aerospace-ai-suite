@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+[run]
+branch = True
+omit =
+    */tests/*
+    */static/*
+    */__pycache__/*
+
+[report]
+skip_covered = True
+# The command-line entry points are exercised by running the scripts, not by importing them.
+exclude_also =
+    if __name__ == .__main__.:

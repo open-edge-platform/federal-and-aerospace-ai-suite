@@ -1,0 +1,188 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# =============================================================================
+# UAV apps: live and end-to-end tests
+# =============================================================================
+#
+# Starts both stacks on a runner and runs the tiers that need them: live (REST, RTSP, MQTT, nginx, pipeline manager,
+# ground station), customize (the customization guides) and e2e (a fresh install, the export environment, the dashboard
+# in a browser). `make init` detects the devices; pipelines use the CPU when there is no GPU or NPU, and tests that need
+# hardware the runner lacks (GPU, NPU, camera, captioning model) are reported as skipped with the reason.
+#
+# Triggers:
+#   - the label `run-live-tests` on a pull request; while the label stays, every push runs it again. Forks run with a
+#     read-only token and no secrets, and only maintainers can add labels.
+#   - Actions > "UAV live tests" > Run workflow (the profile can be chosen there).
+#
+# Runner and profile come from repository variables (Settings > Secrets and variables > Actions > Variables), so a
+# larger runner needs no change to this file:
+#   UAV_TEST_RUNNER   runs-on as JSON: "ubuntu-latest" (default) or ["self-hosted", "intel-gpu"]
+#   UAV_TEST_PROFILE  optional; without it the profile follows the runner: full on a runner with at least 40 GB of free
+#                     disk and 30 GB of memory (captions, and the ground station with video search), light otherwise
+#                     (detection, and the ground station without video search: a 4-vCPU hosted runner)
+# On a self-hosted runner a push to a labelled pull request does not run the tests (it would run code nobody has reviewed
+# yet on that machine): remove the label and add it again after reviewing the push.
+#
+# Not a required check. The report is in the job summary and the artifacts.
+# =============================================================================
+
+name: "UAV live tests"
+run-name: "UAV live tests (by @${{ github.actor }} via ${{ github.event_name }})"
+
+on:
+  pull_request:
+    types: [labeled, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "auto (from the runner's disk and memory), light (no captions, no video search) or full"
+        type: choice
+        options: [auto, light, full]
+        default: auto
+
+# Only a run that tests cancels an older one of the same pull request: adding another label must not cancel the live tests.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{
+    (github.event_name == 'workflow_dispatch'
+     || (github.event.action == 'labeled' && github.event.label.name == 'run-live-tests')
+     || (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'run-live-tests')
+         && !(github.event.action == 'synchronize' && contains(vars.UAV_TEST_RUNNER, 'self-hosted'))))
+    && 'live' || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: Live and end-to-end tests
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.actor != 'dependabot[bot]' &&
+       ((github.event.action == 'labeled' && github.event.label.name == 'run-live-tests') ||
+        (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'run-live-tests')
+         && !(github.event.action == 'synchronize' && contains(vars.UAV_TEST_RUNNER, 'self-hosted')))))
+    runs-on: ${{ fromJSON(vars.UAV_TEST_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 150
+    env:
+      REQUESTED_PROFILE: ${{ inputs.profile || vars.UAV_TEST_PROFILE || 'auto' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8edcb1bdb4e267140fa742c62e395cd74f332709
+        with:
+          persist-credentials: false
+
+      - name: Choose the test profile
+        run: |
+          profile="$REQUESTED_PROFILE"
+          free_gb="$(df -BG --output=avail "$GITHUB_WORKSPACE" | tail -1 | tr -dc 0-9)"
+          memory_gb="$(awk '/MemTotal/ {print int($2 / 1048576)}' /proc/meminfo)"
+          if [[ "$profile" == "auto" ]]; then
+            if (( free_gb >= 40 && memory_gb >= 30 )); then profile=full; else profile=light; fi
+          fi
+          echo "UAV_TEST_PROFILE=$profile" >> "$GITHUB_ENV"   # read by the deploy steps and by the test suite
+          echo "Test profile: $profile (requested: $REQUESTED_PROFILE; free disk ${free_gb} GB, memory ${memory_gb} GB)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: uav-vision-analytics/tests/requirements*.txt
+
+      - name: Install ffmpeg and Chromium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python3 -m venv "$RUNNER_TEMP/e2e-venv"
+          "$RUNNER_TEMP/e2e-venv/bin/pip" install --quiet -r uav-vision-analytics/tests/requirements-e2e.txt
+          "$RUNNER_TEMP/e2e-venv/bin/playwright" install --with-deps chromium
+
+      - name: Start UAV Vision Analytics
+        working-directory: uav-vision-analytics
+        run: |
+          make init
+          make model ACCEPT_LICENSE=y
+          if [[ "$UAV_TEST_PROFILE" == "full" ]]; then   # the captioning model, for every device the host has
+            if grep -q '^GPU_DEVICE=/dev/null' .env; then vlm_devices=CPU; else vlm_devices=CPU,GPU; fi
+            make vlm-model ACCEPT_LICENSE=y VLM_DEVICE="$vlm_devices"
+          fi
+          if grep -q '^GPU_DEVICE=/dev/null' .env; then   # init found no GPU
+            make pymav-up COMPOSE_PYMAV="docker-compose-pymavlink.yml -f $GITHUB_WORKSPACE/uav-vision-analytics/tests/e2e/docker-compose-no-gpu.yml"
+          else
+            make pymav-up
+          fi
+
+      - name: Start UAV Ground Station
+        working-directory: uav-ground-station
+        run: |
+          if [[ "$UAV_TEST_PROFILE" == "full" ]]; then
+            make up-vss ACCEPT_VSS_MODELS=y
+          else
+            make up
+          fi
+
+      - name: Wait for the pipeline server
+        working-directory: uav-vision-analytics
+        run: |
+          host_ip="$(grep '^HOST_IP=' .env | cut -d= -f2)"
+          for _ in $(seq 1 60); do
+            code="$(curl -sk -o /dev/null -w '%{http_code}' --noproxy '*' "https://${host_ip}/pipelines/status" || true)"
+            [[ "$code" == "200" ]] && exit 0
+            sleep 5
+          done
+          echo "::error::the pipeline server did not answer within 5 minutes"
+          exit 1
+
+      - name: Wait for video search
+        if: env.UAV_TEST_PROFILE == 'full'
+        working-directory: uav-ground-station
+        run: |
+          url="http://$(grep '^VIZ_HOST_IP=' .env | cut -d= -f2):$(grep '^VIZ_PORT=' .env | cut -d= -f2)/api/search/status"
+          for _ in $(seq 1 120); do   # the first start downloads the search models
+            curl -s --noproxy '*' "$url" | python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(not (s.get("reachable") and s.get("search_enabled")))' && exit 0
+            sleep 10
+          done
+          echo "::error::video search was not ready within 20 minutes"
+          exit 1
+
+      - name: Run live and customize tests
+        run: make -C uav-vision-analytics/tests test-live ARGS='-rfs'
+
+      - name: Run end-to-end tests (replaces both stacks with a fresh install)
+        env:
+          E2E_PYTHON: ${{ runner.temp }}/e2e-venv/bin/python
+          E2E_DASHBOARD_STREAM: require
+        run: |
+          docker ps -aq | xargs -r docker rm -f || true
+          make -C uav-vision-analytics/tests test-e2e ARGS='-rfs'
+
+      - name: Add the report to the job summary
+        if: always()
+        run: |
+          report="uav-vision-analytics/tests/reports/latest/report.md"
+          [[ -f "$report" ]] && cat "$report" >> "$GITHUB_STEP_SUMMARY" || echo "no report was written" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect container logs on failure
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/live-logs"
+          docker ps -a > "$RUNNER_TEMP/live-logs/docker-ps.txt" || true
+          for c in $(docker ps -a --format '{{.Names}}'); do docker logs "$c" > "$RUNNER_TEMP/live-logs/$c.log" 2>&1 || true; done
+
+      - name: Upload reports and logs
+        if: always()
+        uses: actions/upload-artifact@de65e23aa2b7e23d713bb51fbfcb6d502f8667d8
+        with:
+          name: uav-live-results
+          path: |
+            uav-vision-analytics/tests/reports/
+            ${{ runner.temp }}/live-logs/
+          if-no-files-found: ignore
+
+      - name: Remove containers
+        if: always()
+        run: |
+          docker ps -aq | xargs -r docker rm -f || true

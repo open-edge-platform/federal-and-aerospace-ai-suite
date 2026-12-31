@@ -11,7 +11,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -61,7 +61,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -71,7 +71,7 @@
                         },
                         "captioner_model_path": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/ov_models/[A-Za-z0-9_./-]+$",
+                            "pattern": "^/home/pipeline-server/resources/ov_models/(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
                             "default": "/home/pipeline-server/resources/ov_models/cpu/InternVL2-1B"
                         },
                         "captioner_instance_id": {
@@ -147,7 +147,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -157,7 +157,7 @@
                         },
                         "captioner_model_path": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/ov_models/[A-Za-z0-9_./-]+$",
+                            "pattern": "^/home/pipeline-server/resources/ov_models/(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
                             "default": "/home/pipeline-server/resources/ov_models/gpu/InternVL2-1B"
                         },
                         "captioner_instance_id": {
@@ -233,7 +233,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -283,7 +283,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -293,7 +293,7 @@
                         },
                         "captioner_model_path": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/ov_models/[A-Za-z0-9_./-]+$",
+                            "pattern": "^/home/pipeline-server/resources/ov_models/(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
                             "default": "/home/pipeline-server/resources/ov_models/cpu/InternVL2-1B"
                         },
                         "captioner_instance_id": {
@@ -369,7 +369,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -379,7 +379,7 @@
                         },
                         "captioner_model_path": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/ov_models/[A-Za-z0-9_./-]+$",
+                            "pattern": "^/home/pipeline-server/resources/ov_models/(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
                             "default": "/home/pipeline-server/resources/ov_models/gpu/InternVL2-1B"
                         },
                         "captioner_instance_id": {
@@ -455,7 +455,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -505,7 +505,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -515,7 +515,7 @@
                         },
                         "captioner_model_path": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/ov_models/[A-Za-z0-9_./-]+$",
+                            "pattern": "^/home/pipeline-server/resources/ov_models/(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
                             "default": "/home/pipeline-server/resources/ov_models/cpu/InternVL2-1B"
                         },
                         "captioner_instance_id": {
@@ -591,7 +591,7 @@
                     "properties": {
                         "detection_model": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/models/[A-Za-z0-9_./-]+\\.xml$",
+                            "pattern": "^/home/pipeline-server/resources/models/(?!.*\\.\\.)[A-Za-z0-9_./-]+\\.xml$",
                             "default": "/home/pipeline-server/resources/models/yolo11s/yolo11s_openvino_model/yolo11s.xml"
                         },
                         "detection_instance_id": {
@@ -601,7 +601,7 @@
                         },
                         "captioner_model_path": {
                             "type": "string",
-                            "pattern": "^/home/pipeline-server/resources/ov_models/[A-Za-z0-9_./-]+$",
+                            "pattern": "^/home/pipeline-server/resources/ov_models/(?!.*\\.\\.)[A-Za-z0-9_./-]+$",
                             "default": "/home/pipeline-server/resources/ov_models/gpu/InternVL2-1B"
                         },
                         "captioner_instance_id": {

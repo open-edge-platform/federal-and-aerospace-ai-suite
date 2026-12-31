@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# Lint and format rules of the UAV apps and their tests (make lint, make fmt). Run with --config from any folder.
+line-length = 160
+target-version = "py312"
+extend-exclude = ["resources", "reports", ".venv"]
+
+[lint]
+select = ["E", "F", "W", "I", "B"]
+# Long strings and comments are not wrapped by the formatter; the 160 columns above apply to code.
+ignore = ["E501"]
+
+[lint.per-file-ignores]
+"gvapython/*" = ["I001"]      # imported by the pipeline server by file path: keep gstgva after the standard library as written
+
+[lint.isort]
+# The applications' own modules and the suite's helpers are first-party, whatever folder ruff runs from.
+known-first-party = ["lib", "live", "camera_config", "caption_log", "pdf_writer", "uav_naming", "vss_live_sync", "vss_search", "vss_summary"]

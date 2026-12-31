@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# For a host with no GPU (a hosted CI runner), after `make init` has set GPU_DEVICE=/dev/null: compose cannot map /dev/dri there.
+# The metrics-manager is privileged and sees the host's devices anyway. Used with
+#   make pymav-up COMPOSE_PYMAV="docker-compose-pymavlink.yml -f <this file>"
+services:
+  metrics-manager:
+    devices: !reset []

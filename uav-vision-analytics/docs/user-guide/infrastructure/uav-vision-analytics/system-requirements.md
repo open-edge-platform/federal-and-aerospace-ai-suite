@@ -5,7 +5,7 @@ SPDX-License-Identifier: Apache-2.0
 
 # System Requirements
 
-This section provides the hardware, software, and platform requirements to help you set up and run the application efficiently.
+This section provides the hardware, software, and platform requirements for setting up and running the application.
 
 ## Supported Platforms
 
@@ -32,7 +32,7 @@ This section provides the hardware, software, and platform requirements to help 
 **Required Software**:
 
 - Docker 27.3.1 or higher, with Docker Compose v2 (`docker compose`, not `docker-compose`)
-- Python 3.10+
+- Python 3.12 or newer (the default on Ubuntu 24.04; `make model` needs it)
 - Git
 - `ffmpeg` (for RTSP stream playback and recording)
 - `python3-venv` (for creating a Python virtual environment)

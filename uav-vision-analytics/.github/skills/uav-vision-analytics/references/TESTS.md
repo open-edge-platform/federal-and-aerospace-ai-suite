@@ -110,7 +110,7 @@ def test_pipelines_registered(rest_base):
 def test_pipeline_start_stop(rest_base):
     payload = {
         "destination": {
-            "metadata": {"type": "file", "path": "/home/pipeline-server/resources/test-results.jsonl", "format": "json-lines"},
+            "metadata": {"type": "file", "path": "/home/pipeline-server/resources/logs/test-results.jsonl", "format": "json-lines"},
             "frame": {"type": "rtsp", "path": "test-cpu"}
         },
         "parameters": {
@@ -170,7 +170,7 @@ import time
 def _start_pipeline(rest_base, pipeline_name, rtsp_path):
     payload = {
         "destination": {
-            "metadata": {"type": "file", "path": "/home/pipeline-server/resources/rtsp-test.jsonl", "format": "json-lines"},
+            "metadata": {"type": "file", "path": "/home/pipeline-server/resources/logs/rtsp-test.jsonl", "format": "json-lines"},
             "frame": {"type": "rtsp", "path": rtsp_path}
         },
         "parameters": {

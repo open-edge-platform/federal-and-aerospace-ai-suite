@@ -20,7 +20,7 @@ Inside the container:
 """
 
 import argparse
-import sys
+
 from pymavlink import mavutil
 
 
@@ -32,10 +32,7 @@ def listen(port: int, msg_filter: str | None, output_path: str | None) -> None:
 
     print("Waiting for heartbeat...")
     master.wait_heartbeat()
-    print(
-        f"Connected — System {master.target_system}, "
-        f"Component {master.target_component}"
-    )
+    print(f"Connected — System {master.target_system}, Component {master.target_component}")
     print(f"Listening (filter={msg_filter or 'ALL'}). Press Ctrl+C to stop.\n")
 
     out = open(output_path, "w") if output_path else None  # noqa: SIM115
@@ -52,11 +49,7 @@ def listen(port: int, msg_filter: str | None, output_path: str | None) -> None:
             if msg_filter and msg_type != msg_filter:
                 continue
 
-            fields = {
-                k: v
-                for k, v in msg.to_dict().items()
-                if k != "mavpackettype"
-            }
+            fields = {k: v for k, v in msg.to_dict().items() if k != "mavpackettype"}
 
             # Print a separator the first time a new message type appears
             if msg_type not in seen_types:
@@ -80,9 +73,7 @@ def listen(port: int, msg_filter: str | None, output_path: str | None) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="MAVLink message listener — discover available telemetry fields"
-    )
+    parser = argparse.ArgumentParser(description="MAVLink message listener — discover available telemetry fields")
     parser.add_argument(
         "--port",
         type=int,

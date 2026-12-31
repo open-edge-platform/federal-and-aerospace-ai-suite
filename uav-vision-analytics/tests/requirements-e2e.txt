@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# The browser check of the e2e run (e2e/dashboard_stream_check.py). Then: playwright install --with-deps chromium
+playwright==1.66.1

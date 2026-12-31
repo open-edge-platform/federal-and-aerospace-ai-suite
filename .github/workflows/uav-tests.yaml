@@ -1,0 +1,268 @@
+---
+# SPDX-FileCopyrightText: (C) 2026 Intel Corporation
+# SPDX-License-Identifier: Apache-2.0
+#
+# =============================================================================
+# UAV apps: pull request tests
+# =============================================================================
+#
+# Runs when a pull request to main touches the UAV apps (uav-vision-analytics,
+# uav-ground-station, uav-mission-compute-sdk), the top-level Makefile (it builds
+# the package) or this workflow.
+#
+#   lint      Style checks: ruff (lint and format) on the Python, shellcheck on the scripts, actionlint on the
+#             workflows (make lint). Fails on any formatting difference; `make fmt` fixes it.
+#
+#   offline   Offline tests (no GPU, NPU or camera): static, docs, skills, unit and
+#             package, with line coverage. The package tests build uav-mission-apps.zip,
+#             check what is in it, unzip it and run `make init` in both apps. About a minute.
+#
+#   e2e       Skipped when only guides or skills changed (Markdown, docs/, .github/skills/).
+#             The user journey of the guides, on a CPU-only runner: build the ZIP,
+#             unzip it, `make init`, build the detection model, start the vision
+#             analytics stack, run one pipeline and read its RTSP stream, start the
+#             ground station and check the stream is on the dashboard relay.
+#
+#   gate      The one check to mark as REQUIRED in the branch protection of main
+#             (Settings > Branches > Require status checks: "UAV tests / gate").
+#             It passes when the UAV tests were not needed (no UAV file changed) and
+#             fails when a job it depends on failed or was cancelled. A required check
+#             that is skipped by a path filter would otherwise block unrelated PRs.
+#
+# Every night (and on demand with package=published) the e2e journey runs on the package published as fedaero-latest, downloaded
+# with the guides' own curl command, so a broken release shows up without waiting for the next PR.
+#
+# The live tests against a running stack run when the label `run-live-tests` is
+# on the pull request: see uav-live-tests.yaml.
+# =============================================================================
+
+name: "UAV tests"
+run-name: "UAV tests (by @${{ github.actor }} via ${{ github.event_name }})"
+
+on:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "0 3 * * *"        # every night: the journey on the published package (fedaero-latest)
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to run the journey on: built (from this ref) or published (fedaero-latest, as the guides download it)"
+        type: choice
+        options: [built, published]
+        default: built
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      uav: ${{ steps.mode.outputs.uav }}
+      runtime: ${{ steps.mode.outputs.runtime }}
+      package: ${{ steps.mode.outputs.package }}
+    steps:
+      # For a pull request the filter asks the GitHub API for the changed files: no checkout needed.
+      - id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@de90cc6fb38fc0963ad72b210f1f284cd68cea36
+        with:
+          list-files: json
+          filters: |
+            uav:
+              - 'uav-mission-compute-sdk/**'
+              - 'uav-vision-analytics/**'
+              - 'uav-ground-station/**'
+              - 'Makefile'
+              - '.github/workflows/uav-*.yaml'
+
+      # runtime=false when only guides or skills changed (Markdown, docs/, .github/skills/): the docs and skills tiers of
+      # the offline tests check those; the e2e journey runs only for a change that can alter what gets installed and run.
+      - id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          FILTERED: ${{ steps.filter.outputs.uav }}
+          FILES: ${{ steps.filter.outputs.uav_files }}
+          CHOSEN: ${{ inputs.package }}
+        run: |
+          case "$EVENT" in
+            pull_request)
+              runtime=false
+              while IFS= read -r file; do
+                case "$file" in *.md | */docs/* | */.github/skills/*) ;; *) runtime=true; break ;; esac
+              done < <(jq -r '.[]' <<< "${FILES:-[]}")
+              { echo "uav=${FILTERED:-false}"; echo "runtime=$runtime"; echo "package=built"; } >> "$GITHUB_OUTPUT" ;;
+            schedule) { echo "uav=true"; echo "runtime=true"; echo "package=published"; } >> "$GITHUB_OUTPUT" ;;
+            *) { echo "uav=true"; echo "runtime=true"; echo "package=${CHOSEN:-built}"; } >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  lint:
+    name: Lint (ruff, shellcheck, actionlint)
+    needs: changes
+    if: needs.changes.outputs.uav == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8edcb1bdb4e267140fa742c62e395cd74f332709
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: uav-vision-analytics/tests/requirements*.txt
+
+      - name: Lint
+        run: make -C uav-vision-analytics/tests lint
+
+  offline:
+    name: Offline tests (static, docs, skills, unit, package)
+    needs: changes
+    if: needs.changes.outputs.uav == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8edcb1bdb4e267140fa742c62e395cd74f332709
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: uav-vision-analytics/tests/requirements*.txt
+
+      - name: Install ffmpeg (video-format checks of the sample videos and convert_video.sh)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+
+      - name: Run offline tests with coverage
+        run: make -C uav-vision-analytics/tests test COVERAGE=1
+
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@de65e23aa2b7e23d713bb51fbfcb6d502f8667d8
+        with:
+          name: uav-offline-report
+          path: uav-vision-analytics/tests/reports/
+          if-no-files-found: ignore
+
+  e2e:
+    name: End-to-end (release ZIP)
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@8edcb1bdb4e267140fa742c62e395cd74f332709
+        with:
+          persist-credentials: false
+
+      - name: Build the release ZIP
+        if: needs.changes.outputs.package == 'built'
+        run: make uav-mission-apps DIST_DIR="$RUNNER_TEMP/dist"
+
+      - name: Download the published release ZIP
+        if: needs.changes.outputs.package == 'published'
+        run: |
+          mkdir -p "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist"
+          curl -OjL https://github.com/open-edge-platform/federal-and-aerospace-ai-suite/releases/download/fedaero-latest/uav-mission-apps.zip
+
+      - name: Unzip the release ZIP
+        run: |
+          mkdir -p "$RUNNER_TEMP/user-home"
+          cd "$RUNNER_TEMP/user-home"
+          unzip -q "$RUNNER_TEMP/dist/uav-mission-apps.zip"
+          test -d uav-vision-analytics && test -d uav-ground-station
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1  # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: uav-vision-analytics/tests/requirements*.txt
+
+      - name: Install ffmpeg and Chromium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python3 -m venv "$RUNNER_TEMP/e2e-venv"
+          "$RUNNER_TEMP/e2e-venv/bin/pip" install --quiet -r uav-vision-analytics/tests/requirements-e2e.txt
+          "$RUNNER_TEMP/e2e-venv/bin/playwright" install --with-deps chromium
+
+      - name: Run end-to-end validation
+        env:
+          E2E_APP_ROOT: ${{ runner.temp }}/user-home
+          E2E_RESULT_FILE: ${{ runner.temp }}/e2e-results.tsv
+          E2E_PYTHON: ${{ runner.temp }}/e2e-venv/bin/python
+          E2E_ARTIFACT_DIR: ${{ runner.temp }}/e2e-logs
+          # The detection device is chosen from what the host has; captions need a large model.
+          CAPTIONING_CHOICE: "off"
+          GROUND_STATION_CHOICE: basic
+          E2E_DASHBOARD_STREAM: require
+        run: |
+          mkdir -p "$E2E_ARTIFACT_DIR"
+          bash uav-vision-analytics/tests/e2e/validate_e2e_uav_app.sh
+
+      - name: Collect container logs on failure
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/e2e-logs"
+          docker ps -a > "$RUNNER_TEMP/e2e-logs/docker-ps.txt" || true
+          for c in $(docker ps -a --format '{{.Names}}'); do docker logs "$c" > "$RUNNER_TEMP/e2e-logs/$c.log" 2>&1 || true; done
+
+      - name: Upload e2e results and logs
+        if: always()
+        uses: actions/upload-artifact@de65e23aa2b7e23d713bb51fbfcb6d502f8667d8
+        with:
+          name: uav-e2e-results
+          path: |
+            ${{ runner.temp }}/e2e-results.tsv
+            ${{ runner.temp }}/e2e-logs/
+          if-no-files-found: ignore
+
+      - name: Remove containers
+        if: always()
+        run: |
+          docker ps -aq | xargs -r docker rm -f || true
+
+  gate:
+    name: gate
+    needs: [changes, lint, offline, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Check the results of the required jobs
+        env:
+          NEEDED: ${{ needs.changes.outputs.uav }}
+          RUNTIME: ${{ needs.changes.outputs.runtime }}
+          CHANGES: ${{ needs.changes.result }}
+          LINT: ${{ needs.lint.result }}
+          OFFLINE: ${{ needs.offline.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "changes=$CHANGES uav-needed=$NEEDED runtime=$RUNTIME lint=$LINT offline=$OFFLINE e2e=$E2E"
+          [[ "$CHANGES" == "success" ]] || { echo "::error::could not detect the changed files"; exit 1; }
+          if [[ "$NEEDED" != "true" ]]; then echo "No UAV file changed: nothing to test."; exit 0; fi
+          [[ "$LINT" == "success" && "$OFFLINE" == "success" ]] || { echo "::error::UAV lint or offline tests did not pass"; exit 1; }
+          if [[ "$RUNTIME" != "true" ]]; then echo "Only guides or skills changed: the e2e journey was not needed."; exit 0; fi
+          [[ "$E2E" == "success" ]] || { echo "::error::UAV end-to-end journey did not pass"; exit 1; }
